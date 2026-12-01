@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+
+const siteName = "Modern Life Network Incorporated";
+const defaultDescription =
+  "Public information website for Modern Life Network Incorporated (MLN).";
+
+export function getPublicSiteUrl(): URL | undefined {
+  const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+  if (!configuredUrl) {
+    return undefined;
+  }
+
+  let siteUrl: URL;
+
+  try {
+    siteUrl = new URL(configuredUrl);
+  } catch {
+    throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute HTTPS origin.");
+  }
+
+  if (
+    siteUrl.protocol !== "https:" ||
+    siteUrl.username ||
+    siteUrl.password ||
+    siteUrl.pathname !== "/" ||
+    siteUrl.search ||
+    siteUrl.hash
+  ) {
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL must be an HTTPS origin without a path, query, or credentials.",
+    );
+  }
+
+  return siteUrl;
+}
+
+export function createPageMetadata({
+  title,
+  description,
+  pathname,
+  noIndex = false,
+  openGraphType = "website",
+  absoluteTitle = false,
+}: {
+  title: string;
+  description: string;
+  pathname: string;
+  noIndex?: boolean;
+  openGraphType?: "website" | "article";
+  absoluteTitle?: boolean;
+}): Metadata {
+  const siteUrl = getPublicSiteUrl();
+  const canonicalUrl = siteUrl ? new URL(pathname, siteUrl).toString() : undefined;
+
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
+    description: description || defaultDescription,
+    ...(canonicalUrl ? { alternates: { canonical: canonicalUrl } } : {}),
+    openGraph: {
+      type: openGraphType,
+      siteName,
+      title,
+      description: description || defaultDescription,
+      ...(canonicalUrl ? { url: canonicalUrl } : {}),
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description: description || defaultDescription,
+    },
+    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
+export const rootMetadata: Metadata = {
+  metadataBase: getPublicSiteUrl(),
+  title: {
+    default: `${siteName} | Official Website`,
+    template: `%s | ${siteName}`,
+  },
+  description: defaultDescription,
+  openGraph: {
+    type: "website",
+    siteName,
+    title: `${siteName} | Official Website`,
+    description: defaultDescription,
+  },
+  twitter: {
+    card: "summary",
+    title: `${siteName} | Official Website`,
+    description: defaultDescription,
+  },
+};

@@ -1,0 +1,371 @@
+# MLN Website Implementation Progress
+
+This log tracks the sequential implementation requested in the supplied Chunks 1–25 prompts.
+
+| Chunk | Status | Summary |
+|---|---|---|
+| 1. Permanent Copilot instructions | Complete | Added repository-specific instructions for MLN identity, public-site scope, technical boundaries, accessibility, content accuracy, and workflow. |
+| 2. Design system | Complete | Added centralized MLN colors, type, spacing, layout, component, and accessibility tokens plus reusable container, section, heading, and button primitives. |
+| 3. Global website shell | Complete | Added shared responsive header, official-logo placeholder, navigation, configurable member entry UI, skip link, and footer. |
+| 4. Homepage hero | Complete | Added a reusable responsive hero with approved identity/tagline, clearly marked copy and image placeholders, and in-page product/about CTAs. |
+| 5. Company introduction | Complete | Added a reusable About section with a separately stored, explicitly marked company-content placeholder and responsive CTA. |
+| 6. Products section | Complete | Added typed product content, reusable product cards, responsive preview, and an explicitly incomplete Electric Current Correctors placeholder. |
+| 7. Services section | Complete | Added a reusable ServiceCard, structured SAMPLE-only service entries, responsive layout, and View All Services anchor. |
+| 8. Bulletin Board preview | Complete | Added typed bulletin entries, reusable cards, a three-entry preview, SAMPLE labels, and CMS-replaceable content separation. |
+| 9. Final homepage CTA | Complete | Added a reusable final CTA with Contact Us and Explore Products links and no invented company claims. |
+| 10. Homepage integration, polish, and review | Complete | Integrated all homepage sections and shared shell; resolved contrast, navigation-width, anchor, and mobile keyboard issues; verified production build and responsive behavior. |
+| 11. About Us page | Complete | Added a standalone About page with explicit placeholders for unprovided corporate information and a contact CTA. |
+| 12. Products listing and detail | Complete | Added a product listing and data-driven detail route; linked the existing Electric Current Correctors placeholder to its detail page. |
+| 13. Services page | Complete | Added a standalone Services listing reusing structured sample service data and ServiceCard, with a contact CTA. |
+| 14. Public Bulletin Board | Complete | Added a category-filterable public bulletin listing and data-driven detail route, reusing BulletinCard and clearly labeled sample content. |
+| 15. Contact page and inquiry form | Complete | Added Contact page with placeholders for unprovided details and an accessible client-validated, UI-only form with no send/storage integration. |
+| 16. Content architecture | Complete | Centralized page copy, navigation, and contact placeholders; added typed async local content source used by pages and reusable sections. |
+| 17. CMS integration plan | Complete | Added a decision-ready proposal with options, models, roles, workflow, security, operations, migration, and explicit approval gates; no vendor or prices were chosen. |
+| 18. Approved CMS integration | Blocked | Existing docs say the provider/architecture are undecided; no approved CMS specification was supplied. No CMS/database implementation was attempted. |
+| 19. Member-system entry points | Complete | Kept destination configuration centralized, validated configured destinations as HTTPS URLs, and retained disabled pending controls when unset. |
+| 20. Quality-assurance review | Complete | Exercised 50 route/viewport combinations and core interactions; fixed inaccurate current-page semantics and a Next.js scroll-behavior warning. See the prioritized QA report. |
+| 21. Production deployment preparation | Complete | Documented Vercel/GitHub readiness, Node/build requirements, public environment variables, ownership, approval boundary, and launch blockers; no accounts or deployment touched. |
+| 22. SEO metadata | Complete | Added route-specific titles/descriptions, Open Graph/Twitter cards, optional canonical URLs, sitemap, and robots support; placeholder detail pages are noindex. |
+| 23. Performance review | Complete | Removed explicit image-optimization bypasses, checked responsive `sizes`, system font loading, client boundaries, dependencies, and route output; no package added. |
+| 24. Final project review | Complete | Reviewed application architecture, content accuracy, member/CMS boundaries, SEO, deployment readiness, QA/performance evidence, and launch blockers; recorded the final review. |
+| 25. Specific task | Not applicable | The supplied section is a blank task template with no actionable requirement; no work was invented. |
+
+## Chunk 1 — Permanent Copilot instructions
+
+- **Status:** Complete
+- **Implemented:** Added permanent instructions covering MLN branding and tagline, official-logo handling, public/member-system responsibility boundaries, CMS/database constraints, proposed stack, accessibility, responsive design, placeholder accuracy, and verification/reporting expectations.
+- **Files created:** `.github/copilot-instructions.md`, `docs/implementation-progress.md`
+- **Files modified:** None
+- **Dependencies:** None
+- **Verification:** Inspected existing project structure and local Next.js documentation before implementation.
+- **Results:** Instructions preserve the existing Next.js App Router, TypeScript, Tailwind CSS, npm, and Vercel direction.
+- **Issues encountered/resolved:** No official logo asset was present during repository inspection; instructions require using a clearly identified placeholder until the asset is available.
+- **Remaining issues:** MLN-approved public content, official logo asset, member-entry URLs, and CMS architecture remain to be supplied or finalized.
+- **Next chunk:** Establish the reusable design system (completed in Chunk 2).
+
+## Chunk 2 — Reusable design system
+
+- **Status:** Complete
+- **Implemented:** Added centralized blue/silver/neutral color tokens, typography hierarchy, spacing and container conventions, button variants, card and placeholder styles, focus treatment, and reduced-motion behavior. Added typed reusable `Container`, `Section`, `SectionHeading`, and `ButtonLink` primitives.
+- **Files created:** `src/components/ui/container.tsx`, `src/components/ui/section.tsx`, `src/components/ui/section-heading.tsx`, `src/components/ui/button-link.tsx`
+- **Files modified:** `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Reviewed Next.js 16 local App Router/CSS guidance; the design system uses existing Tailwind CSS 4 and global CSS only.
+- **Results:** Reusable visual tokens and primitives are ready for consistent page components.
+- **Issues encountered/resolved:** No official logo or approved typography asset was available; no logo or external font has been fabricated or added.
+- **Remaining issues:** Visual refinement will be validated once the global shell and homepage sections are integrated.
+- **Next chunk:** Build the global website shell.
+
+## Chunk 3 — Global website shell
+
+- **Status:** Complete
+- **Implemented:** Added a shared responsive header, logo-asset placeholder, desktop navigation, accessible expandable mobile menu, site-wide footer, skip link, and reusable global page container. Navigation targets page sections, avoiding links to routes that do not exist yet. Login and Sign Up destinations are read from `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` and `NEXT_PUBLIC_MLN_SIGNUP_URL`; unset destinations render disabled entry points with an explanatory note.
+- **Files created:** `src/lib/site.ts`, `src/components/layout/site-brand.tsx`, `src/components/layout/member-entry-actions.tsx`, `src/components/layout/mobile-navigation.tsx`, `src/components/layout/site-header.tsx`, `src/components/layout/site-footer.tsx`
+- **Files modified:** `src/app/layout.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Checked local Next.js layout and navigation guidance. Runtime and build validation are scheduled after homepage integration.
+- **Results:** Shared shell is mounted through the existing root layout and navigation is configurable without implementing member authentication.
+- **Issues encountered/resolved:** No official logo asset exists in the project; the header explicitly reserves a placeholder rather than imitating the logo. Integration URLs remain unset.
+- **Remaining issues:** Visual and interaction checks remain for final integration.
+- **Next chunk:** Build the homepage hero.
+
+## Chunk 4 — Homepage hero
+
+- **Status:** Complete
+- **Implemented:** Added a reusable responsive hero with MLN's provided company identity and tagline, cautious placeholder introductory copy, a labeled temporary visual area (not a fabricated company/product image), and Explore Our Products / Learn About MLN links to homepage sections.
+- **Files created:** `src/components/home/hero-section.tsx`
+- **Files modified:** `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Checked copy against the supplied approved identity/tagline; destinations target sections that will be present on the integrated homepage.
+- **Results:** Homepage now uses a standalone hero component and has no invented claims, company history, or product assertions.
+- **Issues encountered/resolved:** Official image assets and approved company copy remain unavailable; the visual region is explicitly marked as a placeholder.
+- **Remaining issues:** Full responsive and navigation review is deferred to Chunk 10.
+- **Next chunk:** Add the company introduction section.
+
+## Chunk 5 — Company introduction
+
+- **Status:** Complete
+- **Implemented:** Added a responsive, reusable About MLN homepage section. Its company overview and contextual copy are isolated in structured content and explicitly identify missing approved information; no history, mission, vision, leadership, or metrics are fabricated.
+- **Files created:** `src/content/company.ts`, `src/components/home/company-introduction-section.tsx`
+- **Files modified:** `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Confirmed the section uses the shared design primitives and its About Us action targets the existing About section because a separate About page is out of scope.
+- **Results:** About content can be replaced without editing layout components.
+- **Issues encountered/resolved:** No official company overview is available, so content remains clearly labeled as placeholder.
+- **Remaining issues:** A dedicated About page and approved corporate copy are not part of this sequence.
+- **Next chunk:** Add the Products section.
+
+## Chunk 6 — Products section
+
+- **Status:** Complete
+- **Implemented:** Added a typed product model supporting name, slug, short description, category, optional image, and optional CTA; isolated product data; a reusable responsive ProductCard; an Electric Current Correctors placeholder; and a View All Products anchor.
+- **Files created:** `src/types/content.ts`, `src/content/products.ts`, `src/components/home/product-card.tsx`, `src/components/home/products-section.tsx`
+- **Files modified:** `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Product imagery, specifications, pricing, certifications, warranties, and performance claims are all absent; the image area and description are explicitly placeholders.
+- **Results:** Product content is independent of its presentation and is ready to be replaced by an approved content source later.
+- **Issues encountered/resolved:** No official product image or product details were available; a labeled placeholder is rendered instead of a broken or invented image.
+- **Remaining issues:** Product detail routes and the destination for a full product listing are not implemented in this homepage scope.
+- **Next chunk:** Add the Services section.
+
+## Chunk 7 — Services section
+
+- **Status:** Complete
+- **Implemented:** Added a reusable ServiceCard and editable structured service data with three visibly labeled sample placeholders. Added a responsive services section and View All Services anchor; no specific MLN service offering is asserted.
+- **Files created:** `src/content/services.ts`, `src/components/home/service-card.tsx`, `src/components/home/services-section.tsx`
+- **Files modified:** `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Confirmed service labels and descriptions explicitly identify sample content, and the section reuses shared design primitives.
+- **Results:** Service entries are maintained separately from UI and can be added, edited, or removed without changing section structure.
+- **Issues encountered/resolved:** Official service list is unavailable; all visible entries are marked SAMPLE and do not claim actual offerings.
+- **Remaining issues:** A separate full services route is not included in the requested homepage implementation.
+- **Next chunk:** Add the Bulletin Board preview.
+
+## Chunk 8 — Bulletin Board preview
+
+- **Status:** Complete
+- **Implemented:** Added a structured bulletin model with title, slug, category, sample publication date, short description, optional image, and featured status. Added isolated demo entries, reusable cards, a three-entry homepage preview, and a View All Updates anchor. Every displayed item is visibly identified as SAMPLE.
+- **Files created:** `src/content/bulletins.ts`, `src/components/home/bulletin-card.tsx`, `src/components/home/bulletin-section.tsx`
+- **Files modified:** `src/types/content.ts`, `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** Confirmed the data model covers the requested fields and the homepage selects a bounded three-item preview from the separate content module.
+- **Results:** Content source can later be replaced independently of bulletin card/section presentation; no CMS or database was added.
+- **Issues encountered/resolved:** No actual MLN updates or approved publication dates are available; all entries use explicit SAMPLE labels and no actual dates or announcements are asserted.
+- **Remaining issues:** A full Bulletin Board page and approved public posts remain future work.
+- **Next chunk:** Add the final homepage CTA.
+
+## Chunk 9 — Final homepage CTA
+
+- **Status:** Complete
+- **Implemented:** Added a reusable final CTA with concise placeholder-safe copy, corporate blue treatment, Contact Us and Explore Products actions, and a new outline-on-dark button variant.
+- **Files created:** `src/components/home/final-cta-section.tsx`
+- **Files modified:** `src/components/ui/button-link.tsx`, `src/app/page.tsx`, `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** CTA destinations use the existing homepage contact/product anchors; final anchor integrity will be checked in Chunk 10.
+- **Results:** CTA completes the requested homepage section sequence without unsupported claims or promises.
+- **Issues encountered/resolved:** Contact target will be confirmed against the shared footer during final integration review.
+- **Remaining issues:** Visual integration, responsive, accessibility, and link review remain.
+- **Next chunk:** Integrate and review the homepage.
+
+## Chunk 10 — Homepage integration, polish, and review
+
+- **Status:** Complete
+- **Implemented:** Integrated the header, hero, company introduction, products, services, Bulletin Board preview, final CTA, and footer into one page. Added the footer Contact anchor and distinct targets for product/service/update preview CTAs. Refined the wide-screen header to avoid wrapped desktop navigation and set explicit button-link colors to preserve contrast with Tailwind preflight. Confirmed mobile navigation exposes its expanded state and returns focus to the toggle on Escape, including Escape while the toggle itself has focus. Removed an unapproved copyright notice from the footer. Updated project documentation and created the comprehensive final report.
+- **Files created:** `docs/implementation-report.md`
+- **Files modified:** `src/app/globals.css`, `src/app/page.tsx`, `src/app/layout.tsx`, `src/components/home/products-section.tsx`, `src/components/home/services-section.tsx`, `src/components/home/bulletin-section.tsx`, `src/components/layout/site-footer.tsx`, `src/components/layout/mobile-navigation.tsx`, `src/content/services.ts`, `README.md`, `docs/implementation-progress.md`
+- **Dependencies:** None
+- **Verification:** `npm run lint` passed. `npm run build` passed, generating the static `/` route. Development and production servers both returned HTTP 200. Browser checks at 320, 375, 768, 1024, 1280, 1300, and 1440 pixels found no horizontal overflow; all section anchors resolved; button text colors were checked; mobile menu open/Escape/focus-return behavior passed.
+- **Results:** Homepage is cohesive, responsive, accessible, and Vercel-compatible with no missing internal anchor destinations.
+- **Issues encountered/resolved:** Browser review found inherited dark text on filled/light CTA links; explicit variant colors now preserve contrast. Desktop navigation wrapped at wide widths and the contact target was initially absent; header sizing/navigation rules and footer target were corrected. Independent audit found Escape failed when focus remained on the mobile-menu toggle; the handler now covers the complete menu control. Removed a copyright statement because rights details were not supplied. A first browser test used an ambiguous duplicate link selector; a scoped rerun passed.
+- **Remaining issues at the end of Chunk 10:** Official logo asset, approved company/product/service/contact content, real public updates, MLN IT-provided Login/Sign Up URLs, and CMS architecture still needed to be supplied/finalized. Dedicated About, Products, Services, and Bulletin Board routes were outside Chunk 10 and were added in Chunks 11–14 below.
+- **Next chunk:** None; all ten chunks are complete.
+
+## Chunk 11 — About Us page
+
+- **Status:** Complete
+- **Implemented:** Added a dedicated responsive About page with company overview, history, mission, vision, core values, a labeled company-image placeholder, and Contact Us CTA. Every unprovided corporate fact is explicitly identified as pending; no achievements, founding details, leadership, values, or claims were invented.
+- **Files created:** `src/app/about/page.tsx`, `src/components/ui/page-hero.tsx`
+- **Files modified:** `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Final `npm run lint` and `npm run build` passed. Browser confirmed `/about` renders and has no horizontal overflow at 375, 768, and 1440 px.
+- **Results:** `/about` uses the existing global shell and shared design primitives.
+- **Issues encountered/resolved:** Approved company information and imagery are not yet available; these are visibly marked as placeholders.
+- **Remaining issues:** None beyond pending official content and final integrated validation.
+- **Next chunk:** Build product listing and detail routes.
+
+## Chunk 12 — Products listing and detail
+
+- **Status:** Complete
+- **Implemented:** Added a responsive `/products` listing reusing ProductCard and the structured product data; added `/products/[slug]` detail templates generated from product entries, with clear pending-information notices and no invented specifications or claims. Added a detail link to Electric Current Correctors. Updated the shared navigation and homepage “View All Products” destination to the now-existing route.
+- **Files created:** `src/app/products/page.tsx`, `src/app/products/[slug]/page.tsx`
+- **Files modified:** `src/lib/site.ts`, `src/components/home/company-introduction-section.tsx`, `src/components/home/products-section.tsx`, `src/components/home/services-section.tsx`, `src/components/home/bulletin-section.tsx`, `src/content/products.ts`, `src/types/content.ts`, `src/content/bulletins.ts`, `src/components/home/bulletin-card.tsx`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Final lint/build passed; Next.js generated the product listing and Electric Current Correctors detail route. Browser confirmed both render at 375, 768, and 1440 px without horizontal overflow.
+- **Results:** Product listing and product slug destinations are connected; missing slugs use Next.js not-found handling.
+- **Issues encountered/resolved:** Shared navigation and homepage “View All” links previously pointed to homepage anchors. They now route to the implemented content pages.
+- **Remaining issues:** Product content and imagery remain placeholders until supplied by MLN.
+- **Next chunk:** Build the Services page.
+
+## Chunk 13 — Services page
+
+- **Status:** Complete
+- **Implemented:** Added a responsive `/services` page that renders the existing structured service collection with reusable ServiceCard components, prominently identifies all entries as layout samples, and includes a Contact Us CTA.
+- **Files created:** `src/app/services/page.tsx`
+- **Files modified:** `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Confirmed the page consumes the existing service data and reusable card component; placeholder and no-claims notice are visible in source.
+- **Results:** Service entries can continue to be edited in `src/content/services.ts` without rewriting page layout.
+- **Issues encountered/resolved:** Official service offering details remain unavailable, so no additional claims were introduced.
+- **Remaining issues:** Service content is sample-only until replaced with MLN-approved information.
+- **Next chunk:** Build Bulletin Board listing and detail routes.
+
+## Chunk 14 — Public Bulletin Board
+
+- **Status:** Complete
+- **Implemented:** Added a `/bulletin` page using structured bulletin data and the existing BulletinCard; added an accessible category selector with live result count and empty state; added `/bulletin/[slug]` detail templates generated from sample entries; linked sample cards to details; marked one entry as a featured sample. Content is kept separate from UI.
+- **Files created:** `src/components/bulletin/bulletin-feed.tsx`, `src/app/bulletin/page.tsx`, `src/app/bulletin/[slug]/page.tsx`
+- **Files modified:** `src/types/content.ts`, `src/content/bulletins.ts`, `src/components/home/bulletin-card.tsx`, `src/components/home/bulletin-section.tsx`, `src/lib/site.ts`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Final lint/build passed; Next.js generated the listing and sample detail routes. Browser confirmed category “Event” filters to one of three entries and listing/detail render without overflow at 375, 768, and 1440 px.
+- **Results:** Bulletin content can be replaced by a future content provider without rewriting the listing/card components; no CMS or database was added.
+- **Issues encountered/resolved:** Dates and entries remain sample placeholders; no actual MLN post is represented as real.
+- **Remaining issues:** Category filtering operates only on the current in-memory sample set; CMS integration remains out of scope.
+- **Next chunk:** Build the Contact page and UI-only inquiry form.
+
+## Chunk 15 — Contact page and UI-only inquiry form
+
+- **Status:** Complete
+- **Implemented:** Added a responsive `/contact` page with explicitly unprovided contact fields and a client-side form for Name, Email, Subject, and Message. Validation handles blank/whitespace values and email format; errors are associated with fields and announced accessibly. Valid input displays a notice that nothing was sent or stored. No service, API, backend, database, external form, or privacy/legal claims were added.
+- **Files created:** `src/app/contact/page.tsx`, `src/components/contact/contact-inquiry-form.tsx`
+- **Files modified:** `src/app/globals.css`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Final lint/build passed. Production browser verified blank-field errors, invalid-email feedback, valid-field UI-only status, and no horizontal overflow at 375, 768, and 1440 px.
+- **Results:** Contact form is an explicit front-end demonstration, not a message submission service.
+- **Issues encountered/resolved:** Official phone/email/address/business-hours information remains unavailable and is labeled “Not supplied.”
+- **Remaining issues:** Form does not transmit or persist inquiries by design; an approved contact destination and backend requirements would be needed before accepting real submissions.
+- **Next chunk:** None; Chunks 11–15 are complete. Stop and report results.
+
+## Chunk 16 — Content architecture
+
+- **Status:** Complete
+- **Implemented:** Kept the existing `src/content/` structure. Added typed page copy/navigation data and an asynchronous `PublicContentSource` boundary backed by local structured data. Homepage sections and About, Products, Services, Bulletin, and Contact pages now consume the source rather than owning their page copy or importing content arrays directly. This preserves current presentation and gives a future CMS adapter one replacement seam.
+- **Files created:** `src/content/pages.ts`, `src/content/navigation.ts`, `src/lib/content-source.ts`
+- **Files modified:** `src/types/content.ts`, `src/lib/site.ts`, homepage section components, About/Products/Services/Bulletin/Contact pages, and product/bulletin detail routes.
+- **Dependencies:** None.
+- **Verification:** `npm run lint` passed; `npm run build` passed with TypeScript and static generation for the existing routes.
+- **Results:** Structured content and presentation remain distinct; no CMS, database, or provider-specific code was introduced.
+- **Issues encountered/resolved:** Some page/section copy and the Contact field labels were previously hardcoded. That copy and navigation were moved into typed local content.
+- **Remaining issues:** The local adapter must be replaced or extended only after the CMS specification is approved.
+- **Next chunk:** Prepare a CMS integration plan.
+
+## Chunk 17 — CMS integration plan
+
+- **Status:** Complete
+- **Implemented:** Added a plan covering managed headless, self-hosted headless, and Git-based options; content schemas; roles; media; editorial workflow; scheduling; featured/state handling; integration with the chunk-16 content source; migration; security; backups; maintenance; relative complexity; recurring-cost research status; and explicit decisions/approval gates.
+- **Files created:** `docs/cms-integration-plan.md`
+- **Files modified:** `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Checked plan against all requested topics and current content-source architecture. No external pricing research was performed; no recurring amounts are claimed.
+- **Results:** CMS decision is documented without selecting a vendor or changing website code.
+- **Issues encountered/resolved:** User materials contain no approved provider or CMS specification.
+- **Remaining issues:** Provider, identity, models, roles, operations, budget, and implementation authorization require MLN decisions.
+- **Next chunk:** Review the CMS implementation gate; do not implement without the approved specification.
+
+## Chunk 18 — Approved public-content CMS implementation
+
+- **Status:** Blocked pending explicit approval/specification
+- **Implemented:** No CMS, database, admin route, account, credential, upload integration, or external provider was created.
+- **Files created:** None.
+- **Files modified:** `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Reviewed current project report and CMS plan. The project still identifies provider and architecture as undecided, and no approved CMS specification was supplied.
+- **Results:** The approval boundary is preserved. The CMS integration plan from Chunk 17 is available for MLN review.
+- **Issues encountered:** The requested implementation cannot be safely or correctly performed without the selected provider, integration method, content schema, administrator identity/roles, secrets, and environment values.
+- **Issues resolved:** None; implementing a speculative provider would violate the explicit gate.
+- **Remaining issues:** Obtain and approve the CMS architecture/specification before implementation.
+- **Next chunk:** Prepare existing member-system entry points without connecting them.
+
+## Chunk 19 — Member-system entry points
+
+- **Status:** Complete
+- **Implemented:** Confirmed Login and Sign Up destinations remain centralized in `src/lib/site.ts` and environment driven. Added server-side validation requiring absolute HTTPS destinations without embedded credentials. Unset variables continue to render disabled entry points with a clear pending-from-MLN-IT message.
+- **Files created:** None.
+- **Files modified:** `src/lib/site.ts`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Lint/build validation is included in final checks. Browser checks will cover disabled defaults and configured HTTPS test URLs; no live MLN destination will be used.
+- **Results:** No authentication, credential collection, member backend, or member-system API/SSO was introduced.
+- **Issues encountered/resolved:** Raw environment strings previously flowed directly into links. Invalid/insecure configured values now fail explicitly instead of becoming destinations.
+- **Remaining issues:** MLN IT must provide the final production HTTPS URLs and integration expectations.
+- **Next chunk:** Perform comprehensive QA and fix only clear in-scope defects.
+
+## Chunk 20 — Comprehensive quality assurance
+
+- **Status:** Complete
+- **Implemented:** Audited navigation, route/content links, contact form, member placeholders, mobile menu, content placeholder clarity, accessibility basics, layout, images, dependencies, and production build. Removed the incorrect Home `aria-current` state, added the required Next.js scroll-behavior document marker, and enabled responsive Next Image optimization instead of bypassing it.
+- **Files created:** `docs/qa-report.md`
+- **Files modified:** `src/components/layout/site-header.tsx`, `src/components/layout/mobile-navigation.tsx`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/home/product-card.tsx`, `src/components/home/bulletin-card.tsx`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Browser covered 10 routes at widths 320, 375, 768, 1024, and 1440 px: 50 combinations, all with a main landmark/H1 and no horizontal overflow. Internal links/anchors, mobile menu/Escape/focus return, disabled member controls, and form validation/states were checked. Lint/build passed before the final two small markup changes; a fresh run is required before advancing.
+- **Results:** No broken internal link targets or route failures were found. No actual image files are present, so asset rendering could not be tested.
+- **Issues encountered/resolved:** Inaccurate navigation current-page announcement and Next.js scroll behavior warning fixed. Image optimization was previously explicitly disabled and is now enabled.
+- **Remaining issues:** No automated accessibility/performance suite; no supplied logo/content/contact assets; page-specific metadata is addressed in Chunk 22.
+- **Next chunk:** Prepare for production deployment without deploying.
+
+## Chunk 21 — Production deployment preparation
+
+- **Status:** Complete
+- **Implemented:** Added a deployment readiness checklist covering local build commands, Next.js/Node runtime requirements, Vercel defaults, environment variables, assets/routes, GitHub/Vercel/domain ownership, security, and launch approvals. Linked it from README.
+- **Files created:** `docs/deployment-readiness.md`
+- **Files modified:** `README.md`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Confirmed the local production build passes, Node.js requirement comes from the installed Next.js package (`>=20.9.0`), `.env*` is gitignored, and no deployment/domain/account configuration was made.
+- **Results:** Production setup is documented without executing external changes.
+- **Issues encountered/resolved:** No official domain or site URL is known; documentation marks `NEXT_PUBLIC_SITE_URL` as required before public canonical/sitemap activation. Page metadata work follows in Chunk 22.
+- **Remaining issues:** MLN-controlled Vercel/GitHub/domain setup and deployment approval remain outstanding.
+- **Next chunk:** Implement page-specific SEO metadata, social metadata, canonical configuration, sitemap, and robots support.
+
+## Chunk 22 — SEO metadata and crawler files
+
+- **Status:** Complete
+- **Implemented:** Added a shared metadata helper and root title template; added route-specific metadata for Home, About, Products, Services, Bulletin Board, Contact, and data-driven product/bulletin details. Added conservative Open Graph and Twitter summary cards without inventing social handles or share images. Canonicals and sitemap require the approved `NEXT_PUBLIC_SITE_URL`; robots omits the sitemap directive until configured. Added `/sitemap.xml` and `/robots.txt`. Product placeholders and demo bulletins carry explicit data flags, receive `noindex`, and are omitted from sitemap detail URLs.
+- **Files created:** `src/lib/metadata.ts`, `src/app/sitemap.ts`, `src/app/robots.ts`
+- **Files modified:** `src/types/content.ts`, `src/content/products.ts`, `src/content/bulletins.ts`, `src/app/layout.tsx`, Home/About/Products/Services/Bulletin/Contact pages and product/bulletin detail routes, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Next.js documentation for metadata, sitemap, and robots was reviewed. `npm run lint` and `npm run build` passed; sitemap and robots are emitted as dynamic route handlers. With reserved `https://www.mln.example.test`, browser verified route-specific titles/descriptions/canonicals/OG/Twitter tags, `noindex, follow` on sample details, robots sitemap reference, and a sitemap containing only the six base routes.
+- **Results:** No company/domain claims or canonical hostnames are fabricated; missing/invalid site origin prevents canonical generation and makes sitemap requests fail explicitly.
+- **Issues encountered/resolved:** Root-only generic metadata was insufficient for individual pages. Page metadata is now specific; sample detail content is kept out of search indexes.
+- **Remaining issues:** MLN must configure the final HTTPS origin before canonical/sitemap activation. No approved Open Graph image/social profile is present.
+- **Next chunk:** Review performance and optimize only meaningful issues.
+
+## Chunk 23 — Performance review
+
+- **Status:** Complete
+- **Implemented:** Reviewed image delivery, fonts, client JavaScript, content rendering, transitions, dependencies, and Next.js output. Enabled Next Image optimization, replaced broad `33vw`/`100vw` hints with card-layout-aware `sizes`, and retained local system fonts and current design. No new dependency or animation was added.
+- **Files created:** `docs/performance-review.md`
+- **Files modified:** `src/components/home/product-card.tsx`, `src/components/home/bulletin-card.tsx`, `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Production build and lint passed. Reviewed Next.js route output, app client component boundaries, image configuration and dependency manifests. No image assets exist, so image payload/CLS measurements could not be collected.
+- **Results:** Existing potential image-optimization bypass was removed. Local images will use Next's optimizer; remote hosts still require a narrow explicit allowlist after approval.
+- **Issues encountered/resolved:** Image components had `unoptimized` enabled and overly broad responsive size hints; corrected.
+- **Remaining issues:** No production field data or Lighthouse/bundle-analyzer tooling was installed or run. Official media and remote media host remain unspecified.
+- **Next chunk:** Create the final project review and launch-readiness report.
+
+## Chunk 24 — Final project review
+
+- **Status:** Complete
+- **Implemented:** Reviewed the current public pages, shared shell, data/source boundary, placeholder flags, member entry points, SEO/crawler routes, deployment notes, prior QA evidence, and performance review. Recorded current scope, verification, limitations, and launch approvals in `docs/final-review-report.md`.
+- **Files created:** `docs/final-review-report.md`
+- **Files modified:** `docs/implementation-progress.md`
+- **Dependencies:** None.
+- **Verification:** Final `npm run lint` and `npm run build` passed after the latest application changes. Earlier route/browser checks and the reserved-origin SEO/browser checks are cited with their documented scope; no new browser or production test is claimed in this chunk.
+- **Results:** No additional application-code defect was found during this review. The project is technically buildable and Vercel-compatible, but is not launch-ready without MLN-owned domain/deployment setup and official content.
+- **Remaining issues:** CMS implementation remains blocked pending approval; official domain, content, media, contact details, and member URLs remain outstanding. No production deployment or external account was touched. Git had no commit baseline, so a reviewed full-project initial checkpoint was created; there is no configured remote.
+- **Next chunk:** Inspect the provided specific-task section.
+
+## Chunk 25 — Specific task
+
+- **Status:** Not applicable
+- **Implemented:** No application change. The supplied task is the blank template `[Describe one specific task.]`; there is no user requirement to implement.
+- **Verification:** Confirmed the template contains no concrete task statement.
+- **Results:** No work was invented beyond the requested Chunks 16–25.
+- **Remaining issues:** A specific follow-up task must be supplied separately.
+- **Next chunk:** Stop and wait for the next instruction.
+
+## Final integrated verification — Chunks 11–15
+
+- **Lint:** `npm run lint` passed.
+- **Build:** `npm run build` passed; Next.js type-checking and static generation completed for the new pages and generated sample detail routes.
+- **Production smoke test:** Production server responded HTTP 200.
+- **Browser:** About, Products, product detail, Services, Bulletin Board, bulletin detail, and Contact pages rendered expected headings at mobile, tablet, and desktop sizes (375, 768, and 1440 px) with no horizontal overflow.
+- **Interactions:** Category filter returned the matching sample event; contact form showed four errors for empty fields, rejected a malformed email, and explicitly confirmed valid entries were not sent or stored.
+- **Routing:** Unknown product and bulletin slugs rendered the Next.js not-found page.
+- **Dependencies:** No packages added.
+- **Temporary processes:** Local development and production verification servers were stopped after testing.
+
+## Final verification — Chunks 16–25
+
+- **Lint:** `npm run lint` passed after the final SEO and application-code changes.
+- **Build:** `npm run build` passed, including TypeScript and page generation. Static pages and sample detail routes generated; robots and sitemap are dynamic route handlers.
+- **SEO runtime:** With reserved `https://www.mln.example.test`, browser verified route metadata/canonicals, sample-detail `noindex`, robots sitemap reference, and sitemap exclusion of sample records.
+- **Responsive/interaction evidence:** See `docs/qa-report.md` for the earlier 50 route/viewport checks and interaction checks; those are not represented as newly repeated during this final review.
+- **Outstanding:** No production field metrics, Lighthouse score, formal accessibility audit, production deployment, or live CMS/member integration was run or claimed.
