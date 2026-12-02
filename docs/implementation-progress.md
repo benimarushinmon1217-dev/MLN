@@ -27,8 +27,8 @@ This log tracks the sequential implementation requested in the supplied Chunks 1
 | 21. Production deployment preparation | Complete | Documented Vercel/GitHub readiness, Node/build requirements, public environment variables, ownership, approval boundary, and launch blockers; no accounts or deployment touched. |
 | 22. SEO metadata | Complete | Added route-specific titles/descriptions, Open Graph/Twitter cards, optional canonical URLs, sitemap, and robots support; placeholder detail pages are noindex. |
 | 23. Performance review | Complete | Removed explicit image-optimization bypasses, checked responsive `sizes`, system font loading, client boundaries, dependencies, and route output; no package added. |
-| 24. Final project review | Complete | Reviewed application architecture, content accuracy, member/CMS boundaries, SEO, deployment readiness, QA/performance evidence, and launch blockers; recorded the final review. |
-| 25. Specific task | Not applicable | The supplied section is a blank task template with no actionable requirement; no work was invented. |
+| 24. Final project review | Complete | Earlier review of application architecture, content accuracy, member/CMS boundaries, SEO, deployment readiness, QA/performance evidence, and launch blockers. Git-state notes were corrected during the later redesign phase. |
+| 25. Specific task | Not applicable at the time | The original supplied section was a blank task template. The later Phase 2 redesign request is tracked separately below. |
 
 ## Chunk 1 — Permanent Copilot instructions
 
@@ -339,7 +339,7 @@ This log tracks the sequential implementation requested in the supplied Chunks 1
 - **Dependencies:** None.
 - **Verification:** Final `npm run lint` and `npm run build` passed after the latest application changes. Earlier route/browser checks and the reserved-origin SEO/browser checks are cited with their documented scope; no new browser or production test is claimed in this chunk.
 - **Results:** No additional application-code defect was found during this review. The project is technically buildable and Vercel-compatible, but is not launch-ready without MLN-owned domain/deployment setup and official content.
-- **Remaining issues:** CMS implementation remains blocked pending approval; official domain, content, media, contact details, and member URLs remain outstanding. No production deployment or external account was touched. Git had no commit baseline, so a reviewed full-project initial checkpoint was created; there is no configured remote.
+- **Remaining issues:** CMS implementation remains blocked pending approval; official domain, content, media, contact details, and member URLs remain outstanding. No production deployment or external account was touched. The pre-redesign baseline is commit `563a1770734850ef4329402384222baefa5db7ef` on `main`; the later redesign is maintained on `feature/mls-premium-ui-redesign`.
 - **Next chunk:** Inspect the provided specific-task section.
 
 ## Chunk 25 — Specific task
@@ -364,8 +364,20 @@ This log tracks the sequential implementation requested in the supplied Chunks 1
 
 ## Final verification — Chunks 16–25
 
+This records the verification at the time of the original Chunks 16–25 review. The later Phase 2 implementation and fresh verification are recorded below.
+
 - **Lint:** `npm run lint` passed after the final SEO and application-code changes.
 - **Build:** `npm run build` passed, including TypeScript and page generation. Static pages and sample detail routes generated; robots and sitemap are dynamic route handlers.
 - **SEO runtime:** With reserved `https://www.mln.example.test`, browser verified route metadata/canonicals, sample-detail `noindex`, robots sitemap reference, and sitemap exclusion of sample records.
 - **Responsive/interaction evidence:** See `docs/qa-report.md` for the earlier 50 route/viewport checks and interaction checks; those are not represented as newly repeated during this final review.
 - **Outstanding:** No production field metrics, Lighthouse score, formal accessibility audit, production deployment, or live CMS/member integration was run or claimed.
+
+## Phase 2 — Internal-page redesign and readiness
+
+- **Status:** Implemented locally on `feature/mls-premium-ui-redesign`; no push or deployment.
+- **Scope:** Applied the shared visual system to About, Products/list and detail, Services, Bulletin/list and detail, and Contact; retained the existing public routes, content, placeholders, filter, form validation, member-entry state, metadata, and unknown-slug not-found behavior.
+- **Content-source readiness:** Header and footer navigation now use `PublicContentSource.getNavigation()`. Product and bulletin detail templates render supplied images when available and retain explicit placeholders otherwise. No CMS provider, backend, database, member integration, or unsupported content model was added.
+- **Documentation:** README, implementation report, QA report, CMS plan, deployment readiness, and final review are maintained against the current implementation and approval boundaries.
+- **Dependencies:** None added.
+- **Verification:** See [qa-report.md](./qa-report.md) for current lint/build/browser results and known environment-dependent sitemap behavior.
+- **Remaining decisions:** Approved logo/assets, company/product/service/bulletin copy, contact information, member URLs, production origin, CMS architecture, and deployment authorization remain with MLN/MLN IT.

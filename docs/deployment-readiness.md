@@ -1,16 +1,16 @@
 # MLN Public Website — Deployment Readiness
 
 **Target:** Vercel, with the production project/domain under MLN ownership
-**Status:** Prepared for a future authorized deployment; not deployed
 
-## Current verification
+**Status:** Prepared for future authorized deployment; not deployed
 
-- Production build: `npm run build` — passed locally.
-- Lint: `npm run lint` — passed.
-- Next.js route output includes Home, About, Products, product detail, Services, Bulletin Board, bulletin detail, and Contact.
-- Installed Next.js requires Node.js `>=20.9.0`; use a supported Vercel Node runtime at or above this version.
-- The existing Next.js configuration uses the standard Vercel-compatible App Router output. No custom `vercel.json` is currently required.
-- No production account, project, domain, GitHub remote, or deployment was configured.
+## Current project and verification
+
+- The active redesign work is on `feature/mls-premium-ui-redesign`, tracking `origin/feature/mls-premium-ui-redesign`. Do not switch to or modify `main`.
+- The existing GitHub remote is configured. No production Vercel project, production domain, DNS change, or deployment has been configured.
+- The application uses the existing Next.js App Router output and remains Vercel-compatible; no custom `vercel.json` is required for the current setup.
+- Installed Next.js requires Node.js `>=20.9.0`; select a supported Vercel Node runtime at or above this version.
+- `npm run lint` and `npm run build` are the local validation commands. The phase-specific results are recorded in [qa-report.md](./qa-report.md).
 
 ## Build and verification commands
 
@@ -23,39 +23,40 @@ npm run build
 npm run start
 ```
 
-Vercel can use the repository's existing npm scripts/default Next.js build detection. Confirm the selected Node.js runtime and run lint/build in CI before production promotion.
+Vercel can use the existing npm scripts and standard Next.js build detection. Confirm the selected Node.js runtime and run lint/build in CI before production promotion.
 
 ## Environment variables
 
 | Variable | Required when | Value/handling |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Before production metadata/canonical/sitemap activation | The final MLN-approved HTTPS origin, without a guessed domain. Set for the build and runtime environment. This is public configuration, not a secret. |
-| `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; the Login control remains disabled if unset. |
-| `NEXT_PUBLIC_MLN_SIGNUP_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; the Sign Up control remains disabled if unset. |
+| `NEXT_PUBLIC_SITE_URL` | Before production metadata/canonical/sitemap activation | The MLN-approved HTTPS origin, without a guessed domain, path, query, or credentials. Configure it for the build and runtime environment. It is public configuration, not a secret. |
+| `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Login stays unavailable if unset. |
+| `NEXT_PUBLIC_MLN_SIGNUP_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Sign Up stays unavailable if unset. |
 
-No CMS variables are currently defined because no CMS provider or implementation is approved. Do not put credentials in any `NEXT_PUBLIC_*` variable. Do not commit `.env` files; the repository ignores `.env*`.
+`/sitemap.xml` intentionally fails explicitly when `NEXT_PUBLIC_SITE_URL` is unset; `/robots.txt` omits its sitemap reference in that case. No CMS variables are defined because no CMS provider or implementation is approved. Never put credentials in any `NEXT_PUBLIC_*` variable. Do not commit `.env` files; the repository ignores `.env*`.
 
-## Asset and route checks
+## Content, assets, and routes
 
-- No `public/` asset directory or official logo/photo assets were supplied. UI placeholders are intentional. Replace them only with approved MLN assets.
-- Next Image optimization is enabled for local images. If CMS/remote image hosting is later approved, configure a narrow allowlist for its host; do not allow arbitrary remote hosts.
-- Current local content includes sample records. Replace or suppress demo-only records before representing the content as official.
-- Validate the final domain, HTTPS redirect, canonical metadata, sitemap, robots output, and social-sharing previews after setting the approved site URL.
+- No official logo or photo assets are present. Placeholders are intentional; replace them only with approved MLN assets.
+- Product and bulletin detail routes are generated from the local content collections. Placeholder product and demo bulletin details are `noindex` and excluded from the sitemap.
+- Current product/service/bulletin entries are placeholders or samples. Replace or suppress demo-only records before representing any content as official.
+- Product and bulletin components use Next Image optimization with responsive `sizes`. If a CMS or remote image host is later approved, configure a narrow allowlist rather than arbitrary remote access.
+- Validate the final domain, HTTPS behavior, canonical metadata, sitemap, robots output, and social-sharing previews after setting the approved site URL.
 
 ## Ownership and access
 
 - MLN should own the Vercel production account/project, domain registration/DNS, and GitHub organization/repository.
-- Grant the developer only the access needed for implementation and deployment, using MLN-managed identities and least privilege.
-- Use separate Preview and Production environment scopes; verify the exact values before promotion.
+- Grant only the access needed for implementation/deployment, using MLN-managed identities and least privilege.
+- Use separate Preview and Production environment scopes; verify exact values before promotion.
 - Configure monitoring, deployment notifications, rollback permissions, and billing ownership with MLN.
 
-## Launch blockers / approvals
+## Launch blockers and approvals
 
 1. MLN must approve and control the final domain and production Vercel/GitHub ownership.
 2. Set `NEXT_PUBLIC_SITE_URL` to the approved HTTPS origin before building/promoting production.
-3. Supply the official logo, approved company/product/service content, and contact information.
-4. MLN IT must supply the Login/Sign Up HTTPS URLs if those entry points should be enabled.
+3. Supply the official logo, approved company/product/service content, public contact information, real bulletin entries, and any approved imagery.
+4. MLN IT must provide approved Login/Sign Up destinations before those entry points are enabled.
 5. CMS provider/architecture remains undecided. CMS administration/content integration must not be deployed until its separate approval gate is satisfied.
-6. Explicit authorization is required before creating/configuring production accounts, changing DNS, or deploying.
+6. Explicit authorization is required before creating/configuring production accounts, changing DNS, pushing or deploying.
 
-This document is operational preparation only. No account, domain, external service, or production deployment was touched.
+This document is operational preparation only. No account, domain, external service, DNS configuration, or production deployment was touched.

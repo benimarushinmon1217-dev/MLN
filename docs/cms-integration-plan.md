@@ -51,6 +51,8 @@ Use stable IDs, human-readable unique slugs, timestamps, explicit publication st
 
 Existing sample data must not be imported as published or treated as factual. It should remain local demonstration content or be removed from production CMS fixtures.
 
+The current local TypeScript models are application inputs, not an approved CMS schema. A product detail currently receives `name`, `slug`, `shortDescription`, `category`, optional image/CTA, and `isPlaceholder`; a bulletin detail receives `title`, `slug`, `category`, `publicationDate`, `shortDescription`, optional image/CTA, and `featured`/`isDemo` flags. These routes render only the supplied summary and placeholder state; a full rich-text body or technical specification model is not implemented because approved content and requirements are not available.
+
 ## 4. Roles and permissions
 
 Suggested role model for approval:
@@ -95,7 +97,7 @@ Draft and unpublished content must not leak through public APIs, search, metadat
 
 ## 8. Website integration
 
-Use the existing typed `PublicContentSource` boundary in `src/lib/content-source.ts`. After approval, implement a CMS-backed adapter that returns the same validated page/product/service/bulletin models; keep presentation components independent of vendor response shapes.
+Use the existing typed `PublicContentSource` boundary in `src/lib/content-source.ts`. It currently has a local adapter for page, listing, item, and navigation content; the shared server-rendered header/footer obtain navigation through `getNavigation()`, then pass those items to the route-aware navigation UI. After approval, implement a CMS-backed adapter that returns validated page/product/service/bulletin/navigation models; keep presentation components independent of vendor response shapes.
 
 - Fetch content server-side; never expose privileged CMS tokens in browser bundles or `NEXT_PUBLIC_*` variables.
 - Use a read-only public token only if the selected CMS requires it and MLN approves the exposure model; otherwise proxy through server-side access.

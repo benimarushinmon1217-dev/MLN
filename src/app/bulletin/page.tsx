@@ -25,6 +25,7 @@ export default async function BulletinPage() {
   return (
     <>
       <PageHero
+        className="page-hero--bulletin"
         description={content.description}
         eyebrow={content.eyebrow}
         title={content.title}

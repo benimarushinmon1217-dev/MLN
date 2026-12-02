@@ -4,11 +4,12 @@ type PageHeroProps = {
   eyebrow: string;
   title: string;
   description: string;
+  className?: string;
 };
 
-export function PageHero({ eyebrow, title, description }: PageHeroProps) {
+export function PageHero({ eyebrow, title, description, className }: PageHeroProps) {
   return (
-    <section className="page-hero">
+    <section className={`page-hero${className ? ` ${className}` : ""}`}>
       <Container className="page-hero__inner">
         <p className="section-heading__eyebrow">{eyebrow}</p>
         <h1>{title}</h1>

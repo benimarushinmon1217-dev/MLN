@@ -1,53 +1,67 @@
 # Modern Life Network Incorporated public website
 
-The public-facing website for Modern Life Network Incorporated (MLN), built with the Next.js App Router, TypeScript, and Tailwind CSS.
+The public-facing website for Modern Life Network Incorporated (MLN), built with the Next.js App Router, React, TypeScript, and Tailwind CSS.
 
 Official tagline: “We make LIFE easier”.
 
-This is a separate public website project. MLN IT remains responsible for the existing member system, including accounts, authentication, member data, APIs, and infrastructure. Future Member Login and Sign Up entry points will connect to that system when the integration method and URLs are finalized; this project does not recreate or replace it.
+This is a public website only. MLN IT owns the existing member system, including accounts, authentication, member data, APIs, dashboards, and infrastructure. This project does not recreate or replace it. Member Login and Sign Up remain disabled until MLN IT supplies approved destinations.
 
-A public-content CMS is planned separately from the member system. Its provider, architecture, and database requirements are not finalized, and no CMS or database is implemented here.
+A public-content CMS is separate from the member system. Its provider, architecture, and database requirements are undecided; no CMS, database, or content-management functionality is implemented.
 
 ## Run locally
 
-```bash
-npm install
+Use Node.js `>=20.9.0` and npm:
+
+```powershell
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Run `npm run build` to verify a production build.
+Open [http://localhost:3000](http://localhost:3000). Run `npm run lint` and `npm run build` to validate changes. The production server can be started locally with `npm run start` after building.
 
-## Public pages
+## Environment variables
 
-- `/` — Homepage
-- `/about` — Company information with clearly marked placeholders
-- `/products` — Product listing
-- `/products/electric-current-correctors` — Product detail placeholder
-- `/services` — Service listing with sample-only entries
-- `/bulletin` — Public Bulletin Board with category filtering
-- `/bulletin/[slug]` — Sample bulletin detail pages
-- `/contact` — Contact placeholders and a client-validated, UI-only inquiry form
+| Variable | Purpose | Status |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Approved HTTPS origin used for canonical metadata and sitemap URLs. Configure before production build/runtime; `/sitemap.xml` fails explicitly if it is missing. | Required for production SEO/crawler output; value not supplied. |
+| `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Approved HTTPS destination owned by MLN IT. | Optional; Login remains unavailable when unset. |
+| `NEXT_PUBLIC_MLN_SIGNUP_URL` | Approved HTTPS destination owned by MLN IT. | Optional; Sign Up remains unavailable when unset. |
 
-The contact form does not send or store information. Official company content, contact information, imagery, and member-system destinations must be supplied by MLN before publication or integration.
+Do not guess a production origin or member-system destination. These values are public configuration, not secrets; never put credentials or tokens in `NEXT_PUBLIC_*` variables. Do not commit `.env` files.
 
-## Project structure
+## Public pages and interactions
 
-- `src/app/` contains the homepage, root layout, global design tokens/styles, and App Router pages.
-- `src/components/layout/` contains the shared website header, responsive navigation, branding placeholder, member entry points, and footer.
-- `src/components/home/` contains reusable homepage sections and cards, including shared product, service, and bulletin cards.
-- `src/components/bulletin/` and `src/components/contact/` contain the interactive bulletin filter and UI-only contact form.
-- `src/components/ui/` contains shared design-system primitives and page headings.
-- `src/content/` contains clearly marked placeholder company, product, service, and bulletin content.
-- `src/types/` contains shared content models.
-- `.github/copilot-instructions.md` records permanent project-specific implementation boundaries.
-- `next.config.ts` contains the Next.js configuration.
-- `tsconfig.json` contains strict TypeScript settings and the `@/*` source alias.
-- `eslint.config.mjs` contains the ESLint configuration.
+- `/` — Homepage with company overview, products, services, and bulletin previews.
+- `/about` — Company information with clearly identified pending-content sections.
+- `/products` and `/products/[slug]` — Product listing and data-driven detail pages.
+- `/services` — Service listing with entries identified as samples.
+- `/bulletin` and `/bulletin/[slug]` — Public Bulletin Board with category filtering and data-driven detail pages.
+- `/contact` — Pending contact details and a browser-validated, UI-only inquiry form.
+- `/robots.txt` and `/sitemap.xml` — Crawler endpoints; sitemap output requires `NEXT_PUBLIC_SITE_URL`.
 
-Member entry destinations can be configured later through `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` and `NEXT_PUBLIC_MLN_SIGNUP_URL`. Until MLN IT provides approved URLs, the Login and Sign Up controls stay disabled. Do not configure speculative destinations.
+The shared responsive navigation marks the current route, and the mobile menu supports keyboard dismissal. Bulletin category filtering updates the displayed entries and result count. The contact form validates Name, Email, Subject, and Message but does not send, email, or store submissions. Product and bulletin detail routes return not found for unknown slugs. Member entry points stay unavailable until their approved URLs are configured.
 
-Pages use clearly identified placeholder or demo content where official information has not been supplied. No CMS, database, authentication, member system, API, form submission, or member-system integration is included. No logo artwork is present in the workspace; use the official logo asset when it becomes available rather than recreating it.
+## Content and architecture
 
-The project uses standard Next.js deployment output and is compatible with Vercel.
+- `src/app/` contains App Router pages, metadata/crawler routes, root layout, and global styles.
+- `src/components/layout/` contains the shared header, responsive navigation, member entry points, branding placeholder, and footer.
+- `src/components/home/`, `src/components/bulletin/`, and `src/components/contact/` contain reusable cards/sections and the bulletin/contact interactions.
+- `src/components/ui/` contains shared design primitives.
+- `src/content/` contains the current local, typed content and clearly marked placeholders or demo entries.
+- `src/types/content.ts` defines the public content models; `src/lib/content-source.ts` exposes them through the async `PublicContentSource` boundary. The local adapter currently supplies navigation and page/listing content. No CMS adapter is connected.
+- `docs/cms-integration-plan.md` records options and approval gates without choosing a provider.
 
-For production environment requirements, ownership, and launch blockers, see [Deployment Readiness](./docs/deployment-readiness.md).
+Official company facts, product/service details, real bulletin entries, public contact details, and approved imagery have not all been supplied. No official logo artwork is present; use only the official MLN logo asset when provided, and keep the identified placeholder until then. Do not treat demo content as factual or publish it as official.
+
+## Build and deployment
+
+The project keeps its existing Next.js App Router, TypeScript, Tailwind CSS, npm, and Vercel-compatible setup. No package was added for the redesign. For local production verification:
+
+```powershell
+npm ci
+npm run lint
+npm run build
+npm run start
+```
+
+Production deployment is not configured or authorized. Before launch, MLN must approve the public origin and ownership, provide final content/assets/contact details, and set the approved environment variables. See [Deployment Readiness](./docs/deployment-readiness.md) for the pre-launch checklist.

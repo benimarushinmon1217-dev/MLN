@@ -1,14 +1,33 @@
 import type { ReactNode } from "react";
+import { Inter, Manrope } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  variable: "--font-manrope",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata = rootMetadata;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html data-scroll-behavior="smooth" lang="en">
+    <html
+      className={`${inter.variable} ${manrope.variable}`}
+      data-scroll-behavior="smooth"
+      lang="en"
+    >
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

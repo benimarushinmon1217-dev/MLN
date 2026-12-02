@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
@@ -48,27 +49,49 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   return (
     <>
       <PageHero
+        className="page-hero--product-detail"
         description={product.shortDescription}
-        eyebrow="Product information placeholder"
+        eyebrow={product.isPlaceholder ? "Product information placeholder" : product.category}
         title={product.name}
       />
       <Section className="content-page-section">
         <Container className="detail-layout">
-          <div
-            aria-label="Product image placeholder; official product imagery has not been supplied"
-            className="detail-image-placeholder"
-            role="img"
-          >
-            Official product imagery pending
-          </div>
+          {product.image ? (
+            <div className="detail-image-media">
+              <Image
+                alt={product.image.alt}
+                className="detail-image-media__content"
+                fill
+                sizes="(max-width: 56rem) calc(100vw - 3rem), 42vw"
+                src={product.image.src}
+              />
+            </div>
+          ) : (
+            <div
+              aria-label="Product image placeholder; official product imagery has not been supplied"
+              className="detail-image-placeholder"
+              role="img"
+            >
+              Official product imagery pending
+            </div>
+          )}
           <div className="detail-copy">
             <p className="content-label">{product.category}</p>
-            <h2>Product details pending</h2>
-            <p>
-              MLN has not yet supplied approved product information for publication. Technical
-              specifications, performance claims, pricing, certifications, and warranty details
-              are intentionally not stated.
-            </p>
+            {product.isPlaceholder ? (
+              <>
+                <h2>Product details pending</h2>
+                <p>
+                  MLN has not yet supplied approved product information for publication. Technical
+                  specifications, performance claims, pricing, certifications, and warranty details
+                  are intentionally not stated.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>{product.name}</h2>
+                <p>{product.shortDescription}</p>
+              </>
+            )}
             <div className="detail-actions">
               <ButtonLink href="/products" variant="secondary">
                 Back to Products

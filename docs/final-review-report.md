@@ -1,43 +1,72 @@
-# MLN Public Website — Final Review (Chunks 16–25)
+# MLN Public Website — Phase 2 Review
 
-**Review status:** Complete for the requested scope. This is not a production launch approval.
+**Branch:** `feature/mls-premium-ui-redesign` (tracks `origin/feature/mls-premium-ui-redesign`)
 
-## Implementation review
+**Review status:** Internal-page redesign and local verification complete
 
-| Area | Finding and evidence | Status |
-|---|---|---|
-| Application architecture | Next.js App Router, TypeScript, Tailwind, reusable components, and a typed async `PublicContentSource` backed by local data remain in place. Pages and reusable sections consume the source boundary; no CMS adapter is connected. | Verified |
-| Public routes and content | Home, About, Products/detail, Services, Bulletin/detail, and Contact routes are implemented. Electric Current Correctors is listed as a product placeholder. Company and service copy is marked pending/sample; bulletins carry demo flags and visible sample labels. No unsupported product specifications, prices, warranties, certifications, or technical claims were found in the reviewed data. | Verified |
-| Shared shell and interactions | Responsive navigation and footer are shared. Member entry points are centralized; unset URLs render disabled controls and pending copy. Bulletin filtering and contact field validation are client-side interactions. The contact form explicitly does not submit or store data. | Verified by source review and earlier QA |
-| Member-system boundary | No member database, authentication, dashboard, private-data handling, API, SSO, or member backend was added. Configured entry-point URLs are validated as HTTPS and credentials are rejected. | Verified |
-| CMS boundary | The CMS plan is documentation only; there is no provider, CMS package, CMS database, or content-management functionality. Chunk 18 remains blocked pending an approved provider/specification. | Verified; implementation blocked |
-| SEO and crawler behavior | Route-specific metadata and social cards exist. Canonicals use the configured HTTPS site origin. Sample product/bulletin detail routes are `noindex` and excluded from the sitemap. Sitemap requires `NEXT_PUBLIC_SITE_URL`; robots omits its sitemap reference when the origin is unset. Reserved-origin browser checks verified the output. | Verified |
-| Performance | Product/bulletin image components use Next Image optimization with responsive `sizes`; no official image assets are present. System fonts and a limited set of interactive client components are used. Build output shows static content routes and dynamic robots/sitemap handlers. | Source/build reviewed; no field metrics |
-| Deployment readiness | Standard Next.js output is Vercel-compatible. Deployment documentation records Node.js `>=20.9.0`, environment variables, ownership and approval requirements. No production account, domain, external service, or deployment was configured. | Verified; not deployed |
-| Accessibility and visual QA | Earlier QA recorded route/viewport coverage, main/H1 checks, no horizontal overflow in 50 combinations, mobile-menu keyboard behavior, and form validation. A formal WCAG/contrast audit and full-page screenshot review were not performed. | Partially verified |
-| Specific task, Chunk 25 | The supplied `[Describe one specific task.]` section is a blank template, not an actionable task. | Not applicable |
+**Deployment status:** Not deployed; no push or production changes
 
-## Verification actually performed
+## Existing architecture
 
-- `npm run lint` — passed after the final application changes.
-- `npm run build` — passed after the final application changes; TypeScript completed and Next.js generated the static pages and sample detail routes.
-- Earlier QA evidence is in [qa-report.md](./qa-report.md): 50 route/viewport combinations (10 routes at widths 320, 375, 768, 1024, 1440), internal target checks, mobile-menu Escape/focus-return behavior, disabled member controls, and contact form validation.
-- Reserved-origin browser checks are recorded in the Chunk 22 section of [implementation-progress.md](./implementation-progress.md): route metadata/canonicals, sample-detail `noindex`, robots sitemap reference, and sitemap filtering. These checks were not repeated during this final review.
-- No production browser/deployment test, Lighthouse run, field performance measurement, formal accessibility audit, or automated security audit was performed.
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4/global CSS, npm, and Vercel-compatible output.
+- Page and public content live separately under `src/app/` and `src/content/`; shared models are in `src/types/content.ts`.
+- `src/lib/content-source.ts` exposes the typed async `PublicContentSource` interface. Its only implementation is local, typed content; header and footer navigation now consume `getNavigation()`.
+- Shared layout/UI components are under `src/components/`. The mobile navigation, bulletin filter, and contact form are client components; content pages and cards remain server-rendered.
+- There are no application API routes, server actions, database, backend, authentication/session layer, CMS, analytics integration, or external form submission.
 
-## Remaining launch blockers and decisions
+## Route inventory
 
-1. MLN must approve and configure the production HTTPS origin in `NEXT_PUBLIC_SITE_URL`.
-2. MLN must supply approved company/product/service content, official logo and imagery, public contact details, and real bulletin entries. Sample/demo content must be replaced or removed before publication.
-3. MLN IT must provide approved Login and Sign Up destinations and integration details before member entry points are enabled.
-4. CMS provider, architecture, data model, and implementation authorization remain pending; Chunk 18 is intentionally blocked.
-5. MLN-owned GitHub/Vercel/domain setup and explicit production deployment authorization remain outstanding.
-6. A formal accessibility review and production performance measurements remain recommended.
+| Route | Current purpose and behavior |
+|---|---|
+| `/` | Public homepage with company, product, service, and bulletin sections; anchor links and listing links. |
+| `/about` | Overview, pending company-history/mission/vision/values sections, labeled image placeholder, and Contact CTA. |
+| `/products` | Data-driven product listing, pending-content notice, and Contact CTA. |
+| `/products/[slug]` | Data-driven detail route from product collection; current Electric Current Correctors record is a placeholder. Unknown slugs return 404. |
+| `/services` | Typed sample service entries and Contact CTA; entries are visibly marked as sample content. |
+| `/bulletin` | Public bulletin listing with category filter and live result count. All current entries are demos. |
+| `/bulletin/[slug]` | Data-driven bulletin detail from local entries; demo notice, optional media, summary, and return link. Unknown slugs return 404. |
+| `/contact` | Pending public contact fields and client-side validated UI-only inquiry form. |
+| `/robots.txt` | Framework metadata route; includes sitemap reference when the approved site URL is configured. |
+| `/sitemap.xml` | Framework metadata route; builds public base-page URLs and excludes placeholder/demo details; requires `NEXT_PUBLIC_SITE_URL`. |
 
-## Findings and corrections
+Page-specific title/description, Open Graph/Twitter metadata, optional canonicals, and `noindex, follow` on placeholder/demo detail routes are implemented.
 
-No new application-code defect was identified in the final review. Prior directly related QA fixes and their evidence are recorded in [qa-report.md](./qa-report.md). No additional product feature or speculative company content was added.
+## Existing user-facing features and state
 
-## Git checkpoint note
+- Shared desktop/mobile route navigation, active-page semantics, skip link, footer, and disabled pending Login/Sign Up entry points.
+- Mobile navigation supports keyboard dismissal and focus return.
+- Bulletin filter updates visible category entries and an `aria-live` result count; an empty-state message remains available.
+- Contact form validates required Name, Email, Subject, and Message fields and associates errors with their inputs. Successful validation explicitly says the message was not sent or stored.
+- Unknown dynamic product/bulletin slugs render Next.js not-found output.
+- Existing demo labels, pending copy, and image/logo placeholders remain. No official facts, features, prices, specs, dates, contact details, or assets were invented.
 
-The working repository was on `main` with no existing commit and the project files untracked. An initial checkpoint was therefore created as a full-project baseline after explicitly reviewing the staged file list; it is not an incremental commit containing only Chunks 16–25. No remote is configured.
+## Backend, member system, and CMS
+
+MLN IT retains ownership of member accounts, authentication, sessions, private data, APIs, SSO, backend, and infrastructure. This public project has no connection to those systems; entry destinations remain unconfigured and disabled.
+
+There is no CMS implementation or dynamic remote content. The CMS integration plan is a proposal only. The local Product model contains name/slug/short description/category/optional image and CTA/placeholder flag; the Bulletin model contains title/slug/category/publication date/short description/optional image and CTA/featured/demo flags. Full rich-text bodies and product specifications are not modeled without approved requirements. Provider, identity, data model, publishing workflow, media hosting, and operational decisions remain open.
+
+## Components safe for visual-only redesign
+
+`PageHero`, `Container`, `Section`, `ButtonLink`, product/service/bulletin cards, page section wrappers, contact information panel, and footer can be restyled without changing their public data contracts. Header and mobile navigation may receive visual changes, but preserve link targets, current-route semantics, open/close/Escape/focus behavior, and disabled member controls. Keep the bulletin filter state/count and contact validation/error/status logic intact. Dynamic detail templates may change presentation but should retain slug lookup, metadata/noindex rules, image alt text, demo/placeholder cues, and not-found behavior.
+
+## QA evidence
+
+- `npm run lint` passed.
+- Production build and TypeScript checks passed with a reserved local test origin.
+- 10 public routes at 6 viewport widths (320–1440px): 60 checks, no missing main/H1 or horizontal overflow.
+- Bulletin filtering, empty/malformed/valid contact form states, mobile keyboard behavior/focus return, and disabled member controls passed.
+- SEO metadata, test-origin canonicals, robots, sitemap filtering, and unknown-slug 404 behavior passed.
+- Desktop About and mobile Contact screenshots were reviewed. See [qa-report.md](./qa-report.md) for precise commands, scope, and limitations.
+- No formal WCAG audit, Lighthouse run, production performance measurement, or production deployment is claimed.
+
+## Risks and remaining approvals
+
+1. The official logo, approved imagery, company/product/service copy, real bulletin entries, and public contact details are missing.
+2. The contact form is not a real communication channel; do not describe it as such.
+3. Configure `NEXT_PUBLIC_SITE_URL` with the MLN-approved HTTPS origin before production canonical/sitemap activation. A reserved `.test` origin was used only for local QA.
+4. MLN IT must provide approved Login/Sign Up destinations before enabling those controls.
+5. CMS provider/architecture and any expanded product/article body models require explicit approval; no CMS work should be inferred from this UI redesign.
+6. MLN-controlled GitHub/Vercel/domain ownership and explicit production deployment authorization remain required.
+
+No dependency, backend, CMS, database, member integration, production account, domain, DNS, or external service was added or changed.

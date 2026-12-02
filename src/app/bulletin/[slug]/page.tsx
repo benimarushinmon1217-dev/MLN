@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
@@ -49,21 +50,50 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
   return (
     <>
       <PageHero
+        className="page-hero--bulletin-detail"
         description={entry.shortDescription}
         eyebrow={`${entry.category} · ${entry.publicationDate}`}
         title={entry.title}
       />
       <Section className="content-page-section">
         <Container className="bulletin-detail">
-          <div className="products-page__notice">
-            SAMPLE / DEMO ENTRY — This is not a real MLN public announcement or event.
-          </div>
-          {entry.featured ? <p className="bulletin-card__featured">Featured sample</p> : null}
-          <p>{entry.shortDescription}</p>
-          <div className="detail-actions">
-            <ButtonLink href="/bulletin" variant="secondary">
-              Back to Bulletin Board
-            </ButtonLink>
+          {entry.isDemo ? (
+            <div className="products-page__notice">
+              SAMPLE / DEMO ENTRY — This is not a real MLN public announcement or event.
+            </div>
+          ) : null}
+          <div className="bulletin-detail__layout">
+            {entry.image ? (
+              <div className="bulletin-detail__image">
+                <Image
+                  alt={entry.image.alt}
+                  className="bulletin-detail__image-content"
+                  fill
+                  sizes="(max-width: 56rem) calc(100vw - 3rem), 48rem"
+                  src={entry.image.src}
+                />
+              </div>
+            ) : (
+              <div
+                aria-label="Bulletin image placeholder; no official image has been supplied"
+                className="bulletin-detail__image bulletin-detail__image--placeholder"
+                role="img"
+              >
+                Official bulletin imagery pending
+              </div>
+            )}
+            <div className="bulletin-detail__content">
+              {entry.featured ? (
+                <p className="bulletin-card__featured">Featured {entry.isDemo ? "sample" : "post"}</p>
+              ) : null}
+              <p className="content-label">Summary</p>
+              <p>{entry.shortDescription}</p>
+              <div className="detail-actions">
+                <ButtonLink href="/bulletin" variant="secondary">
+                  Back to Bulletin Board
+                </ButtonLink>
+              </div>
+            </div>
           </div>
         </Container>
       </Section>

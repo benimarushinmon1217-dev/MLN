@@ -21,16 +21,26 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
+        className="page-hero--about"
         description={content.hero.description}
         eyebrow={content.hero.eyebrow}
         title={content.hero.title}
       />
       <Section className="content-page-section">
         <Container>
-          <div className="about-overview surface-card">
-            <p className="content-label">{content.overview.label}</p>
-            <h2>{content.overview.title}</h2>
-            <p>{content.overview.description}</p>
+          <div className="about-intro-layout">
+            <div className="about-overview surface-card">
+              <p className="content-label">{content.overview.label}</p>
+              <h2>{content.overview.title}</h2>
+              <p>{content.overview.description}</p>
+            </div>
+            <div
+              aria-label={content.imagePlaceholder.accessibleLabel}
+              className="about-image-placeholder"
+              role="img"
+            >
+              {content.imagePlaceholder.text}
+            </div>
           </div>
           <div className="placeholder-grid">
             {content.pendingSections.map((item) => (
@@ -40,13 +50,6 @@ export default async function AboutPage() {
                 <p>{item.description}</p>
               </article>
             ))}
-          </div>
-          <div
-            aria-label={content.imagePlaceholder.accessibleLabel}
-            className="about-image-placeholder"
-            role="img"
-          >
-            {content.imagePlaceholder.text}
           </div>
         </Container>
       </Section>

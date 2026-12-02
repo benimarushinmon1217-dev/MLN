@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { siteNavigation } from "@/lib/site";
+import { getPublicContentSource } from "@/lib/content-source";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const navigation = await getPublicContentSource().getNavigation();
+
   return (
     <footer className="site-footer" id="contact">
       <Container>
@@ -15,7 +17,7 @@ export function SiteFooter() {
             </p>
           </div>
           <nav aria-label="Footer navigation" className="site-footer__navigation">
-            {siteNavigation.map((item) => (
+            {navigation.map((item) => (
               <Link href={item.href} key={item.href}>
                 {item.label}
               </Link>

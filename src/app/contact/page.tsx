@@ -21,6 +21,7 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
+        className="page-hero--contact"
         description={content.hero.description}
         eyebrow={content.hero.eyebrow}
         title={content.hero.title}

@@ -26,6 +26,7 @@ export default async function ProductsPage() {
   return (
     <>
       <PageHero
+        className="page-hero--products"
         description={content.hero.description}
         eyebrow={content.hero.eyebrow}
         title={content.hero.title}

@@ -8,7 +8,7 @@ type BulletinCardProps = {
 
 export function BulletinCard({ entry }: BulletinCardProps) {
   return (
-    <article className="surface-card bulletin-card">
+    <article className={`surface-card bulletin-card${entry.featured ? " bulletin-card--featured" : ""}`}>
       {entry.image ? (
         <div className="bulletin-card__image bulletin-card__image--media">
           <Image

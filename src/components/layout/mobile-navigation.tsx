@@ -1,15 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
-import { siteNavigation, type MemberEntryDestinations } from "@/lib/site";
+import type { MemberEntryDestinations } from "@/lib/site";
+import type { SiteNavigationItem } from "@/types/content";
 import { MemberEntryActions } from "./member-entry-actions";
+import { SiteNavigationLinks } from "./site-navigation-links";
 
 type MobileNavigationProps = {
   destinations: MemberEntryDestinations;
+  navigation: readonly SiteNavigationItem[];
 };
 
-export function MobileNavigation({ destinations }: MobileNavigationProps) {
+export function MobileNavigation({ destinations, navigation }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -38,27 +40,19 @@ export function MobileNavigation({ destinations }: MobileNavigationProps) {
           <span />
         </span>
       </button>
-      {isOpen ? (
-        <nav
-          aria-label="Mobile primary navigation"
-          className="mobile-navigation__panel"
-          id="mobile-primary-navigation"
-        >
-          <ul className="mobile-navigation__links">
-            {siteNavigation.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <MemberEntryActions compact destinations={destinations} />
-        </nav>
-      ) : null}
+      <nav
+        aria-label="Mobile primary navigation"
+        className="mobile-navigation__panel"
+        hidden={!isOpen}
+        id="mobile-primary-navigation"
+      >
+        <SiteNavigationLinks
+          className="mobile-navigation__links"
+          items={navigation}
+          onNavigate={() => setIsOpen(false)}
+        />
+        <MemberEntryActions compact destinations={destinations} />
+      </nav>
     </div>
   );
 }
