@@ -22,6 +22,8 @@ export default async function ServicesPage() {
     contentSource.getServicesPage(),
     contentSource.getServices(),
   ]);
+  const showSampleNotice =
+    services.length > 0 && services.every((service) => service.isSample);
 
   return (
     <>
@@ -33,7 +35,7 @@ export default async function ServicesPage() {
       />
       <Section className="content-page-section">
         <Container>
-          <div className="products-page__notice">{content.notice}</div>
+          {showSampleNotice ? <div className="products-page__notice">{content.notice}</div> : null}
           <div className="services-grid services-page__grid">
             {services.map((service) => (
               <ServiceCard key={service.iconLabel} service={service} />

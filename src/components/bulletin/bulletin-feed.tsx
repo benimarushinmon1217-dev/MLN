@@ -11,6 +11,7 @@ type BulletinFeedProps = {
 export function BulletinFeed({ entries }: BulletinFeedProps) {
   const [selectedCategory, setSelectedCategory] = useState<BulletinCategory | "all">("all");
   const categories = [...new Set(entries.map((entry) => entry.category))];
+  const allEntriesAreDemo = entries.length > 0 && entries.every((entry) => entry.isDemo);
   const visibleEntries =
     selectedCategory === "all"
       ? entries
@@ -19,7 +20,9 @@ export function BulletinFeed({ entries }: BulletinFeedProps) {
   return (
     <>
       <div className="bulletin-filter">
-        <label htmlFor="bulletin-category">Filter sample posts by category</label>
+        <label htmlFor="bulletin-category">
+          Filter {allEntriesAreDemo ? "sample " : ""}posts by category
+        </label>
         <select
           id="bulletin-category"
           onChange={(event) => {
@@ -37,7 +40,8 @@ export function BulletinFeed({ entries }: BulletinFeedProps) {
         </select>
       </div>
       <p aria-live="polite" className="bulletin-results">
-        Showing {visibleEntries.length} of {entries.length} sample entries
+        Showing {visibleEntries.length} of {entries.length}{" "}
+        {allEntriesAreDemo ? "sample entries" : "entries"}
       </p>
       {visibleEntries.length > 0 ? (
         <div className="bulletin-grid bulletin-page__grid">
@@ -46,7 +50,9 @@ export function BulletinFeed({ entries }: BulletinFeedProps) {
           ))}
         </div>
       ) : (
-        <p className="placeholder-panel">No sample entries are available in this category.</p>
+        <p className="placeholder-panel">
+          No {allEntriesAreDemo ? "sample " : ""}entries are available in this category.
+        </p>
       )}
     </>
   );

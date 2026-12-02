@@ -23,19 +23,18 @@ export async function HeroSection() {
           </div>
         </div>
         <div
-          aria-label="Image placeholder; official company or product imagery has not been provided"
+          aria-label="Placeholder for official MLN company imagery; approval pending"
           className="hero-visual"
           role="img"
         >
           <div className="hero-visual__surface">
-            <div aria-hidden="true" className="hero-visual__graphic">
-              <span className="hero-visual__shape hero-visual__shape--large" />
-              <span className="hero-visual__shape hero-visual__shape--small" />
-              <span className="hero-visual__line" />
+            <div aria-hidden="true" className="hero-visual__frame">
+              <span className="hero-visual__frame-label">Official company imagery</span>
+              <span className="hero-visual__frame-status">Pending approval</span>
             </div>
             <div className="hero-visual__caption">
-              <span className="hero-visual__label">Image placeholder</span>
-              <span>Official MLN imagery will appear here when supplied.</span>
+              <span className="hero-visual__label">Visual asset placeholder</span>
+              <span>Only MLN-approved imagery will be added here.</span>
             </div>
           </div>
         </div>

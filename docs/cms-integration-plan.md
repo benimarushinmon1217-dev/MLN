@@ -1,6 +1,6 @@
 # MLN Public-Content CMS Integration Plan
 
-**Status:** Proposal only — no CMS provider or architecture has been approved.
+**Status:** Proposal only — a provider-neutral architecture is recommended for review; no provider or implementation has been approved.
 **Scope:** Public website content only. This plan does not authorize implementation.
 
 ## 1. Goals and boundaries
@@ -19,11 +19,21 @@ The CMS must not store or manage member accounts, credentials, private member da
 | Self-hosted headless CMS | MLN can control hosting, data location, upgrades, backups, and network access; CMS content API can be consumed by the existing site. | MLN must operate the application, database, media storage, upgrades, monitoring, backups, access controls, and recovery. | High |
 | Git-based editorial CMS | Content changes can be versioned and reviewed in Git; can be comparatively simple for a small editorial team. | Editing and publishing are coupled to repository workflows; media, scheduling, granular permissions, and nontechnical operations may be limited or provider-specific. | Low–medium initially; medium as editorial needs grow |
 
-### Preliminary recommendation
+### Recommended target architecture (provider-neutral)
 
-Shortlist a managed headless CMS and a self-hosted headless CMS, then compare them against MLN's IT requirements for data residency, identity, operational ownership, editorial usability, recovery, and total cost. The existing Next.js application and typed content-source boundary can support either. Do not select a vendor until MLN approves the provider, contract, hosting ownership, and security review.
+Use a separate headless CMS for public content, connected to the existing Next.js site through a server-side adapter implementing `PublicContentSource`. Keep CMS response shapes and credentials behind that adapter; validate returned content before passing it to presentation components. The CMS owns editorial accounts, approval workflow, publication state, and media. The public website consumes only approved published records.
 
-Vendor examples may be evaluated during procurement, but this plan does not endorse or select one. A Git-based option is a fallback if MLN is comfortable with repository-backed publishing and the editorial workflow does not require stronger scheduling/media/role capabilities.
+```text
+MLN editors → CMS editorial workflow → server-only content adapter
+                                      → validated public models
+                                      → Next.js server-rendered pages
+```
+
+Keep the CMS and its identities completely separate from the member system. Use provider webhooks only for authenticated cache invalidation after publication; do not make privileged CMS credentials available to browser code. Keep the existing local adapter for development until a provider and fallback policy are approved.
+
+For procurement, evaluate a managed headless CMS first to compare editorial workflow and ongoing operational effort, then compare it with self-hosting against MLN's requirements for data residency, identity, operational ownership, recovery, and total cost. This is a decision framework, not a selection or endorsement. Do not create an account, contract, CMS project, database, or integration until MLN approves the provider, hosting ownership, and security review.
+
+A Git-based editorial option remains a fallback if MLN prefers repository-backed publishing and the workflow does not require stronger scheduling, media, or role capabilities.
 
 ## 3. Content models
 

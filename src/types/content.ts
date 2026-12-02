@@ -100,6 +100,7 @@ export type Service = {
   name: string;
   shortDescription: string;
   iconLabel: string;
+  isSample?: boolean;
 };
 
 export type BulletinCategory =

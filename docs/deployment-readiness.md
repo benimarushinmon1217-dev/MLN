@@ -29,11 +29,13 @@ Vercel can use the existing npm scripts and standard Next.js build detection. Co
 
 | Variable | Required when | Value/handling |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Before production metadata/canonical/sitemap activation | The MLN-approved HTTPS origin, without a guessed domain, path, query, or credentials. Configure it for the build and runtime environment. It is public configuration, not a secret. |
+| `NEXT_PUBLIC_SITE_URL` | Before the production build and metadata/canonical/sitemap activation | The MLN-approved HTTPS origin only, with no path, query, or credentials. Set it in the Vercel project's Environment Variables for the intended Preview/Production scopes before building. It is public configuration, not a secret; do not guess the value. |
 | `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Login stays unavailable if unset. |
 | `NEXT_PUBLIC_MLN_SIGNUP_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Sign Up stays unavailable if unset. |
 
 `/sitemap.xml` intentionally fails explicitly when `NEXT_PUBLIC_SITE_URL` is unset; `/robots.txt` omits its sitemap reference in that case. No CMS variables are defined because no CMS provider or implementation is approved. Never put credentials in any `NEXT_PUBLIC_*` variable. Do not commit `.env` files; the repository ignores `.env*`.
+
+Before a production build, MLN must confirm the approved HTTPS origin and Vercel project ownership. Configure that exact origin in the Vercel project's environment settings, select the correct deployment scopes, and rebuild so canonical metadata and sitemap URLs use the approved value. Verify `/sitemap.xml`, `/robots.txt`, canonical URLs, and social metadata against the resulting Preview deployment before any separately authorized production promotion. The reserved `.test` origin used for local QA is not a production value.
 
 ## Content, assets, and routes
 
@@ -60,3 +62,5 @@ Vercel can use the existing npm scripts and standard Next.js build detection. Co
 6. Explicit authorization is required before creating/configuring production accounts, changing DNS, pushing or deploying.
 
 This document is operational preparation only. No account, domain, external service, DNS configuration, or production deployment was touched.
+
+For remaining approved content and image requirements, see [Content Readiness](./content-readiness-checklist.md). For the contact form's future integration gates, see [Contact Email Integration](./contact-email-integration-plan.md).

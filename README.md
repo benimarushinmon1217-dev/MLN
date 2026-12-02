@@ -6,7 +6,7 @@ Official tagline: “We make LIFE easier”.
 
 This is a public website only. MLN IT owns the existing member system, including accounts, authentication, member data, APIs, dashboards, and infrastructure. This project does not recreate or replace it. Member Login and Sign Up remain disabled until MLN IT supplies approved destinations.
 
-A public-content CMS is separate from the member system. Its provider, architecture, and database requirements are undecided; no CMS, database, or content-management functionality is implemented.
+A public-content CMS is separate from the member system. A provider-neutral headless CMS architecture is documented for review, but its provider and operational requirements are undecided; no CMS, database, or content-management functionality is implemented.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open [http://localhost:3000](http://localhost:3000). Run `npm run lint` and `npm
 
 | Variable | Purpose | Status |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Approved HTTPS origin used for canonical metadata and sitemap URLs. Configure before production build/runtime; `/sitemap.xml` fails explicitly if it is missing. | Required for production SEO/crawler output; value not supplied. |
+| `NEXT_PUBLIC_SITE_URL` | Approved HTTPS origin used for canonical metadata and sitemap URLs. Configure before the production build; `/sitemap.xml` fails explicitly if it is missing. | Required for production SEO/crawler output; value not supplied. |
 | `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Approved HTTPS destination owned by MLN IT. | Optional; Login remains unavailable when unset. |
 | `NEXT_PUBLIC_MLN_SIGNUP_URL` | Approved HTTPS destination owned by MLN IT. | Optional; Sign Up remains unavailable when unset. |
 
@@ -49,7 +49,11 @@ The shared responsive navigation marks the current route, and the mobile menu su
 - `src/components/ui/` contains shared design primitives.
 - `src/content/` contains the current local, typed content and clearly marked placeholders or demo entries.
 - `src/types/content.ts` defines the public content models; `src/lib/content-source.ts` exposes them through the async `PublicContentSource` boundary. The local adapter currently supplies navigation and page/listing content. No CMS adapter is connected.
-- `docs/cms-integration-plan.md` records options and approval gates without choosing a provider.
+- `docs/cms-integration-plan.md` records the provider-neutral architecture recommendation and approval gates; no provider is selected.
+- `docs/content-readiness-checklist.md` lists the approved copy, assets, and content still required before launch.
+- `docs/contact-email-integration-plan.md` specifies a future inquiry-email flow; the current form remains UI-only.
+- `docs/phase-3-implementation-report.md` and `docs/visual-qa-report.md` record this refinement pass and its verification.
+- `docs/deployment-readiness.md` and `docs/performance-review.md` cover production configuration and measured/unmeasured performance considerations.
 
 Official company facts, product/service details, real bulletin entries, public contact details, and approved imagery have not all been supplied. No official logo artwork is present; use only the official MLN logo asset when provided, and keep the identified placeholder until then. Do not treat demo content as factual or publish it as official.
 

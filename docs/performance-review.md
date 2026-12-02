@@ -1,29 +1,28 @@
 # MLN Public Website — Performance Review
 
-**Scope:** Source/build review and low-risk fixes; no redesign or additional tooling.
+**Scope:** Source-level review of the current Next.js public website; no production telemetry or synthetic score is claimed.
 
-## Findings and changes
+## Current implementation
 
-| Area | Finding | Action |
+| Area | Current state | Follow-up |
 |---|---|---|
-| Images | Product and bulletin cards used `next/image` but explicitly set `unoptimized`. The responsive `sizes` hinted at full viewport width on layouts that use two/three columns. | Removed `unoptimized` and set `sizes` to reflect the existing responsive card breakpoints. |
-| Image inventory | No `public/` directory, logo, or approved photos were supplied; current records use labeled placeholders and `image: null`. | No speculative or stock media added. Image payload and visual quality could not be measured. |
-| Fonts | The site uses the system Arial/Helvetica stack; it does not fetch remote fonts or package font files. | No changes needed. |
-| Client JavaScript | Client components are limited to the expandable mobile menu, bulletin category filter, and contact form validation. | Kept these as client components because they provide actual interactions; page, card, and content sections remain server-rendered. |
-| Rendering | Local content source is async and pages build/prerender successfully; detail routes use generated parameters. | Preserved static generation for content pages and detail entries. Sitemap/robots endpoints are request-time routes because the final site origin is environment configured. |
-| Motion | Existing interaction effects use small CSS transitions and honor `prefers-reduced-motion`. | No animation or motion dependency added. |
-| Dependencies | Existing Next.js/React/Tailwind dependencies are sufficient. | No packages added or removed. |
+| Images | Product and bulletin media use `next/image`, responsive `sizes`, and optimization. No approved logo or photo assets are currently present, so the public pages use labeled CSS placeholders. | Recheck dimensions, crops, file size, alt text, and loading priority when approved assets arrive. Restrict any future remote image host to a narrow allowlist. |
+| Fonts | The root layout loads Inter and Manrope through `next/font/google`. Next.js self-hosts the generated font assets in the application output; browsers do not fetch fonts directly from Google at page view. The build may need to retrieve font data if it is not already available. | Reassess font subsets/weights and local font policy if MLN supplies licensed brand fonts. |
+| Client JavaScript | Client components are limited to mobile navigation, bulletin category filtering, and contact-form validation. Page content and reusable cards remain server-rendered. | Measure bundles if new client-side functionality is introduced. |
+| Rendering and routes | Public page data comes from the local typed content adapter. Detail pages are data-driven; robots and sitemap are request-time routes. Sitemap generation requires the approved `NEXT_PUBLIC_SITE_URL`. | After CMS approval, validate caching, revalidation, and failure behavior before production use. |
+| CSS and motion | Styling uses the existing global CSS/Tailwind setup with responsive layouts, restrained transitions, and `prefers-reduced-motion` support. | Keep effects optional and verify reduced-motion behavior for future motion additions. |
+| Dependencies | Existing Next.js, React, TypeScript, and Tailwind dependencies cover the current UI. | No package was added for this pass. |
 
-## Verification
+## Verification and limits
 
-- `npm run lint` — passed.
-- `npm run build` — passed. Next.js output shows static pages and sample detail routes, with only `/robots.txt` and `/sitemap.xml` request-time rendered.
-- Source review confirmed optimized Next Image components, system fonts, and the limited client component boundary.
-- No image payload, LCP/CLS/INP, Lighthouse, or JavaScript bundle analysis was measured. No official image is available, and no performance analyzer was installed because the task did not show a need for additional tooling.
+- `npm run lint` and `npm run build` are the project-level static checks; current results are recorded in [visual-qa-report.md](./visual-qa-report.md).
+- Source review confirms that `next/image` remains optimized and that the client-component boundary is limited to the interactions listed above.
+- No Lighthouse score, Core Web Vitals, bundle analyzer, image transfer size, or field-performance data is available. The project is not deployed, and no official imagery is present.
+- No performance claim or WCAG conformance claim is made from the source review alone.
 
-## Remaining opportunities
+## Practical next steps
 
-- Add approved, correctly sized source media and evaluate optimized output once image assets are supplied.
-- Configure and narrowly allowlist any approved remote CMS image host.
-- Capture real field performance after deployment to MLN-owned infrastructure.
-- Revisit client bundle measurement if future interactions materially increase client-side code.
+1. Supply approved logo and photographic assets; use realistic dimensions and descriptive alt text.
+2. Verify production build output and image optimization with final content.
+3. Capture field performance after launch on MLN-owned infrastructure.
+4. Revisit client bundle and caching decisions if CMS or other approved integrations are introduced.

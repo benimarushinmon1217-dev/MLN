@@ -21,6 +21,8 @@ export default async function BulletinPage() {
     contentSource.getBulletinPage(),
     contentSource.getBulletins(),
   ]);
+  const showDemoNotice =
+    bulletins.length > 0 && bulletins.every((entry) => entry.isDemo);
 
   return (
     <>
@@ -32,7 +34,7 @@ export default async function BulletinPage() {
       />
       <Section className="content-page-section">
         <Container>
-          <div className="products-page__notice">{content.notice}</div>
+          {showDemoNotice ? <div className="products-page__notice">{content.notice}</div> : null}
           <BulletinFeed entries={bulletins} />
         </Container>
       </Section>

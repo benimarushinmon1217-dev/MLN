@@ -33,10 +33,14 @@ export function BulletinCard({ entry }: BulletinCardProps) {
           <span className="content-label">{entry.category}</span>
           <span className="bulletin-card__date">{entry.publicationDate}</span>
         </div>
-        {entry.featured ? <p className="bulletin-card__featured">Featured sample</p> : null}
+        {entry.featured ? (
+          <p className="bulletin-card__featured">
+            Featured {entry.isDemo ? "sample" : "post"}
+          </p>
+        ) : null}
         <h3>{entry.title}</h3>
         <p>{entry.shortDescription}</p>
-        <span className="bulletin-card__sample">SAMPLE CONTENT</span>
+        {entry.isDemo ? <span className="bulletin-card__sample">SAMPLE CONTENT</span> : null}
         {entry.cta ? (
           <ButtonLink className="bulletin-card__cta" href={entry.cta.href} variant="secondary">
             {entry.cta.label}

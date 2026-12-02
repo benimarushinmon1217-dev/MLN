@@ -1,5 +1,7 @@
 # MLN Public Website — Phase 2 Review
 
+> Historical Phase 2 review. For current implementation and verification status, see [Phase 3 Implementation](./phase-3-implementation-report.md) and [Visual QA](./visual-qa-report.md).
+
 **Branch:** `feature/mls-premium-ui-redesign` (tracks `origin/feature/mls-premium-ui-redesign`)
 
 **Review status:** Internal-page redesign and local verification complete
