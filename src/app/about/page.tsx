@@ -6,6 +6,29 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
+const coreValueEmphasis: Record<string, string> = {
+  "Integrity and transparency": "honestly",
+  "Quality and reliability": "dependable electrical products",
+  "Customer commitment": "Listen to customer needs",
+  "Safety and responsibility": "safe electrical practices",
+  "Innovation and continuous improvement": "useful technologies",
+  "Teamwork and professionalism": "collaboration",
+  "Sustainability and efficiency": "responsible energy management",
+};
+
+function emphasizeCoreValue(description: string, phrase: string) {
+  const phraseStart = description.indexOf(phrase);
+  if (phraseStart < 0) return description;
+
+  return (
+    <>
+      {description.slice(0, phraseStart)}
+      <strong className="about-value-emphasis">{phrase}</strong>
+      {description.slice(phraseStart + phrase.length)}
+    </>
+  );
+}
+
 export async function generateMetadata() {
   const { hero } = await getPublicContentSource().getAboutPage();
 
@@ -52,7 +75,22 @@ export default async function AboutPage() {
           <section className="about-subsection" aria-labelledby="values-heading">
             <div className="about-subsection__heading"><p className="content-label">How we work</p><h2 id="values-heading">Our core values</h2></div>
             <div className="about-values-grid">
-              {content.values.map((value) => <article className="placeholder-panel" key={value.title}><h3>{value.title}</h3><p>{value.description}</p></article>)}
+              {content.values.map((value) => {
+                const firstSpace = value.title.indexOf(" ");
+                const titleLead = firstSpace < 0 ? value.title : value.title.slice(0, firstSpace);
+                const titleRest = firstSpace < 0 ? "" : value.title.slice(firstSpace);
+                const phrase = coreValueEmphasis[value.title];
+
+                return (
+                  <article className="placeholder-panel" key={value.title}>
+                    <h3>
+                      <span className="about-value-title__accent">{titleLead}</span>
+                      {titleRest}
+                    </h3>
+                    <p>{phrase ? emphasizeCoreValue(value.description, phrase) : value.description}</p>
+                  </article>
+                );
+              })}
             </div>
           </section>
           <section className="about-subsection" aria-labelledby="leadership-heading">

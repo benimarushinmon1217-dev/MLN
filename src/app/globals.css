@@ -1547,6 +1547,20 @@ a.button--outline-light {
   color: var(--mln-blue-950);
 }
 
+.about-values-grid h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.about-value-title__accent,
+.about-value-emphasis {
+  color: var(--mln-blue-700);
+}
+
+.about-value-emphasis {
+  font-weight: 700;
+}
+
 .about-values-grid p {
   margin: 0.65rem 0 0;
   color: var(--mln-body);
