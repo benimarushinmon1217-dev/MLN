@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ContactInquiryForm } from "@/components/contact/contact-inquiry-form";
 import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
@@ -34,12 +35,15 @@ export default async function ContactPage() {
             <p>{content.information.description}</p>
             <dl className="contact-information__list">
               {content.information.fields.map((item) => (
-                <div key={item}>
-                  <dt>{item}</dt>
-                  <dd>{content.information.unavailableValue}</dd>
+                <div key={item.label}>
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
                 </div>
               ))}
             </dl>
+            <div className="contact-information__map">
+              <Image alt="Company-provided illustration locating the Modern Life Network office" fill sizes="(max-width: 56rem) 100vw, 35vw" src="/images/office-location.png" />
+            </div>
           </div>
           <div className="contact-form-panel">
             <p className="content-label">{content.form.label}</p>

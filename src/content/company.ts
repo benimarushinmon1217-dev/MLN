@@ -1,8 +1,8 @@
 export const companyIntroduction = {
-  statusLabel: "Company information placeholder",
-  title: "About Modern Life Network",
+  statusLabel: "Power-management products and related solutions",
+  title: "Electrical solutions, guided by practical support",
   description:
-    "An approved company overview will be published here once official information has been provided.",
+    "Modern Life Network Incorporated supplies and distributes electrical power-management products and related solutions in the Philippines.",
   detail:
-    "Company background, leadership, mission, vision, and other corporate information are intentionally not stated until confirmed by MLN.",
+    "Its portfolio focuses on capacitor banks, power factor correction equipment, and associated electrical components for appropriate residential, commercial, and industrial applications.",
 } as const;

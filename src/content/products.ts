@@ -2,16 +2,29 @@ import type { Product } from "@/types/content";
 
 export const products: Product[] = [
   {
-    name: "Electric Current Correctors",
+    name: "VoltShield capacitor-based products",
     slug: "electric-current-correctors",
     shortDescription:
-      "Placeholder listing only. An approved product description and details have not yet been provided.",
-    category: "Product placeholder",
-    image: null,
-    isPlaceholder: true,
+      "VoltShield devices are supplied in 30 µF, 60 µF, and 120 µF variants, subject to product specifications and appropriate application.",
+    category: "Capacitor-based products",
+    image: { src: "/images/voltshield-products.png", alt: "VoltShield devices shown in three package sizes" },
+    isPlaceholder: false,
     cta: {
       label: "View product information",
       href: "/products/electric-current-correctors",
+    },
+  },
+  {
+    name: "Capacitor banks and power factor correction equipment",
+    slug: "capacitor-banks-power-factor-correction",
+    shortDescription:
+      "Modern Life Network supplies capacitor banks and power factor correction equipment. Selection depends on measured demand, operating conditions, and system design.",
+    category: "Power-management equipment",
+    image: null,
+    isPlaceholder: false,
+    cta: {
+      label: "View product information",
+      href: "/products/capacitor-banks-power-factor-correction",
     },
   },
 ];

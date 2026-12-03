@@ -10,10 +10,10 @@ export const homepageContent: HomePageContent = {
   hero: {
     eyebrow: "Modern Life Network Incorporated",
     tagline: "We make LIFE easier",
-    title: "A public information home for MLN",
+    title: "Power-management solutions for everyday electrical needs",
     description:
-      "Explore public information about Modern Life Network. Company, product, and service details will be added here when official content is available.",
-    placeholderNote: "Introductory copy is a placeholder pending MLN-approved content.",
+      "Modern Life Network Incorporated supplies capacitor banks, power factor correction equipment, and related support for appropriate residential, commercial, and industrial applications.",
+    note: "Power factor correction does not automatically reduce every customer’s real energy (kWh) use. Any savings depend on the electrical system, utility billing method, and verified measurements.",
     actions: [
       { label: "Explore Our Products", href: "#products" },
       { label: "Learn About MLN", href: "#about" },
@@ -23,28 +23,28 @@ export const homepageContent: HomePageContent = {
     eyebrow: "Products",
     title: "Products from MLN",
     description:
-      "Product information will be published here as official details and approved materials become available.",
+      "Explore VoltShield capacitor-based devices and power factor correction equipment supplied by Modern Life Network Incorporated.",
     viewAll: { label: "View All Products", href: "/products" },
   },
   services: {
     eyebrow: "Services",
-    title: "Services information",
+    title: "Services and technical support",
     description:
-      "The official service list has not yet been provided. The sample entries below are placeholders, not published service claims.",
+      "From product guidance and load evaluation to installation coordination and technical support, explore the services described in the company profile.",
     viewAll: { label: "View All Services", href: "/services" },
   },
   bulletin: {
     eyebrow: "Public Bulletin Board",
     title: "Updates from MLN",
     description:
-      "This preview demonstrates how public updates may appear. Every entry is sample content, not a real MLN announcement or event.",
+      "Company announcements, events, promotions, news, launches, and service updates will appear here when approved for publication.",
     viewAll: { label: "View All Updates", href: "/bulletin" },
   },
   finalCta: {
     eyebrow: "Modern Life Network Incorporated",
     title: "Looking for more information?",
     description:
-      "Public contact details and approved company information will be added when they are available.",
+      "Contact Modern Life Network Incorporated at its corporate office in Lipa City, Batangas.",
     actions: [
       { label: "Contact Us", href: "#contact" },
       { label: "Explore Products", href: "#products" },
@@ -57,45 +57,47 @@ export const aboutPageContent: AboutPageContent = {
     eyebrow: "About MLN",
     title: "About Us",
     description:
-      "Learn about Modern Life Network Incorporated. This page will be completed with company-approved information.",
+      "Learn about Modern Life Network Incorporated, its purpose, values, products, leadership, and corporate registration.",
   },
   overview: {
-    label: "Company overview · Placeholder",
+    label: "Who we are",
     title: "Modern Life Network Incorporated",
     description:
-      "An official company overview has not yet been supplied. No company background, leadership, or business claims are presented as verified information here.",
+      "Modern Life Network Incorporated is a Philippine business engaged in the supply, marketing, and distribution of electrical power-management products and related solutions. The company focuses on capacitor banks, power factor correction equipment, and associated electrical components for appropriate residential, commercial, and industrial applications.",
   },
-  pendingSections: [
-    {
-      label: "Official content pending",
-      title: "Company history",
-      description:
-        "MLN has not yet supplied approved company history or founding information for publication.",
-    },
-    {
-      label: "Official content pending",
-      title: "Mission",
-      description: "An official mission statement has not yet been provided by MLN.",
-    },
-    {
-      label: "Official content pending",
-      title: "Vision",
-      description: "An official vision statement has not yet been provided by MLN.",
-    },
-    {
-      label: "Official content pending",
-      title: "Core values",
-      description: "Official company values have not yet been provided by MLN.",
-    },
+  purpose:
+    "Guided by “We make LIFE easier,” the company seeks to connect customers with appropriate electrical technologies, clear product information, and dependable service.",
+  mission:
+    "To provide customers across the Philippines with accessible, reliable, and practical electrical power-management solutions through the responsible supply and distribution of capacitor banks, power factor correction equipment, and related technologies. The company is committed to product quality, informed customer guidance, professional technical support, and long-term relationships.",
+  vision:
+    "To become a trusted Philippine provider of innovative electrical power-quality and power factor correction solutions, recognized for customer service, technical competence, ethical business practices, and meaningful contributions to more efficient and dependable electrical operations.",
+  values: [
+    { title: "Integrity and transparency", description: "Conduct business honestly, communicate product capabilities responsibly, and build relationships based on trust and accountability." },
+    { title: "Quality and reliability", description: "Prioritize dependable electrical products, sound technical practices, and consistent service." },
+    { title: "Customer commitment", description: "Listen to customer needs and provide practical product information, responsive assistance, and appropriate after-sales support." },
+    { title: "Safety and responsibility", description: "Promote safe electrical practices, proper equipment selection, qualified installation, and compliance with applicable standards." },
+    { title: "Innovation and continuous improvement", description: "Embrace useful technologies, strengthen product knowledge, and continually improve solutions, systems, and services." },
+    { title: "Teamwork and professionalism", description: "Value collaboration among employees, distributors, installers, and technical partners, with respect and professionalism." },
+    { title: "Sustainability and efficiency", description: "Encourage responsible energy management and informed use of power-factor correction where technically appropriate." },
   ],
-  imagePlaceholder: {
-    accessibleLabel: "Company image placeholder; no approved MLN image has been supplied",
-    text: "Company image placeholder — approved imagery pending",
-  },
+  leadership: [
+    { name: "Vanni G. Baita", position: "Chief Executive Officer", image: { src: "/images/vanni-g-baita.jpg", alt: "Vanni G. Baita, Chief Executive Officer" } },
+    { name: "Jhonna Manimtim", position: "Chief Operating Officer", image: { src: "/images/jhonna-manimtim.png", alt: "Jhonna Manimtim, Chief Operating Officer" } },
+    { name: "Leomar Briones", position: "Executive Vice President", image: { src: "/images/leomar-briones.png", alt: "Leomar Briones, Executive Vice President" } },
+  ],
+  registration: [
+    { label: "Registered corporate name", value: "Modern Life Network Incorporated" },
+    { label: "SEC company registration number", value: "2026090269590-03" },
+    { label: "Date of incorporation", value: "September 25, 2026" },
+    { label: "Registration authority", value: "Securities and Exchange Commission, Philippines" },
+    { label: "Corporate classification", value: "Stock Corporation" },
+    { label: "Governing law", value: "Revised Corporation Code of the Philippines (Republic Act No. 11232)" },
+  ],
+  certificate: { src: "/images/sec-certificate.jpg", alt: "SEC Certificate of Incorporation for Modern Life Network Incorporated" },
   cta: {
     eyebrow: "We make LIFE easier",
     title: "Connect with Modern Life Network",
-    description: "Public contact information will be added when confirmed by MLN.",
+    description: "For product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services, visit the corporate office.",
     action: { label: "Contact Us", href: "/contact" },
   },
 };
@@ -105,14 +107,14 @@ export const productsPageContent: ListingPageContent = {
     eyebrow: "Modern Life Network",
     title: "Products",
     description:
-      "Explore product information from Modern Life Network Incorporated. Descriptions and technical details will be published after official approval.",
+      "Explore VoltShield capacitor-based devices and power factor correction equipment supplied by Modern Life Network Incorporated.",
   },
   notice:
-    "Product entries currently contain placeholders only. No specifications, prices, certifications, warranty terms, or performance claims have been supplied.",
+    "VoltShield is available in the 30 µF, 60 µF, and 120 µF variants listed in the company profile. Other specifications, pricing, certifications, and warranty terms were not included in the supplied materials.",
   cta: {
     eyebrow: "Product inquiries",
     title: "Need more information?",
-    description: "Contact details and approved product information are pending.",
+    description: "Ask MLN about product specifications and applications for your site.",
     action: { label: "Contact Us", href: "/contact" },
   },
 };
@@ -122,25 +124,25 @@ export const servicesPageContent: ListingPageContent = {
     eyebrow: "Modern Life Network",
     title: "Services",
     description:
-      "This page will present services offered by Modern Life Network Incorporated after the official service information is confirmed.",
+      "Modern Life Network Incorporated provides product supply and related technical support for residential, commercial, and selected industrial applications.",
   },
   notice:
-    "All entries below are samples for layout demonstration only, not statements of actual MLN services. No prices, guarantees, certifications, or service claims are made.",
+    "Power factor correction does not automatically reduce the real energy (kWh) used by every customer. Any savings or performance claims depend on the electrical system, utility billing method, and verified measurements.",
   cta: {
-    eyebrow: "Official service information pending",
-    title: "Questions for MLN?",
-    description: "Approved service details and contact information have not yet been provided.",
+    eyebrow: "Product and service inquiries",
+    title: "Discuss your site requirements",
+    description: "Product selection depends on measured demand, operating conditions, and system design.",
     action: { label: "Contact Us", href: "/contact" },
   },
 };
 
 export const bulletinPageContent: PageHeroContent & { notice: string } = {
   eyebrow: "Modern Life Network",
-  title: "Public Bulletin Board",
+  title: "Company updates",
   description:
     "The public Bulletin Board is intended to share company announcements, events, promotions, news, launches, and service updates.",
   notice:
-    "DEMO CONTENT ONLY. These sample entries are not real MLN announcements, events, promotions, accomplishments, or company news.",
+    "The entries below are layout samples only; no actual public updates were supplied for publication.",
 };
 
 export const contactPageContent: ContactPageContent = {
@@ -148,14 +150,19 @@ export const contactPageContent: ContactPageContent = {
     eyebrow: "Modern Life Network",
     title: "Contact Us",
     description:
-      "Contact information for Modern Life Network Incorporated will be published when official details are confirmed.",
+      "Visit the Modern Life Network Incorporated corporate office for product inquiries, business partnerships, and customer assistance.",
   },
   information: {
-    label: "Official contact details pending",
-    title: "Contact information",
-    description: "MLN has not yet supplied public contact information for this page.",
+    label: "Corporate office",
+    title: "Visit Modern Life Network",
+    description: "The company profile lists this office for product inquiries, business partnerships, customer assistance, and service coordination.",
     unavailableValue: "Not supplied",
-    fields: ["Phone", "Email", "Office address", "Business hours"],
+    fields: [
+      { label: "Office address", value: "2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines" },
+      { label: "Phone", value: "Not supplied" },
+      { label: "Email", value: "Not supplied" },
+      { label: "Business hours", value: "Not supplied" },
+    ],
   },
   form: {
     label: "Inquiry form demonstration",

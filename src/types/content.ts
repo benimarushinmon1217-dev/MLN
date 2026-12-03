@@ -36,7 +36,7 @@ export type ListingPageContent = {
 export type HomePageContent = {
   hero: PageHeroContent & {
     tagline: string;
-    placeholderNote: string;
+    note: string;
     actions: [ActionContent, ActionContent];
   };
   products: SectionContent & { viewAll: ActionContent };
@@ -57,15 +57,13 @@ export type AboutPageContent = {
     title: string;
     description: string;
   };
-  pendingSections: Array<{
-    label: string;
-    title: string;
-    description: string;
-  }>;
-  imagePlaceholder: {
-    accessibleLabel: string;
-    text: string;
-  };
+  purpose: string;
+  mission: string;
+  vision: string;
+  values: Array<{ title: string; description: string }>;
+  leadership: Array<{ name: string; position: string; image: ContentImage }>;
+  registration: Array<{ label: string; value: string }>;
+  certificate: ContentImage;
   cta: ListingPageContent["cta"];
 };
 
@@ -76,7 +74,7 @@ export type ContactPageContent = {
     title: string;
     description: string;
     unavailableValue: string;
-    fields: string[];
+    fields: Array<{ label: string; value: string }>;
   };
   form: {
     label: string;

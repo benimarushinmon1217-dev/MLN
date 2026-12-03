@@ -14,7 +14,7 @@ export async function HeroSection() {
           <p className="hero-section__tagline">{hero.tagline}</p>
           <h1 className="hero-section__title">{hero.title}</h1>
           <p className="hero-section__description">{hero.description}</p>
-          <p className="hero-section__placeholder-note">{hero.placeholderNote}</p>
+          <p className="hero-section__placeholder-note">{hero.note}</p>
           <div className="hero-section__actions">
             <ButtonLink href={hero.actions[0].href}>{hero.actions[0].label}</ButtonLink>
             <ButtonLink href={hero.actions[1].href} variant="secondary">
@@ -22,20 +22,13 @@ export async function HeroSection() {
             </ButtonLink>
           </div>
         </div>
-        <div
-          aria-label="Placeholder for official MLN company imagery; approval pending"
-          className="hero-visual"
-          role="img"
-        >
-          <div className="hero-visual__surface">
-            <div aria-hidden="true" className="hero-visual__frame">
-              <span className="hero-visual__frame-label">Official company imagery</span>
-              <span className="hero-visual__frame-status">Pending approval</span>
-            </div>
-            <div className="hero-visual__caption">
-              <span className="hero-visual__label">Visual asset placeholder</span>
-              <span>Only MLN-approved imagery will be added here.</span>
-            </div>
+        <div className="hero-visual">
+          <div className="hero-visual__surface hero-visual__surface--video">
+            <video aria-label="Modern Life Network company promotional video" controls preload="metadata" poster="/images/office-location.png">
+              <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
+              Your browser does not support the video element.
+            </video>
+            <p className="hero-visual__caption">Modern Life Network Incorporated</p>
           </div>
         </div>
       </Container>

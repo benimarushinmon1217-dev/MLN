@@ -13,7 +13,7 @@ export async function SiteFooter() {
             <p className="site-footer__company">Modern Life Network Incorporated</p>
             <p className="site-footer__tagline">We make LIFE easier</p>
             <p className="site-footer__placeholder">
-              Official company contact information will be added when supplied.
+              2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines
             </p>
           </div>
           <nav aria-label="Footer navigation" className="site-footer__navigation">
