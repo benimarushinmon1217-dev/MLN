@@ -759,6 +759,16 @@ a.button--outline-light {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
+.audience-card__image {
+  display: block;
+  width: calc(100% + clamp(2.7rem, 5vw, 4rem));
+  height: 12rem;
+  flex: 0 0 auto;
+  margin: calc(clamp(1.35rem, 2.5vw, 2rem) * -1);
+  margin-bottom: 1.4rem;
+  object-fit: cover;
+}
+
 .audience-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 20px 44px rgb(16 44 76 / 12%);
@@ -767,7 +777,7 @@ a.button--outline-light {
 .audience-card__audience {
   position: relative;
   z-index: 1;
-  margin: 0 0 2rem;
+  margin: 0 0 1.4rem;
   color: var(--mln-blue-700);
   font-size: 0.75rem;
   font-weight: 700;

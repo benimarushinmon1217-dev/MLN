@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -18,6 +19,26 @@ export async function AudienceSection() {
         <div className="audience-grid">
           {audiences.paths.map((path, index) => (
             <article className="audience-card" key={path.audience}>
+              <Image
+                alt={
+                  [
+                    "A Filipino family enjoying a comfortable evening at home",
+                    "A small business owner welcoming a customer",
+                    "An electrical facilities professional reviewing a work plan",
+                  ][index]
+                }
+                className="audience-card__image"
+                height="800"
+                loading="lazy"
+                src={
+                  [
+                    "/images/home-audience.webp",
+                    "/images/business-audience.webp",
+                    "/images/facility-audience.webp",
+                  ][index]
+                }
+                width="1200"
+              />
               <p className="audience-card__audience">{path.audience}</p>
               <span aria-hidden="true" className="audience-card__number">
                 0{index + 1}

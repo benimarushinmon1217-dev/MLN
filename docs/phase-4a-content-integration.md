@@ -8,6 +8,8 @@ Integrated the CEO-approved Modern Life Network company profile, supplied logo, 
 
 - Replaced company, product, and service placeholders with profile-supported descriptions, mission, vision, purpose, core values, leadership, corporate-registration details, and the supplied Lipa City office address.
 - Added audience-specific entry points for households, commercial/business visitors, and contractors/facility teams, based on the company profile's stated customer groups.
+- Added three AI-generated, clearly illustrative audience images to make those pathways more immediate: a Filipino home, a neighborhood business, and a facilities professional. These images are not presented as MLN products, offices, or documented customer results.
+- Updated the homepage company video to autoplay muted and inline, with native controls so visitors can pause or enable sound.
 - Added the supplied logo to the site header and the VoltShield product artwork to the product listing and detail route.
 - Extracted and used the three original executive portraits and SEC certificate from the company profile. Added the supplied office-location graphic and promotional video.
 - Preserved the existing `/products/electric-current-correctors` route while using the supplied VoltShield product information on that route.

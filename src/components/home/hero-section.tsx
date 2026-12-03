@@ -24,7 +24,7 @@ export async function HeroSection() {
         </div>
         <div className="hero-visual">
           <div className="hero-visual__surface hero-visual__surface--video">
-            <video aria-label="Modern Life Network company promotional video" controls preload="metadata" poster="/images/office-location.png">
+            <video aria-label="Modern Life Network company promotional video" autoPlay controls muted playsInline preload="metadata" poster="/images/office-location.png">
               <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
               Your browser does not support the video element.
             </video>
