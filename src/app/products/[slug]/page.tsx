@@ -8,6 +8,8 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
+export const revalidate = 60;
+
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -90,6 +92,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               <>
                 <h2>{product.name}</h2>
                 <p>{product.shortDescription}</p>
+                {product.body?.split(/\n\s*\n/).map((paragraph, index) => <p key={`${product.slug}-body-${index}`}>{paragraph}</p>)}
               </>
             )}
             <div className="detail-actions">

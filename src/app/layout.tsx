@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { rootMetadata } from "@/lib/metadata";
 import "./globals.css";
+import "./frosted-ui.css";
 
 const inter = Inter({
   subsets: ["latin"],

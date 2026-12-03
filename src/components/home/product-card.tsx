@@ -29,6 +29,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
       )}
       <div className="product-card__body">
+        {product.spotlight ? <p className="product-card__spotlight">Spotlight product</p> : null}
         <p className="content-label">{product.category}</p>
         <h3>{product.name}</h3>
         <p className="product-card__description">{product.shortDescription}</p>

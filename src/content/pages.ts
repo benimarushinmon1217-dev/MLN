@@ -194,7 +194,7 @@ export const contactPageContent: ContactPageContent = {
     ],
   },
   form: {
-    label: "Inquiry form demonstration",
+    label: "Customer inquiries",
     title: "Send an inquiry",
   },
 };

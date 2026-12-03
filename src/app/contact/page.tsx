@@ -5,6 +5,7 @@ import { PageHero } from "@/components/ui/page-hero";
 import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
+import { getApprovedInquiryPrivacyNotice, isInquiryServiceConfigured } from "@/lib/inquiries/service";
 
 export async function generateMetadata() {
   const content = await getPublicContentSource().getContactPage();
@@ -18,6 +19,8 @@ export async function generateMetadata() {
 
 export default async function ContactPage() {
   const content = await getPublicContentSource().getContactPage();
+  const privacyNotice = getApprovedInquiryPrivacyNotice();
+  const inquiryActive = Boolean(privacyNotice && isInquiryServiceConfigured());
 
   return (
     <>
@@ -48,7 +51,7 @@ export default async function ContactPage() {
           <div className="contact-form-panel">
             <p className="content-label">{content.form.label}</p>
             <h2>{content.form.title}</h2>
-            <ContactInquiryForm />
+            <ContactInquiryForm active={inquiryActive} privacyNotice={privacyNotice} />
           </div>
         </Container>
       </Section>

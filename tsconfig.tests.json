@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] },
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "rootDir": ".",
+    "outDir": ".test-dist",
+    "types": ["node"]
+  },
+  "include": [
+    "tests/cms.test.ts",
+    "src/lib/cms/file-signature.ts",
+    "src/lib/cms/permissions.ts",
+    "src/lib/cms/workflow.ts",
+    "src/lib/cms/content-validation.ts",
+    "src/lib/cms/media-policy.ts",
+    "src/lib/cms/content-api.ts",
+    "src/lib/cms/audit.ts",
+    "src/lib/inquiries/validation.ts",
+    "src/lib/inquiries/handler.ts"
+  ]
+}

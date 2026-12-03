@@ -1,49 +1,24 @@
-import type { MemberEntryDestinations } from "@/lib/site";
-
-type MemberEntryActionsProps = {
-  destinations: MemberEntryDestinations;
-  compact?: boolean;
-};
-
-export function MemberEntryActions({
-  destinations,
-  compact = false,
-}: MemberEntryActionsProps) {
+export function MemberEntryActions({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`member-actions${compact ? " member-actions--compact" : ""}`}>
-      <EntryPoint label="Member Login" url={destinations.loginUrl} variant="secondary" />
-      <EntryPoint label="Sign Up" url={destinations.signUpUrl} variant="primary" />
-      {!destinations.loginUrl || !destinations.signUpUrl ? (
-        <p className="member-actions__note">
-          Login and sign-up destinations are pending confirmation from MLN IT.
-        </p>
-      ) : null}
+      <EntryPoint label="Member Login" variant="secondary" />
+      <EntryPoint label="Sign Up" variant="primary" />
+      <p className="member-actions__note">Membership portal under development. Login and sign-up will open when MLN IT enables the official portal.</p>
     </div>
   );
 }
 
 function EntryPoint({
   label,
-  url,
   variant,
 }: {
   label: string;
-  url?: string;
   variant: "primary" | "secondary";
 }) {
   const className = `button button--${variant} member-actions__button`;
-
-  if (!url) {
-    return (
-      <button aria-disabled="true" className={`${className} member-actions__button--pending`} disabled>
-        {label}
-      </button>
-    );
-  }
-
   return (
-    <a className={className} href={url}>
+      <button aria-disabled="true" className={`${className} member-actions__button--pending`} disabled>
       {label}
-    </a>
+      </button>
   );
 }

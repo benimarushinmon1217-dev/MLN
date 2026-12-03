@@ -12,6 +12,7 @@ import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { siteNavigation } from "@/content/navigation";
 import type { PublicContentSource } from "@/types/content";
+import { getPublicProducts, getPublicServices, getPublicBulletins } from "@/lib/public-cms";
 
 const localContentSource: PublicContentSource = {
   async getHomepage() {
@@ -27,19 +28,19 @@ const localContentSource: PublicContentSource = {
     return productsPageContent;
   },
   async getProducts() {
-    return products;
+    return getPublicProducts(products);
   },
   async getServicesPage() {
     return servicesPageContent;
   },
   async getServices() {
-    return services;
+    return getPublicServices(services);
   },
   async getBulletinPage() {
     return bulletinPageContent;
   },
   async getBulletins() {
-    return bulletins;
+    return getPublicBulletins(bulletins);
   },
   async getContactPage() {
     return contactPageContent;

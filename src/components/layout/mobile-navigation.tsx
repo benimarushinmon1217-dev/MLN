@@ -1,17 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { MemberEntryDestinations } from "@/lib/site";
 import type { SiteNavigationItem } from "@/types/content";
 import { MemberEntryActions } from "./member-entry-actions";
 import { SiteNavigationLinks } from "./site-navigation-links";
 
 type MobileNavigationProps = {
-  destinations: MemberEntryDestinations;
   navigation: readonly SiteNavigationItem[];
 };
 
-export function MobileNavigation({ destinations, navigation }: MobileNavigationProps) {
+export function MobileNavigation({ navigation }: MobileNavigationProps) {
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -51,7 +49,7 @@ export function MobileNavigation({ destinations, navigation }: MobileNavigationP
           items={navigation}
           onNavigate={() => setIsOpen(false)}
         />
-        <MemberEntryActions compact destinations={destinations} />
+        <MemberEntryActions compact />
       </nav>
     </div>
   );

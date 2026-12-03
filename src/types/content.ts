@@ -99,6 +99,9 @@ export type Product = {
   category: string;
   image: ContentImage | null;
   isPlaceholder: boolean;
+  pinned?: boolean;
+  spotlight?: boolean;
+  body?: string;
   cta?: ContentLink;
 };
 
@@ -109,15 +112,7 @@ export type Service = {
   isSample?: boolean;
 };
 
-export type BulletinCategory =
-  | "Announcement"
-  | "Event"
-  | "Promotion"
-  | "Company News"
-  | "Accomplishment"
-  | "Product Launch"
-  | "Service Update"
-  | "Other";
+export type BulletinCategory = string;
 
 export type BulletinEntry = {
   title: string;
@@ -128,6 +123,7 @@ export type BulletinEntry = {
   image: ContentImage | null;
   featured: boolean;
   isDemo: boolean;
+  body?: string;
   cta?: ContentLink;
 };
 

@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { can, isCmsRole } from "../src/lib/cms/permissions";
+import { transitionContent } from "../src/lib/cms/workflow";
+import { validateCmsContent } from "../src/lib/cms/content-validation";
+import { validateMediaMetadata } from "../src/lib/cms/media-policy";
+import { createCmsAuditEvent } from "../src/lib/cms/audit";
+import { matchesSignature } from "../src/lib/cms/file-signature";
+import { createInquiryHandler } from "../src/lib/inquiries/handler";
+import { parseInquiryInput } from "../src/lib/inquiries/validation";
+
+test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
+  assert.equal(isCmsRole("super_admin"), true);
+  assert.equal(isCmsRole("executive_admin"), false);
+  assert.equal(can("super_admin", "roles:manage"), true);
+  assert.equal(can("super_admin", "inquiries:read"), true);
+  assert.equal(can("administrator", "inquiries:read"), false);
+  assert.equal(can("administrator", "content:publish"), true);
+  assert.equal(can("administrator", "system:configure"), false);
+  assert.equal(can("administrator", "roles:manage"), false);
+  assert.equal(can("administrator", "content:delete"), true);
+  assert.equal(can("moderator", "content:publish"), true);
+  assert.equal(can("moderator", "content:delete"), false);
+  assert.equal(can("moderator", "system:configure"), false);
+  assert.equal(can("content_editor", "content:submit"), true);
+  assert.equal(can("content_editor", "content:publish"), false);
+  assert.equal(can(null, "content:edit"), false);
+});
+
+test("content lifecycle limits approval and publishing to authorized roles", () => {
+  assert.equal(transitionContent("draft", "submit", "content_editor"), "in_review");
+  assert.equal(transitionContent("in_review", "save_draft", "content_editor"), "draft");
+  assert.throws(() => transitionContent("in_review", "publish", "content_editor"), /cannot perform/);
+  assert.equal(transitionContent("in_review", "publish", "moderator"), "published");
+  assert.equal(transitionContent("published", "archive", "super_admin"), "archived");
+  assert.equal(transitionContent("published", "schedule_unpublish", "moderator"), "published");
+  assert.throws(() => transitionContent("archived", "publish", "super_admin"), /cannot perform/);
+});
+
+test("content, media metadata, and uploaded file signatures are validated", () => {
+  assert.deepEqual(validateCmsContent({ title: "News", slug: "new-story", summary: "Short", body: "Body" }), []);
+  assert.ok(validateCmsContent({ title: " ", slug: "../admin", summary: "", body: "" }).length >= 4);
+  assert.deepEqual(validateMediaMetadata({ name: "photo.webp", type: "image/webp", size: 100 }), []);
+  assert.ok(validateMediaMetadata({ name: "../payload.svg", type: "image/svg+xml", size: 0 }).length >= 2);
+  assert.ok(validateCmsContent(null).length > 0);
+  assert.ok(validateMediaMetadata(null).length > 0);
+  assert.equal(matchesSignature("image/png", new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), true);
+  assert.equal(matchesSignature("application/pdf", new TextEncoder().encode("%PDF-1.7")), true);
+  assert.equal(matchesSignature("image/png", new TextEncoder().encode("not png")), false);
+  assert.equal(matchesSignature("image/svg+xml", new TextEncoder().encode("<svg/>")), false);
+});
+
+test("inquiry input is normalized and invalid or unconsented input is rejected", () => {
+  const valid = parseInquiryInput({
+    requestId: "d65a6bc0-9780-43fa-96b6-80a1a023b51e", name: "  Jane Doe ", email: " JANE@example.com ",
+    contactNumber: "+63 912 345 6789", category: "product", message: " Please contact me. ", consent: true, website: "",
+  });
+  assert.equal(valid.data?.name, "Jane Doe");
+  assert.equal(valid.data?.email, "jane@example.com");
+  assert.equal(valid.data?.message, "Please contact me.");
+  assert.equal(parseInquiryInput({ ...valid.data, consent: false }).errors.consent, "Please read and accept the privacy notice.");
+  assert.ok(parseInquiryInput({ ...valid.data, email: "not-an-email" }).errors.email);
+  assert.ok(parseInquiryInput({ ...valid.data, message: "x".repeat(5001) }).errors.message);
+});
+
+test("inquiry endpoint enforces configuration, origin, server validation, spam checks and rate limits", async () => {
+  let submissions = 0;
+  let rateChecks = 0;
+  const endpoint = createInquiryHandler({
+    configured: true,
+    rateLimit: async () => { rateChecks += 1; return true; },
+    submit: async () => { submissions += 1; return "created"; },
+  });
+  const request = (body: object, headers: Record<string, string> = {}) => new Request("https://mln.example/api/inquiries", {
+    method: "POST", headers: { Origin: "https://mln.example", "Content-Type": "application/json", "X-Real-IP": "203.0.113.7", ...headers }, body: JSON.stringify(body),
+  });
+  const valid = { requestId: "d65a6bc0-9780-43fa-96b6-80a1a023b51e", name: "Jane", email: "jane@example.com", contactNumber: "09123456789", category: "service", message: "Hello", consent: true, website: "" };
+  assert.equal((await endpoint(request(valid, { Origin: "https://evil.example" }))).status, 403);
+  assert.equal((await endpoint(request({ ...valid, email: "bad" }))).status, 400);
+  assert.equal(submissions, 0);
+  assert.equal((await endpoint(request({ ...valid, website: "bot" }))).status, 202);
+  assert.equal(rateChecks, 0);
+  assert.equal((await endpoint(request(valid))).status, 201);
+  assert.equal(submissions, 1);
+  assert.equal((await endpoint(request(valid, { "X-Real-IP": "203.0.113.7, 192.0.2.1" }))).status, 503);
+
+  const deniedEndpoint = createInquiryHandler({ configured: true, rateLimit: async () => false, submit: async () => "created" });
+  const denied = await deniedEndpoint(request({ ...valid, requestId: "51f60330-c4a1-4efb-9272-60b18e9d3f65" }));
+  assert.equal(denied.status, 429);
+  assert.equal(denied.headers.get("retry-after"), "900");
+  assert.equal(denied.headers.get("cache-control"), "no-store");
+
+  const unconfigured = createInquiryHandler({ configured: false, rateLimit: async () => true, submit: async () => "created" });
+  assert.equal((await unconfigured(request(valid))).status, 503);
+});
+
+test("audit events require actor, target, and valid timestamps", () => {
+  assert.equal(createCmsAuditEvent({ actorId: "staff-1", action: "publish", targetType: "bulletin", targetId: "news-1", occurredAt: "2026-12-03T12:00:00Z" }).action, "publish");
+  assert.throws(() => createCmsAuditEvent({ actorId: "", action: "publish", targetType: "bulletin", targetId: "news-1", occurredAt: "invalid" }), /actor/);
+});
