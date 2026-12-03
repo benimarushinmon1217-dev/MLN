@@ -7,6 +7,7 @@ Integrated the CEO-approved Modern Life Network company profile, supplied logo, 
 ## Content and assets
 
 - Replaced company, product, and service placeholders with profile-supported descriptions, mission, vision, purpose, core values, leadership, corporate-registration details, and the supplied Lipa City office address.
+- Added audience-specific entry points for households, commercial/business visitors, and contractors/facility teams, based on the company profile's stated customer groups.
 - Added the supplied logo to the site header and the VoltShield product artwork to the product listing and detail route.
 - Extracted and used the three original executive portraits and SEC certificate from the company profile. Added the supplied office-location graphic and promotional video.
 - Preserved the existing `/products/electric-current-correctors` route while using the supplied VoltShield product information on that route.
@@ -24,4 +25,4 @@ Integrated the CEO-approved Modern Life Network company profile, supplied logo, 
 - `npm run lint`: passed.
 - `npm run build`: passed; all existing routes and both product detail routes were generated.
 - Route checks: passed in the production browser for Home, About, Products, both product details, Services, Bulletin, and Contact.
-- Responsive review: About and Contact were inspected at the available 308 CSS-pixel mobile viewport; no horizontal overflow was visible. Wider device emulation was unavailable in the connected browser.
+- Responsive review: Home, About, and Contact were inspected at the available 308 CSS-pixel mobile viewport; the audience cards stack cleanly and no horizontal overflow was visible. Wider device emulation was unavailable in the connected browser.

@@ -1,5 +1,6 @@
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
+import { AudienceSection } from "@/components/home/audience-section";
 import { CompanyIntroductionSection } from "@/components/home/company-introduction-section";
 import { BulletinSection } from "@/components/home/bulletin-section";
 import { FinalCtaSection } from "@/components/home/final-cta-section";
@@ -22,6 +23,7 @@ export default function Home() {
   return (
     <div className="home-page">
       <HeroSection />
+      <AudienceSection />
       <CompanyIntroductionSection />
       <ProductsSection />
       <ServicesSection />

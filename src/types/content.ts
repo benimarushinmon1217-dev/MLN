@@ -39,6 +39,14 @@ export type HomePageContent = {
     note: string;
     actions: [ActionContent, ActionContent];
   };
+  audiences: SectionContent & {
+    paths: Array<{
+      title: string;
+      audience: string;
+      description: string;
+      action: ActionContent;
+    }>;
+  };
   products: SectionContent & { viewAll: ActionContent };
   services: SectionContent & { viewAll: ActionContent };
   bulletin: SectionContent & { viewAll: ActionContent };

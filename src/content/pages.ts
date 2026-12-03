@@ -10,13 +10,42 @@ export const homepageContent: HomePageContent = {
   hero: {
     eyebrow: "Modern Life Network Incorporated",
     tagline: "We make LIFE easier",
-    title: "Power-management solutions for everyday electrical needs",
+    title: "A clearer next step for your electrical needs",
     description:
-      "Modern Life Network Incorporated supplies capacitor banks, power factor correction equipment, and related support for appropriate residential, commercial, and industrial applications.",
-    note: "Power factor correction does not automatically reduce every customer’s real energy (kWh) use. Any savings depend on the electrical system, utility billing method, and verified measurements.",
+      "Explore capacitor-based products, power factor correction equipment, and related support from Modern Life Network Incorporated.",
+    note: "For households, businesses, electrical contractors, and facilities seeking practical power-management information.",
     actions: [
-      { label: "Explore Our Products", href: "#products" },
-      { label: "Learn About MLN", href: "#about" },
+      { label: "Find Your Starting Point", href: "#audiences" },
+      { label: "Explore Products", href: "#products" },
+    ],
+  },
+  audiences: {
+    eyebrow: "Start with your context",
+    title: "What brings you to MLN?",
+    description:
+      "Modern Life Network serves households, commercial establishments, business owners, electrical contractors, and industrial facilities. Choose the path closest to your needs.",
+    paths: [
+      {
+        audience: "For homes and property owners",
+        title: "Explore products for residential applications",
+        description:
+          "See the VoltShield variants and learn what information helps identify an appropriate application.",
+        action: { label: "Explore VoltShield", href: "/products/electric-current-correctors" },
+      },
+      {
+        audience: "For businesses and commercial sites",
+        title: "Understand your power-management options",
+        description:
+          "Review power factor correction equipment and the site information considered during an initial load evaluation.",
+        action: { label: "View services", href: "/services" },
+      },
+      {
+        audience: "For contractors and facility teams",
+        title: "Find product and technical support details",
+        description:
+          "Explore product supply, technical presentations, installation coordination, and after-sales assistance.",
+        action: { label: "Talk to MLN", href: "/contact" },
+      },
     ],
   },
   products: {

@@ -14,7 +14,7 @@ export async function HeroSection() {
           <p className="hero-section__tagline">{hero.tagline}</p>
           <h1 className="hero-section__title">{hero.title}</h1>
           <p className="hero-section__description">{hero.description}</p>
-          <p className="hero-section__placeholder-note">{hero.note}</p>
+          <p className="hero-section__audience-note">{hero.note}</p>
           <div className="hero-section__actions">
             <ButtonLink href={hero.actions[0].href}>{hero.actions[0].label}</ButtonLink>
             <ButtonLink href={hero.actions[1].href} variant="secondary">
