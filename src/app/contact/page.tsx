@@ -42,7 +42,7 @@ export default async function ContactPage() {
               ))}
             </dl>
             <div className="contact-information__map">
-              <Image alt="Company-provided illustration locating the Modern Life Network office" fill sizes="(max-width: 56rem) 100vw, 35vw" src="/images/office-location.png" />
+              <Image alt="Company illustration showing the Modern Life Network office building and address in Lipa City, Batangas" fill sizes="(max-width: 56rem) 100vw, 35vw" src="/images/office-location.png" />
             </div>
           </div>
           <div className="contact-form-panel">

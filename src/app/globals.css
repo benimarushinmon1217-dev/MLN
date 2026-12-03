@@ -1668,15 +1668,16 @@ a.button--outline-light {
 
 .contact-information__map {
   position: relative;
-  min-height: 13rem;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
   margin-top: 1.25rem;
   overflow: hidden;
   border-radius: var(--mln-radius-control);
-  background: var(--mln-white);
+  background: var(--mln-silver-50);
 }
 
 .contact-information__map img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .about-image-placeholder--video {
