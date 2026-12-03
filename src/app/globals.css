@@ -745,6 +745,8 @@ a.button--outline-light {
 }
 
 .audience-card {
+  --audience-card-gutter: clamp(1.35rem, 2.5vw, 2rem);
+
   display: flex;
   position: relative;
   min-height: 22rem;
@@ -754,18 +756,26 @@ a.button--outline-light {
   border-top: 3px solid var(--mln-blue-700);
   border-radius: var(--mln-radius-card);
   background: var(--mln-white);
-  padding: clamp(1.35rem, 2.5vw, 2rem);
+  padding: var(--audience-card-gutter);
   box-shadow: var(--mln-shadow-card);
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.audience-card__image {
-  display: block;
-  width: calc(100% + clamp(2.7rem, 5vw, 4rem));
+.audience-card__media {
+  position: relative;
+  width: calc(100% + var(--audience-card-gutter) * 2);
   height: 12rem;
   flex: 0 0 auto;
-  margin: calc(clamp(1.35rem, 2.5vw, 2rem) * -1);
+  overflow: hidden;
+  margin: calc(var(--audience-card-gutter) * -1);
   margin-bottom: 1.4rem;
+}
+
+.audience-card__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -789,11 +799,13 @@ a.button--outline-light {
   position: absolute;
   top: 2.1rem;
   right: 1.2rem;
-  color: var(--mln-blue-50);
+  color: #0784f9;
   font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
   font-size: clamp(3rem, 5vw, 4.5rem);
   font-weight: 800;
   line-height: 1;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 72%);
+  text-shadow: 0 2px 12px rgb(5 26 48 / 40%);
 }
 
 .audience-card h3 {
