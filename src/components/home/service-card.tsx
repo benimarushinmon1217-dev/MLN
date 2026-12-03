@@ -28,14 +28,16 @@ export function ServiceCard({ service }: ServiceCardProps) {
   return (
     <article className="surface-card service-card">
       {serviceVisuals[service.iconLabel] ? (
-        <Image
-          alt={serviceVisuals[service.iconLabel].alt}
-          className="service-card__image"
-          height="800"
-          loading="lazy"
-          src={serviceVisuals[service.iconLabel].src}
-          width="1200"
-        />
+        <div className="service-card__media">
+          <Image
+            alt={serviceVisuals[service.iconLabel].alt}
+            className="service-card__image"
+            height="800"
+            loading="lazy"
+            src={serviceVisuals[service.iconLabel].src}
+            width="1200"
+          />
+        </div>
       ) : null}
       <span aria-hidden="true" className="service-card__marker">
         {service.iconLabel}

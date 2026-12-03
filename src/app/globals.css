@@ -1048,24 +1048,34 @@ a.button--outline-light {
 }
 
 .service-card {
+  --service-card-gutter: clamp(1.5rem, 2.5vw, 2.25rem);
+
   position: relative;
   grid-column: span 4;
   min-height: 16rem;
   overflow: hidden;
-  padding: clamp(1.5rem, 2.5vw, 2.25rem);
+  padding: var(--service-card-gutter);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
     transform 180ms ease;
 }
 
-.service-card__image {
-  display: block;
-  width: calc(100% + clamp(3rem, 5vw, 4.5rem));
+.service-card__media {
+  position: relative;
+  width: calc(100% + var(--service-card-gutter) * 2);
   height: 10rem;
   flex: 0 0 auto;
-  margin: calc(clamp(1.5rem, 2.5vw, 2.25rem) * -1);
+  overflow: hidden;
+  margin: calc(var(--service-card-gutter) * -1);
   margin-bottom: 1.35rem;
+}
+
+.service-card__image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -1724,6 +1734,8 @@ a.button--outline-light {
 }
 
 .services-page__grid .service-card {
+  --service-card-gutter: clamp(1.35rem, 2.5vw, 2rem);
+
   display: flex;
   min-height: 100%;
   flex-direction: column;
@@ -1731,10 +1743,8 @@ a.button--outline-light {
   padding: clamp(1.35rem, 2.5vw, 2rem);
 }
 
-.services-page__grid .service-card__image {
-  width: calc(100% + clamp(2.7rem, 5vw, 4rem));
+.services-page__grid .service-card__media {
   height: 11rem;
-  margin: calc(clamp(1.35rem, 2.5vw, 2rem) * -1);
   margin-bottom: 1.25rem;
 }
 
