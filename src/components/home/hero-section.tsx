@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
+import { PromoVideo } from "./promo-video";
 
 export async function HeroSection() {
   const { hero } = await getPublicContentSource().getHomepage();
@@ -24,10 +25,7 @@ export async function HeroSection() {
         </div>
         <div className="hero-visual">
           <div className="hero-visual__surface hero-visual__surface--video">
-            <video aria-label="Modern Life Network company promotional video" autoPlay controls muted playsInline preload="metadata" poster="/images/office-location.png">
-              <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
-              Your browser does not support the video element.
-            </video>
+            <PromoVideo />
             <p className="hero-visual__caption">Modern Life Network Incorporated</p>
           </div>
         </div>
