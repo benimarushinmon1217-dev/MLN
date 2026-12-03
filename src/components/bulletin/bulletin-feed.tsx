@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BulletinCard } from "@/components/home/bulletin-card";
+import { BulletinEmptyState } from "@/components/bulletin/bulletin-empty-state";
 import type { BulletinCategory, BulletinEntry } from "@/types/content";
 
 type BulletinFeedProps = {
@@ -10,6 +11,8 @@ type BulletinFeedProps = {
 
 export function BulletinFeed({ entries }: BulletinFeedProps) {
   const [selectedCategory, setSelectedCategory] = useState<BulletinCategory | "all">("all");
+  if (entries.length === 0) return <BulletinEmptyState />;
+
   const categories = [...new Set(entries.map((entry) => entry.category))];
   const allEntriesAreDemo = entries.length > 0 && entries.every((entry) => entry.isDemo);
   const visibleEntries =

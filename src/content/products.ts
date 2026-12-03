@@ -20,7 +20,10 @@ export const products: Product[] = [
     shortDescription:
       "Modern Life Network supplies capacitor banks and power factor correction equipment. Selection depends on measured demand, operating conditions, and system design.",
     category: "Power-management equipment",
-    image: null,
+    image: {
+      src: "/images/power-management-concept.webp",
+      alt: "Conceptual visualization of blue energy pathways between commercial buildings; not a product specification or installation.",
+    },
     isPlaceholder: false,
     cta: {
       label: "View product information",

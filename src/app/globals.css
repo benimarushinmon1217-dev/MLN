@@ -1272,6 +1272,55 @@ a.button--outline-light {
   margin-top: 2.5rem;
 }
 
+.bulletin-empty-state {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  min-height: 12rem;
+  border: 1px solid var(--mln-silver-200);
+  border-radius: var(--mln-radius-card);
+  background:
+    radial-gradient(circle at 90% 10%, rgb(44 137 214 / 10%), transparent 16rem),
+    linear-gradient(135deg, #fff, #f5f9fc);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  box-shadow: var(--mln-shadow-card);
+}
+
+.bulletin-empty-state__mark {
+  display: grid;
+  width: clamp(3.5rem, 8vw, 5.25rem);
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(44 137 214 / 25%);
+  border-radius: 1.25rem;
+  background: linear-gradient(145deg, #eaf5ff, #fff);
+  color: var(--mln-blue-700);
+  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.bulletin-empty-state .content-label {
+  margin: 0 0 0.45rem;
+}
+
+.bulletin-empty-state h2 {
+  margin: 0;
+  color: var(--mln-blue-950);
+  font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+  letter-spacing: -0.03em;
+}
+
+.bulletin-empty-state > div > p:last-child {
+  max-width: 38rem;
+  margin: 0.6rem 0 0;
+  color: var(--mln-body);
+  line-height: 1.7;
+}
+
 .final-cta {
   background: var(--mln-blue-950);
 }
@@ -1317,9 +1366,26 @@ a.button--outline-light {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-bottom: 1px solid var(--mln-silver-200);
-  background: var(--mln-blue-50);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  background:
+    radial-gradient(ellipse at 78% 18%, rgb(38 132 213 / 28%), transparent 34rem),
+    linear-gradient(118deg, #091d33 0%, #102f4e 58%, #0b2540 100%);
   padding-block: clamp(3.75rem, 8vw, 6.5rem);
+}
+
+.page-hero::after {
+  position: absolute;
+  z-index: -1;
+  top: -20rem;
+  right: max(-16rem, calc((100vw - 90rem) / 2));
+  width: 44rem;
+  aspect-ratio: 1;
+  border: 1px solid rgb(178 220 255 / 13%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(37 130 207 / 12%), transparent 68%);
+  box-shadow: 0 0 0 3rem rgb(133 196 244 / 3%), 0 0 0 6rem rgb(133 196 244 / 2%);
+  content: "";
+  pointer-events: none;
 }
 
 .page-hero__inner {
@@ -1327,47 +1393,18 @@ a.button--outline-light {
   max-width: 76rem;
 }
 
-.page-hero--about,
-.page-hero--products,
-.page-hero--bulletin {
-  border-bottom-color: var(--mln-blue-900);
-  background: var(--mln-blue-950);
-}
-
-.page-hero--products {
-  background: var(--mln-blue-900);
-}
-
-.page-hero--bulletin {
-  background: var(--mln-blue-950);
-}
-
-.page-hero--services {
-  background: var(--mln-silver-50);
-}
-
-.page-hero--contact,
-.page-hero--product-detail,
-.page-hero--bulletin-detail {
-  background: var(--mln-white);
-}
-
-.page-hero--about .section-heading__eyebrow,
-.page-hero--products .section-heading__eyebrow,
-.page-hero--bulletin .section-heading__eyebrow {
+.page-hero .section-heading__eyebrow {
   color: var(--mln-white);
 }
 
-.page-hero--about .page-hero__description,
-.page-hero--products .page-hero__description,
-.page-hero--bulletin .page-hero__description {
+.page-hero__description {
   color: #e2ebf2;
 }
 
 .page-hero h1 {
   max-width: 18ch;
   margin: 0;
-  color: var(--mln-blue-950);
+  color: var(--mln-white);
   font-size: clamp(2.4rem, 5vw, 4rem);
   letter-spacing: -0.045em;
   line-height: 1.08;
@@ -1376,15 +1413,9 @@ a.button--outline-light {
 .page-hero__description {
   max-width: 48rem;
   margin: 1.25rem 0 0;
-  color: var(--mln-body);
+  color: #e2ebf2;
   font-size: clamp(1rem, 1.6vw, 1.15rem);
   line-height: 1.75;
-}
-
-.page-hero--about h1,
-.page-hero--products h1,
-.page-hero--bulletin h1 {
-  color: var(--mln-white);
 }
 
 .content-page-section {
@@ -2298,6 +2329,11 @@ a.button--outline-light {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .section {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   *,
   *::before,
   *::after {

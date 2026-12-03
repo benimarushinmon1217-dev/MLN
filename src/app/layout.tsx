@@ -29,6 +29,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
     >
       <body>
+        <noscript>
+          <style>{`.section { opacity: 1 !important; transform: none !important; }`}</style>
+        </noscript>
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

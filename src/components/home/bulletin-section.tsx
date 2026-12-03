@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { BulletinEmptyState } from "@/components/bulletin/bulletin-empty-state";
 import { getPublicContentSource } from "@/lib/content-source";
 import { BulletinCard } from "./bulletin-card";
 
@@ -24,16 +25,22 @@ export async function BulletinSection() {
             title={sectionContent.title}
           />
         </div>
-        <div className="bulletin-grid" id="latest-updates">
-          {homepageBulletins.map((entry) => (
-            <BulletinCard entry={entry} key={entry.slug} />
-          ))}
-        </div>
-        <div className="bulletin-section__footer">
-          <ButtonLink href={sectionContent.viewAll.href} variant="secondary">
-            {sectionContent.viewAll.label}
-          </ButtonLink>
-        </div>
+        {homepageBulletins.length > 0 ? (
+          <>
+            <div className="bulletin-grid" id="latest-updates">
+              {homepageBulletins.map((entry) => (
+                <BulletinCard entry={entry} key={entry.slug} />
+              ))}
+            </div>
+            <div className="bulletin-section__footer">
+              <ButtonLink href={sectionContent.viewAll.href} variant="secondary">
+                {sectionContent.viewAll.label}
+              </ButtonLink>
+            </div>
+          </>
+        ) : (
+          <BulletinEmptyState />
+        )}
       </Container>
     </Section>
   );
