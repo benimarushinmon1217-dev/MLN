@@ -1043,8 +1043,8 @@ a.button--outline-light {
 }
 
 .services-section .services-grid {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(13rem, auto));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
 }
 
 .service-card {
@@ -1069,22 +1069,19 @@ a.button--outline-light {
   object-fit: cover;
 }
 
+.services-section .service-card {
+  grid-column: auto;
+  grid-row: auto;
+  min-height: 24rem;
+}
+
 .services-section .service-card:first-child {
-  grid-column: span 6;
-  grid-row: span 2;
-  min-height: 27rem;
   border-top: 3px solid var(--mln-blue-700);
 }
 
-.services-section .service-card:first-child h3 {
-  max-width: 16ch;
-  font-size: clamp(1.5rem, 2.4vw, 2rem);
-}
-
-.services-section .service-card:nth-child(2),
-.services-section .service-card:nth-child(3) {
-  grid-column: span 6;
-  min-height: 13rem;
+.services-section .service-card h3 {
+  max-width: none;
+  font-size: 1.25rem;
 }
 
 .service-card:hover {
@@ -1675,6 +1672,10 @@ a.button--outline-light {
 
 .products-page__grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.services-page__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .products-page__grid .product-card {
