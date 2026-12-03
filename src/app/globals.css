@@ -1627,12 +1627,20 @@ a.button--outline-light {
 }
 
 .registration-certificate {
-  position: relative;
-  min-height: 36rem;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--mln-silver-200);
   border-radius: var(--mln-radius-card);
+  background: var(--mln-white);
+}
+
+.registration-certificate__media {
+  position: relative;
+  width: 100%;
+  height: 36rem;
   background: var(--mln-silver-50);
 }
 
@@ -1641,11 +1649,10 @@ a.button--outline-light {
 }
 
 .registration-certificate figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  background: rgb(7 23 42 / 85%);
+  border-top: 1px solid var(--mln-silver-200);
+  background: var(--mln-white);
   padding: 0.75rem 1rem;
-  color: var(--mln-white);
+  color: var(--mln-body);
   font-size: 0.8rem;
   line-height: 1.5;
 }
@@ -2248,7 +2255,12 @@ a.button--outline-light {
   }
 
   .registration-certificate {
-    min-height: 28rem;
+    width: 100%;
+  }
+
+  .registration-certificate__media {
+    height: min(80vh, 36rem);
+    min-height: 30rem;
   }
 
   .about-overview {

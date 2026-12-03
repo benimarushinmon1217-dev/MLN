@@ -101,7 +101,31 @@ export default async function AboutPage() {
           </section>
           <section className="about-subsection" aria-labelledby="registration-heading">
             <div className="about-subsection__heading"><p className="content-label">Corporate registration</p><h2 id="registration-heading">Legal identity</h2></div>
-            <div className="registration-layout"><dl className="registration-list">{content.registration.map((item) => <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl><figure className="registration-certificate"><Image alt={content.certificate.alt} fill sizes="(max-width: 56rem) 100vw, 38vw" src={content.certificate.src} /><figcaption>Certificate of Incorporation supplied in the company profile. Incorporation alone does not establish product certification or licensing for separately regulated activities.</figcaption></figure></div>
+            <div className="registration-layout">
+              <dl className="registration-list">
+                {content.registration.map((item) => (
+                  <div key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <figure className="registration-certificate">
+                <div className="registration-certificate__media">
+                  <Image
+                    alt={content.certificate.alt}
+                    fill
+                    sizes="(max-width: 56rem) 100vw, 38vw"
+                    src={content.certificate.src}
+                  />
+                </div>
+                <figcaption>
+                  Certificate of Incorporation supplied in the company profile.
+                  Incorporation alone does not establish product certification or
+                  licensing for separately regulated activities.
+                </figcaption>
+              </figure>
+            </div>
             <p className="about-legal-note">SEC incorporation establishes the corporation’s legal existence; it does not by itself constitute product certification, an electrical installation license, or authorization for activities requiring separate permits.</p>
           </section>
         </Container>
