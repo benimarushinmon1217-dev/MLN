@@ -1059,6 +1059,16 @@ a.button--outline-light {
     transform 180ms ease;
 }
 
+.service-card__image {
+  display: block;
+  width: calc(100% + clamp(3rem, 5vw, 4.5rem));
+  height: 10rem;
+  flex: 0 0 auto;
+  margin: calc(clamp(1.5rem, 2.5vw, 2.25rem) * -1);
+  margin-bottom: 1.35rem;
+  object-fit: cover;
+}
+
 .services-section .service-card:first-child {
   grid-column: span 6;
   grid-row: span 2;
@@ -1687,6 +1697,13 @@ a.button--outline-light {
   flex-direction: column;
   grid-column: auto;
   padding: clamp(1.35rem, 2.5vw, 2rem);
+}
+
+.services-page__grid .service-card__image {
+  width: calc(100% + clamp(2.7rem, 5vw, 4rem));
+  height: 11rem;
+  margin: calc(clamp(1.35rem, 2.5vw, 2rem) * -1);
+  margin-bottom: 1.25rem;
 }
 
 .services-page__grid .service-card__marker {
