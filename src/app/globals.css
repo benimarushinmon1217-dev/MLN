@@ -1899,10 +1899,17 @@ a.button--outline-light {
   border: 1px solid var(--mln-silver-200);
   border-radius: var(--mln-radius-card);
   background:
-    radial-gradient(circle at 90% 10%, rgb(44 137 214 / 10%), transparent 16rem),
-    linear-gradient(135deg, #fff, #f5f9fc);
+    radial-gradient(circle at 90% 10%, rgb(44 137 214 / 15%), transparent 16rem),
+    linear-gradient(135deg, #eef6fd, #dcebf8);
   padding: clamp(1.5rem, 4vw, 3rem);
   box-shadow: var(--mln-shadow-card);
+}
+
+:root[data-theme="dark"] .bulletin-empty-state {
+  border-color: rgb(131 195 245 / 24%);
+  background:
+    radial-gradient(circle at 90% 10%, rgb(67 164 238 / 16%), transparent 16rem),
+    linear-gradient(135deg, #172637, #102034);
 }
 
 .bulletin-empty-state__mark {
