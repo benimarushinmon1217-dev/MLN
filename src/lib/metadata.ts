@@ -19,8 +19,13 @@ export function getPublicSiteUrl(): URL | undefined {
     throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute HTTPS origin.");
   }
 
+  const isLocalDevelopmentOrigin =
+    process.env.NODE_ENV !== "production" &&
+    siteUrl.protocol === "http:" &&
+    siteUrl.hostname === "localhost";
+
   if (
-    siteUrl.protocol !== "https:" ||
+    (siteUrl.protocol !== "https:" && !isLocalDevelopmentOrigin) ||
     siteUrl.username ||
     siteUrl.password ||
     siteUrl.pathname !== "/" ||
@@ -28,7 +33,7 @@ export function getPublicSiteUrl(): URL | undefined {
     siteUrl.hash
   ) {
     throw new Error(
-      "NEXT_PUBLIC_SITE_URL must be an HTTPS origin without a path, query, or credentials.",
+      "NEXT_PUBLIC_SITE_URL must be an HTTPS origin or localhost during development, without a path, query, or credentials.",
     );
   }
 

@@ -65,6 +65,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 className="detail-image-media__content"
                 fill
                 sizes="(max-width: 56rem) calc(100vw - 3rem), 42vw"
+                unoptimized={product.image.src.startsWith("/api/media/")}
                 src={product.image.src}
               />
             </div>
