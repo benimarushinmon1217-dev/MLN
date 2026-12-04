@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getApprovedSiteOrigin, requestIsSameOrigin } from "@/lib/site-origin";
+import { getCmsAuthRedirectOrigin, requestIsSameOrigin } from "@/lib/site-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return Response.json({ error: "Enter a valid staff email." }, { status: 400 });
   const client = await createSupabaseServerClient();
   if (!client) return Response.json({ error: "Staff sign-in is not configured." }, { status: 503 });
-  const siteOrigin = getApprovedSiteOrigin() ?? (process.env.NODE_ENV !== "production" ? new URL(request.url).origin : null);
+  const siteOrigin = getCmsAuthRedirectOrigin() ?? (process.env.NODE_ENV !== "production" ? new URL(request.url).origin : null);
   if (!siteOrigin) return Response.json({ error: "The MLN website address is not configured." }, { status: 503 });
   const redirectTo = new URL("/api/admin/auth/callback", siteOrigin).toString();
   const { error } = await client.auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: false, emailRedirectTo: redirectTo } });

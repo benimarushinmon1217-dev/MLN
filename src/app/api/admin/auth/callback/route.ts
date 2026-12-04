@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getApprovedSiteOrigin } from "@/lib/site-origin";
+import { getCmsAuthRedirectOrigin } from "@/lib/site-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const siteOrigin = getApprovedSiteOrigin() ?? (process.env.NODE_ENV !== "production" ? url.origin : null);
+  const siteOrigin = getCmsAuthRedirectOrigin() ?? (process.env.NODE_ENV !== "production" ? url.origin : null);
   if (!siteOrigin) return Response.json({ error: "The MLN website address is not configured." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   const code = url.searchParams.get("code");
   const destination = new URL("/admin", siteOrigin);

@@ -11,7 +11,9 @@ export function getPublicSiteUrl(): URL | undefined {
     process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : undefined;
-  const siteUrlValue = configuredUrl || previewUrl;
+  // Preview canonical URLs must stay on the Preview deployment, even when a
+  // shared NEXT_PUBLIC_SITE_URL variable points at localhost or production.
+  const siteUrlValue = previewUrl || configuredUrl;
 
   if (!siteUrlValue) {
     return undefined;
