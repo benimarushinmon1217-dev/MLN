@@ -3,6 +3,7 @@ import { transitionContent, type ContentStatus, type WorkflowAction } from "./wo
 import { validateCmsContent } from "./content-validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requestIsSameOrigin } from "@/lib/site-origin";
+import { revalidatePublicContent } from "./public-cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
@@ -100,6 +101,7 @@ export async function updateCmsContent(request: Request, userId: string, role: C
   const { data, error } = await client.from("cms_content").update(update).eq("id", id).eq("status", status).select("*").maybeSingle();
   if (error) return Response.json({ error: error.code === "23505" ? "That content type and URL slug already exist." : "Content could not be updated." }, { status: error.code === "23505" ? 409 : 503, headers });
   if (!data) return Response.json({ error: "Content changed during this request. Refresh and try again." }, { status: 409, headers });
+  revalidatePublicContent(current.content_type as "product" | "bulletin");
   return Response.json({ content: data }, { headers });
 }
 
@@ -113,6 +115,7 @@ export async function deleteCmsContent(request: Request, role: CmsRole, id: stri
   if (!contentTypes.includes(current.content_type as (typeof contentTypes)[number])) return Response.json({ error: "Services are managed as static website content." }, { status: 409, headers });
   const { error } = await client.from("cms_content").delete().eq("id", id);
   if (error) return Response.json({ error: "Content could not be deleted." }, { status: 503, headers });
+  revalidatePublicContent(current.content_type as "product" | "bulletin");
   return Response.json({ ok: true }, { headers });
 }
 
