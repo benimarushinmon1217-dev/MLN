@@ -6,15 +6,20 @@ const defaultDescription =
 
 export function getPublicSiteUrl(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const previewUrl =
+    process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : undefined;
+  const siteUrlValue = configuredUrl || previewUrl;
 
-  if (!configuredUrl) {
+  if (!siteUrlValue) {
     return undefined;
   }
 
   let siteUrl: URL;
 
   try {
-    siteUrl = new URL(configuredUrl);
+    siteUrl = new URL(siteUrlValue);
   } catch {
     throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute HTTPS origin.");
   }
