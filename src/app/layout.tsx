@@ -23,6 +23,8 @@ const manrope = Manrope({
 export const metadata = rootMetadata;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
+
   return (
     <html
       className={`${inter.variable} ${manrope.variable}`}
@@ -33,6 +35,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <noscript>
           <style>{`.section { opacity: 1 !important; transform: none !important; }`}</style>
         </noscript>
+        {isPreviewDeployment ? (
+          <aside className="preview-notice" role="note">
+            Preview site — MLN is reviewing this version; content and some features are not final.
+          </aside>
+        ) : null}
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

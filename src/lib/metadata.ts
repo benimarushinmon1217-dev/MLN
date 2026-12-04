@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 const siteName = "Modern Life Network Incorporated";
 const defaultDescription =
   "Public information website for Modern Life Network Incorporated (MLN).";
+const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
 
 export function getPublicSiteUrl(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -79,7 +80,9 @@ export function createPageMetadata({
       title,
       description: description || defaultDescription,
     },
-    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
+    ...(noIndex || isPreviewDeployment
+      ? { robots: { index: false, follow: !isPreviewDeployment } }
+      : {}),
   };
 }
 
@@ -101,4 +104,5 @@ export const rootMetadata: Metadata = {
     title: `${siteName} | Official Website`,
     description: defaultDescription,
   },
+  ...(isPreviewDeployment ? { robots: { index: false, follow: false } } : {}),
 };
