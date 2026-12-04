@@ -51,7 +51,7 @@ export default async function AdminPage() {
       <div className="admin-page__container">
         <div className="admin-page__topline">
           <p className="admin-page__eyebrow">Modern Life Network <span aria-hidden="true">/</span> Content management</p>
-          <span className="admin-page__status"><span aria-hidden="true" />{session ? "Secure workspace" : "Setup required"}</span>
+          <span className="admin-page__status"><span aria-hidden="true" />Setup required</span>
         </div>
 
         <div className="admin-page__hero">
@@ -62,16 +62,16 @@ export default async function AdminPage() {
             <div className="admin-page__actions">
               <a className="admin-page__primary-link" href="#setup">View setup requirements <span aria-hidden="true">↓</span></a>
               <Link className="admin-page__secondary-link" href="/">Return to public website</Link>
-              {!session ? <Link className="admin-page__secondary-link" href="/admin/login">Staff sign in</Link> : <AdminSignOutButton />}
+              <Link className="admin-page__secondary-link" href="/admin/login">Staff sign in</Link>
             </div>
           </div>
 
           <aside className="admin-page__access-card" aria-label="Portal access status">
             <div className="admin-page__lock-icon" aria-hidden="true"><span /></div>
             <p className="admin-page__card-eyebrow">PROTECTED WORKSPACE</p>
-            <h2>{session ? "Welcome to the content workspace" : "Administration is locked"}</h2>
-            <p>{session ? `${session.email} · ${session.role.replaceAll("_", " ")}` : "Sign-in is available only to staff invited to the MLN CMS. No member account or password is collected here."}</p>
-            <div className="admin-page__access-foot"><span className="admin-page__pulse" />{session ? "Staff identity verified" : "No CMS access is active"}</div>
+            <h2>Administration is locked</h2>
+            <p>Sign-in is available only to staff invited to the MLN CMS. No member account or password is collected here.</p>
+            <div className="admin-page__access-foot"><span className="admin-page__pulse" />No CMS access is active</div>
           </aside>
         </div>
 
@@ -80,18 +80,15 @@ export default async function AdminPage() {
             <p className="admin-page__kicker">WORKSPACE PREVIEW</p>
             <h2>Designed around the content you manage</h2>
           </div>
-          <p>{session ? "Create, review, and publish public website content." : "These areas open after the MLN-owned CMS is configured."}</p>
+          <p>These areas open after the MLN-owned CMS is configured.</p>
         </div>
 
-        {session ? <AdminCmsWorkspace role={session.role} userId={session.userId} /> : null}
-        {session?.role === "super_admin" ? <AdminStaffManagement /> : null}
-        {session?.role === "super_admin" ? <AdminInquiriesWorkspace /> : null}
 
         <div className="admin-page__content-grid" aria-label="CMS content areas preview">
           {contentAreas.map((area) => (
             <article className="admin-page__content-card" key={area.number}>
               <span className="admin-page__content-number">{area.number}</span>
-              <span className="admin-page__unavailable">{session ? "Ready" : "Locked"}</span>
+              <span className="admin-page__unavailable">Locked</span>
               <h3>{area.title}</h3>
               <p>{area.detail}</p>
             </article>

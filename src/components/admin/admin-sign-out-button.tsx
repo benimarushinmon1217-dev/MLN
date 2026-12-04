@@ -12,6 +12,7 @@ export function AdminSignOutButton() {
     try {
       const response = await fetch("/api/admin/auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Sign-out could not be completed. Please retry.");
+      window.dispatchEvent(new Event("mln:cms-session-changed"));
       router.replace("/admin");
       router.refresh();
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Sign-out could not be completed."); setBusy(false); }

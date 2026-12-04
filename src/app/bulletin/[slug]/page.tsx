@@ -72,6 +72,7 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
                   className="bulletin-detail__image-content"
                   fill
                   sizes="(max-width: 56rem) calc(100vw - 3rem), 48rem"
+                  unoptimized={entry.image.src.startsWith("/api/media/")}
                   src={entry.image.src}
                 />
               </div>

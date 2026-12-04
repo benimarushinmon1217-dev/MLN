@@ -3,24 +3,37 @@ import type { Metadata } from "next";
 const siteName = "Modern Life Network Incorporated";
 const defaultDescription =
   "Public information website for Modern Life Network Incorporated (MLN).";
+const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
 
 export function getPublicSiteUrl(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const previewUrl =
+    process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : undefined;
+  // Preview canonical URLs must stay on the Preview deployment, even when a
+  // shared NEXT_PUBLIC_SITE_URL variable points at localhost or production.
+  const siteUrlValue = previewUrl || configuredUrl;
 
-  if (!configuredUrl) {
+  if (!siteUrlValue) {
     return undefined;
   }
 
   let siteUrl: URL;
 
   try {
-    siteUrl = new URL(configuredUrl);
+    siteUrl = new URL(siteUrlValue);
   } catch {
     throw new Error("NEXT_PUBLIC_SITE_URL must be an absolute HTTPS origin.");
   }
 
+  const isLocalDevelopmentOrigin =
+    process.env.NODE_ENV !== "production" &&
+    siteUrl.protocol === "http:" &&
+    siteUrl.hostname === "localhost";
+
   if (
-    siteUrl.protocol !== "https:" ||
+    (siteUrl.protocol !== "https:" && !isLocalDevelopmentOrigin) ||
     siteUrl.username ||
     siteUrl.password ||
     siteUrl.pathname !== "/" ||
@@ -28,7 +41,7 @@ export function getPublicSiteUrl(): URL | undefined {
     siteUrl.hash
   ) {
     throw new Error(
-      "NEXT_PUBLIC_SITE_URL must be an HTTPS origin without a path, query, or credentials.",
+      "NEXT_PUBLIC_SITE_URL must be an HTTPS origin or localhost during development, without a path, query, or credentials.",
     );
   }
 
@@ -69,7 +82,9 @@ export function createPageMetadata({
       title,
       description: description || defaultDescription,
     },
-    ...(noIndex ? { robots: { index: false, follow: true } } : {}),
+    ...(noIndex || isPreviewDeployment
+      ? { robots: { index: false, follow: !isPreviewDeployment } }
+      : {}),
   };
 }
 
@@ -91,4 +106,5 @@ export const rootMetadata: Metadata = {
     title: `${siteName} | Official Website`,
     description: defaultDescription,
   },
+  ...(isPreviewDeployment ? { robots: { index: false, follow: false } } : {}),
 };

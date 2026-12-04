@@ -16,6 +16,7 @@ export function BulletinCard({ entry }: BulletinCardProps) {
             className="bulletin-card__image-content"
             fill
             sizes="(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 56rem) calc(100vw - 5rem), (max-width: 72rem) calc((100vw - 5rem) / 2), 24rem"
+            unoptimized={entry.image.src.startsWith("/api/media/")}
             src={entry.image.src}
           />
         </div>

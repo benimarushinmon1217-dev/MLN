@@ -2,6 +2,7 @@ import { can, type CmsRole } from "./permissions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { requestIsSameOrigin } from "@/lib/site-origin";
+import { revalidatePublicContent } from "./public-cache";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const bucket = "mln-public-content";
@@ -25,6 +26,7 @@ export async function updateCmsMedia(request: Request, userId: string, role: Cms
   if (!client) return Response.json({ error: "CMS storage is not configured." }, { status: 503, headers });
   const { data, error } = await client.from("cms_media_assets").update({ status: input.status, updated_by: userId }).eq("id", id).select("id,status").maybeSingle();
   if (error || !data) return Response.json({ error: "Media asset could not be updated." }, { status: error?.code === "42501" ? 403 : 404, headers });
+  revalidatePublicContent();
   return Response.json({ media: data }, { headers });
 }
 

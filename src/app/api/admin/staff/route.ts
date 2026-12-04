@@ -1,7 +1,7 @@
 import { can, isCmsRole } from "@/lib/cms/permissions";
 import { getCmsSession } from "@/lib/cms/auth";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { getApprovedSiteOrigin, requestIsSameOrigin } from "@/lib/site-origin";
+import { getApprovedSiteOrigin, getCmsAuthRedirectOrigin, requestIsSameOrigin } from "@/lib/site-origin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (listError) return Response.json({ error: "Staff account could not be found." }, { status: 503 });
   let user = list.users.find((candidate) => candidate.email?.toLowerCase() === email);
   if (!user) {
-    const siteUrl = getApprovedSiteOrigin();
+    const siteUrl = getCmsAuthRedirectOrigin() ?? getApprovedSiteOrigin();
     if (!siteUrl) return Response.json({ error: "Set the public MLN website URL before inviting staff." }, { status: 503 });
     const { data: invitation, error: inviteError } = await client.auth.admin.inviteUserByEmail(email, { redirectTo: new URL("/api/admin/auth/callback", siteUrl).toString() });
     if (inviteError || !invitation.user) return Response.json({ error: "Staff invitation could not be sent. Check the MLN-owned Auth email settings." }, { status: 503 });
