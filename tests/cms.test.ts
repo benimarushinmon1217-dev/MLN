@@ -9,6 +9,8 @@ import { matchesSignature } from "../src/lib/cms/file-signature";
 import { createInquiryHandler } from "../src/lib/inquiries/handler";
 import { parseInquiryInput } from "../src/lib/inquiries/validation";
 import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
+import { retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
+import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
 
 test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
   assert.equal(isCmsRole("super_admin"), true);
@@ -71,6 +73,65 @@ test("inquiry notification retry is same-origin and Super Administrator only", a
   assert.equal((await processing(request, id)).status, 409);
 });
 
+test("inquiry retry claims are exclusive under concurrent requests", async () => {
+  const record: RetryableInquiry = { id: "inquiry-1", notification_status: "pending" };
+  let sends = 0;
+  let releaseSend!: () => void;
+  const sendGate = new Promise<void>((resolve) => { releaseSend = resolve; });
+  const dependencies = {
+    load: async () => ({ ...record }),
+    claim: async (id: string) => {
+      assert.equal(id, record.id);
+      if (!["pending", "failed"].includes(record.notification_status)) return false;
+      record.notification_status = "sending";
+      return true;
+    },
+    getStatus: async () => record.notification_status,
+    send: async () => { sends += 1; await sendGate; record.notification_status = "sent"; },
+    now: () => new Date("2026-12-05T00:00:00Z"),
+  };
+
+  const first = retryNotification(record.id, dependencies);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(await retryNotification(record.id, dependencies), "processing");
+  releaseSend();
+  assert.equal(await first, "sent");
+  assert.equal(sends, 1);
+});
+
+test("inquiry retry recovers stale sending claims and propagates mock transport failure", async () => {
+  const record: RetryableInquiry & { attemptedAt: string } = {
+    id: "inquiry-2", notification_status: "sending", attemptedAt: "2026-12-04T23:50:00Z",
+  };
+  const now = () => new Date("2026-12-05T00:00:00Z");
+  let sends = 0;
+  const dependencies = {
+    load: async () => ({ ...record }),
+    claim: async (id: string, staleBefore: string, attemptedAt: string) => {
+      if (id !== record.id || record.notification_status === "sent") return false;
+      const available = record.notification_status === "pending" || record.notification_status === "failed" ||
+        (record.notification_status === "sending" && record.attemptedAt < staleBefore);
+      if (!available) return false;
+      record.notification_status = "sending";
+      record.attemptedAt = attemptedAt;
+      return true;
+    },
+    getStatus: async () => record.notification_status,
+    send: async () => { sends += 1; record.notification_status = "sent"; },
+    now,
+  };
+  assert.equal(await retryNotification(record.id, dependencies), "sent");
+  assert.equal(sends, 1);
+
+  record.notification_status = "failed";
+  await assert.rejects(retryNotification(record.id, {
+    ...dependencies,
+    send: async () => { record.notification_status = "failed"; throw new Error("mock transport unavailable"); },
+  }), /mock transport unavailable/);
+  assert.equal(record.notification_status, "failed");
+  assert.equal(sends, 1);
+});
+
 test("content lifecycle limits approval and publishing to authorized roles", () => {
   assert.equal(transitionContent("draft", "submit", "content_editor"), "in_review");
   assert.equal(transitionContent("in_review", "save_draft", "content_editor"), "draft");
@@ -79,6 +140,17 @@ test("content lifecycle limits approval and publishing to authorized roles", () 
   assert.equal(transitionContent("published", "archive", "super_admin"), "archived");
   assert.equal(transitionContent("published", "schedule_unpublish", "moderator"), "published");
   assert.throws(() => transitionContent("archived", "publish", "super_admin"), /cannot perform/);
+});
+
+test("CMS cache invalidation targets the homepage and matching public listing/detail routes", () => {
+  const invalidated: Array<[string, "page" | "layout" | undefined]> = [];
+  const revalidate = createPublicContentRevalidator((path, type) => invalidated.push([path, type]));
+
+  revalidate("bulletin");
+  assert.deepEqual(invalidated, [["/", "page"], ["/bulletin", "page"], ["/bulletin/[slug]", "page"]]);
+  invalidated.length = 0;
+  revalidate("product");
+  assert.deepEqual(invalidated, [["/", "page"], ["/products", "page"], ["/products/[slug]", "page"]]);
 });
 
 test("content, media metadata, and uploaded file signatures are validated", () => {

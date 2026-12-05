@@ -6,6 +6,7 @@ import nodemailer from "nodemailer";
 import type { InquiryServiceResult } from "./handler";
 import type { InquiryInput } from "./validation";
 import { getApprovedSiteOrigin } from "@/lib/site-origin";
+import { retryNotification } from "./retry-state-machine";
 
 type InquiryConfig = {
   supabaseUrl: string;
@@ -189,34 +190,35 @@ export async function retryInquiryNotification(inquiryId: string): Promise<"sent
   if (!config) throw new Error("Inquiry service is not configured.");
 
   const database = getAdminClient(config);
-  const { data, error } = await database.from("customer_inquiries")
-    .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at")
-    .eq("id", inquiryId)
-    .maybeSingle();
-  if (error) throw error;
-  const inquiry = data as ExistingInquiry | null;
-  if (!inquiry) return "not_found";
-  if (inquiry.notification_status === "sent") return "already_sent";
-
-  const claimExpiresAt = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  const { data: claim, error: claimError } = await database.from("customer_inquiries")
-    .update({ notification_status: "sending", notification_attempted_at: new Date().toISOString() })
-    .eq("id", inquiry.id)
-    .or(`notification_status.eq.pending,notification_status.eq.failed,and(notification_status.eq.sending,notification_attempted_at.lt.${claimExpiresAt})`)
-    .select("id")
-    .maybeSingle();
-  if (claimError) throw claimError;
-  if (!claim) {
-    const { data: current, error: currentError } = await database.from("customer_inquiries")
-      .select("notification_status")
-      .eq("id", inquiry.id)
-      .maybeSingle();
-    if (currentError) throw currentError;
-    return current?.notification_status === "sent" ? "already_sent" : "processing";
-  }
-
-  await sendInquiryNotification(database, config, inquiry);
-  return "sent";
+  return retryNotification(inquiryId, {
+    load: async (id) => {
+      const { data, error } = await database.from("customer_inquiries")
+        .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as ExistingInquiry | null;
+    },
+    claim: async (id, staleBefore, attemptedAt) => {
+      const { data, error } = await database.from("customer_inquiries")
+        .update({ notification_status: "sending", notification_attempted_at: attemptedAt })
+        .eq("id", id)
+        .or(`notification_status.eq.pending,notification_status.eq.failed,and(notification_status.eq.sending,notification_attempted_at.lt.${staleBefore})`)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+    getStatus: async (id) => {
+      const { data, error } = await database.from("customer_inquiries")
+        .select("notification_status")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.notification_status as ExistingInquiry["notification_status"] | undefined) ?? null;
+    },
+    send: (inquiry) => sendInquiryNotification(database, config, inquiry),
+  });
 }
 
 type ExistingInquiry = {

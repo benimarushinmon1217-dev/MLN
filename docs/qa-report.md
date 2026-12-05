@@ -2,7 +2,7 @@
 
 **Scope:** Current local Sprint 2 checkout, public website, CMS application, authentication flows, inquiry handling, deployment readiness, and preserved member-system boundary.
 
-**Checkout:** `codex/sprint-2-readiness` at `de1d595` (`Invalidate public CMS pages after content changes`). Read-only GitHub checks confirmed feature branch `de1d595` is an ancestor of remote `main` merge commit `4234408505b13b161b87b924c87cabc1c6248c32`; their trees match. Local Sprint 2 changes are not on GitHub.
+**Checkout:** `codex/sprint-2-readiness` at `8d6440a` before current continuation changes. Sprint 2 remains local; no push, PR, or deployment was performed.
 
 **Status:** Local baseline checks passed before the current integration checkpoint. Authorized synthetic content and media lifecycle/RLS checks passed against the verified development project and were cleaned up. Inquiry delivery, authenticated app-level browser workflows, cache freshness, and current Sprint 2 deployment behavior remain unverified.
 
@@ -46,6 +46,19 @@ Earlier pre-CMS QA recorded a successful local production build and a 60-combina
 - Whether the existing Vercel success check is an active project deployment of the current local Sprint 2 branch. Sprint 2 is unpublished; no deployment action was taken.
 - SMTP delivery reliability. The configured personal Gmail SMTP provider is not a verified transactional-mail service and the saved credentials must remain private.
 - Formal accessibility conformance, production performance, and security testing. No current independent audit is claimed.
+
+## Advanced integration and QA continuation (2026-12-05)
+
+- **Fresh local tests after retry-state extraction:** `npm test` — 9 passed, 0 failed; includes mocked concurrent retry (one sender), stale-claim recovery, and failed transport behavior. `npm run lint` — passed. `npx tsc --noEmit` — passed.
+- **Production build:** `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test npm run build` completed successfully on Next.js 16.4.6. The origin is reserved for local checks and is not a production domain.
+- **Dependency security:** `npm audit --audit-level=high` completed with 0 vulnerabilities. The default sandbox could not resolve npm registry for this request; the read-only audit succeeded with authorized network access. No dependencies or lockfile were changed.
+- **Development-only time-window test:** Confirmed the database was the authorized project before each write. Anonymous RLS saw zero rows before publication, one row within the active schedule, and zero after unpublish time. The row remained in `published` state with its elapsed schedule, confirming visibility is controlled by request-time RLS predicates. Two probe bulletins, all exact-target audit rows, were deleted; final cleanup returned zero/zero. No migration or production/member-system write occurred.
+- **Cache limitation:** `revalidatePublicContent` is called by CMS mutations. The pinned Next.js documentation says Route Handler `revalidatePath` marks a route for regeneration on the next visit. Public CMS routes additionally use 60-second ISR, so a cached public response may lag the underlying time-based RLS transition by up to that window. No hosted scheduler is present for these content schedules and none was configured.
+- **Auth provider investigation (read-only, prior 24-hour Auth logs):** Two Gmail SMTP attempts returned `535 5.7.8 Username and Password not accepted`; seven Auth entries returned `429 email rate limit exceeded`. The former is the provider credential rejection; the latter is a separate Auth email rate limit. No additional email was sent. The screenshots had shown an earlier successful sign-in link, but current credentials/delivery remain unverified.
+- **Local browser/runtime:** Next dev reported ready on port 3100, but browser and PowerShell loopback requests timed out; the elevated loopback attempt also timed out. The local server was stopped. Authenticated UI/API tests remain blocked by this boundary, not passed.
+- **Existing main Vercel status:** GitHub reports `Vercel: success` on main merge commit `4234408505b13b161b87b924c87cabc1c6248c32`. This does not establish environment values, database association, or the status of unpublished Sprint 2 code.
+- **Security review scope:** Existing CMS role gates reserve inquiry retry for super-admin; the retry handler checks same origin, session role, UUID shape and service configuration before dispatch. Database role workflows were independently tested at the authorized dev RLS layer. No broad external penetration, formal accessibility, production performance, or dependency audit is claimed here.
+- **Remaining release blockers:** shared browser/runtime connectivity; authenticated CMS/media UI checks; public HTTP cache-freshness check; read-only verification of the current main Vercel deployment association; approved transactional email and inquiry privacy/recipient/retention settings; MLN domain/production ownership decisions.
 
 ## Release blockers
 

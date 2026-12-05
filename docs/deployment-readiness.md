@@ -52,4 +52,23 @@ The user's earlier authorization to push and merge the completed Sprint 1 work d
 3. After workflow checks pass, request separate authorization before publishing Sprint 2 to GitHub or deploying a new review preview.
 4. Finish MLN content, domain, mail, privacy, and ownership decisions; obtain production approval before a production promotion.
 
+## CEO demonstration checklist (Sprint 2, 2026-12-05)
+
+- **Public website and themes:** Existing review preview was observed at mobile and desktop widths in the earlier QA checkpoint. Light/dark theme and current Sprint 2 responsive behavior still need a live browser walkthrough.
+- **Admin Controls and staff roles:** The role-gated tab and CMS workspace were previously observed after super-admin sign-in. Development database RLS lifecycle checks passed for editor, moderator, anonymous visitor, and super-admin; latest authenticated UI testing is blocked by localhost browser connectivity.
+- **Content and publishing:** Editor create/edit/submit, moderator publish/scheduled-unpublish/archive, public RLS visibility, and super-admin delete passed against synthetic development records. Scheduled time boundaries were verified in RLS and all probes cleaned up. Public page ISR may remain stale for up to 60 seconds after a time boundary.
+- **Media:** Development private-bucket upload and role checks passed in the previous checkpoint; synthetic storage object and metadata were cleaned up. Authenticated interface replacement/presentation still needs browser verification.
+- **Inquiry administration:** Super-admin-only same-origin retry path is implemented and mocked concurrency/failure/recovery tests pass. Live inquiry creation/email is disabled pending approved recipient, SMTP, privacy notice/contact, and retention values; no actual inquiry mail was sent.
+- **Staff access:** Earlier screenshot evidenced one successful sign-in link and CMS session. Recent logs show SMTP `535 BadCredentials` and separate `429` Auth rate limiting; do not promise reliable staff email until Gmail App Password/transactional provider configuration is validated.
+- **Existing main deployment:** GitHub shows the existing Vercel status as successful for the current main merge commit. Sprint 2 remains unpushed and undeployed; production environment/database association is still unverified.
+
+### Management decisions needed before launch
+
+- Confirm the production domain/site origin and authorized Vercel project owner.
+- Supply the inquiry destination mailbox and approve privacy notice text/version/contact and retention period.
+- Select a reliable transactional email provider and sender identity; confirm staff invitation process.
+- Confirm final public product, service, bulletin, brand assets, and official contact information.
+- Have MLN IT approve exact member-portal links and behavior before enabling member access.
+- Approve the production database/environment release separately; Sprint 2 has not been pushed, merged, or deployed.
+
 See [qa-report.md](./qa-report.md) for the evidence and limitations of current checks.
