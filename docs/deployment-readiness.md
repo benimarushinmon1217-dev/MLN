@@ -97,3 +97,11 @@ See [qa-report.md](./qa-report.md) for the evidence and limitations of current c
 - Present historical development publishing results clearly as separate from this pass's read-only Preview checks.
 - Explain retry fencing and its 13 passing automated tests; clarify SMTP is not exactly-once and no email was sent in this pass.
 - State remaining gaps: authenticated Preview runtime checks, effective runtime database association, production ISR/Lighthouse/accessibility results, final domain/mail/privacy/content decisions, and separate production approval.
+
+## Protected Preview QA update (2026-12-05)
+
+- Public Preview navigation, theme persistence, homepage video controls, sticky anchor positioning, representative routes, service images, and responsive overflow at 320/390/768/1024/1440/1920 CSS px were observed. A three-card orphan at medium widths was centered in the local branch CSS.
+- Unauthenticated Preview API checks returned no admin controls and 401 for CMS content. `/admin` shows “Setup required” and “No CMS access is active”; authenticated staff/CMS checks remain unavailable. No auth email or hosted write was attempted.
+- **Runtime Supabase association is not verified.** Vercel dashboard showed the required Supabase variables scoped to Preview, but revealing `NEXT_PUBLIC_SUPABASE_URL` triggered an authenticator re-verification gate. The project ref and server-side DB target therefore remain unverified. Before any push, verify Preview deployment commit and variables; require ref `gmyjoupodijucedxhfgs` and confirm server-only DB configuration is development-only, never `kzeihwfkefdsalimbrkq`.
+- No Lighthouse tooling or reliable browser performance timing was available. The local build passed, but the in-app browser and command environment timed out connecting to a temporary loopback server, so the local CSS change has not had runtime visual confirmation. This is an execution-environment limitation, not an app defect.
+- Latest local checks: lint passed, TypeScript passed, tests 13/13 passed, production build passed with temporary HTTPS test origin, `npm audit --audit-level=high` found 0 vulnerabilities, and `git diff --check` passed.
