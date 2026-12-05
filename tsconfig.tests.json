@@ -15,6 +15,8 @@
   },
   "include": [
     "tests/cms.test.ts",
+    "src/lib/site-origin-core.ts",
+    "src/lib/cms/auth-callback.ts",
     "src/lib/cms/file-signature.ts",
     "src/lib/cms/permissions.ts",
     "src/lib/cms/workflow.ts",

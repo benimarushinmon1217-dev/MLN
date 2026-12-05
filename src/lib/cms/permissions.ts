@@ -12,11 +12,12 @@ export type CmsAction =
   | "content:delete"
   | "media:manage"
   | "inquiries:read"
+  | "inquiries:retry"
   | "roles:manage"
   | "system:configure";
 
 const permissions: Record<CmsRole, readonly CmsAction[]> = {
-  super_admin: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage", "inquiries:read", "roles:manage", "system:configure"],
+  super_admin: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage", "inquiries:read", "inquiries:retry", "roles:manage", "system:configure"],
   administrator: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage"],
   moderator: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "media:manage"],
   content_editor: ["content:read", "content:create", "content:edit", "content:submit", "media:manage"],

@@ -1,5 +1,72 @@
 # MLN Website Implementation Progress
 
+## Final acceptance checkpoint (2026-12-05)
+
+The latest authenticated Preview acceptance pass completed from the existing protected browser session. See [final acceptance report](./final-acceptance-report.md), [CEO demo guide](./ceo-demo-guide.md), and [management approval checklist](./management-approval-checklist.md).
+
+- Before these changes, branch `codex/sprint-2-readiness` was at `9e94461e0123a6e2ba5df17c0314cfb02d115c60`; PR #2 is open/draft and Vercel reports success for that head.
+- Preview sign-in and Super Administrator CMS were confirmed. Representative public routes rendered, both themes were visibly checked, and homepage overflow was absent at 320, 390, 768, and 1920 CSS px. Existing CMS records remained unchanged.
+- Expanded the role/action matrix regression test to cover all 4 roles × 13 actions. Fresh checks passed: lint, TypeScript, 19/19 tests, production build (`Revalidate 1m`), and npm audit (0 vulnerabilities).
+- A local production server started, but loopback GET timed out. Production runtime/ISR behavior remains unverified; hosted mutation-based validation remains unauthorized.
+- Runtime Preview Supabase host is not independently verified. MLN’s previous manual confirmation identifies development project `gmyjoupodijucedxhfgs` and excludes production; record this as owner-confirmed configuration rather than runtime proof.
+- **Next checkpoint:** management review of the checklist; confirm runtime project isolation, authorize bounded lower-role/hosted ISR tests if desired, resolve content/privacy/contact/email/hosting ownership, then re-evaluate production launch readiness. Do not merge or promote the current PR.
+
+## Previous Sprint 2 release-candidate checkpoint (superseded)
+
+**Branch/commit:** `codex/sprint-2-readiness` at `48fbed05610a096d9e86d847a44bba6cf8fd038a` (`Document Sprint 2 GitHub preview handoff`). This supersedes the historical checkpoints below. The branch is pushed and draft PR [#2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`; it has not been merged.
+
+- The user-confirmed cleanup of the exact synthetic bulletin and two media assets completed on development project `gmyjoupodijucedxhfgs`. Follow-up verification found all three database records, both storage objects, and all content references absent. The six related audit records were retained. Two unrelated archived bulletins and one unrelated archived media item remained.
+- Production build passed with the temporary reserved HTTPS site origin; Next reported the public routes with one-minute ISR. An isolated production server did not remain listening on its test port, so production-mode HTTP/ISR freshness is **not verified**. No TLS warning was bypassed and no certificate or origin safeguards were changed.
+- Fresh checks: lint passed; TypeScript passed; tests passed 10/10; `npm audit --audit-level=high` found 0 vulnerabilities; `git diff --check` passed. No application-code change was required or made in this finalization pass.
+- Browser sampling on the existing development server confirmed homepage rendering and named primary/footer links, one H1, descriptive alternatives on sampled images, theme toggle in both states, and the mobile menu. The observed Admin Controls link was in a browser session whose session API returned `showAdminControls: true`; this is not an anonymous-access test. Earlier authenticated CMS lifecycle and responsive checks are recorded below.
+- Formal WCAG 2.2 AA and Lighthouse audits remain unavailable; keyboard/screen-reader coverage and browser performance metrics have not been established. No accessibility compliance or performance score is claimed.
+- GitHub's Vercel deployment status for the exact release-candidate SHA is `success` (“Deployment has completed”); the Vercel deployment-details link is recorded in the QA report. GitHub also reports `Vercel Preview Comments` success. This establishes a completed deployment status, not the browser URL or runtime database association.
+- Vercel's Preview environment configuration was manually confirmed by MLN as assigned to all Preview branches with the development Supabase URL and keys; the production project is excluded. Runtime association and protected-preview browser checks remain to be confirmed.
+- **Next incomplete phase:** obtain/access the protected Vercel Preview URL and validate its runtime database association, public rendering, staff access, production-mode cache behavior, accessibility, and performance. No production action is authorized.
+
+## Development Sprint 2 — continuation checkpoint (2026-12-05)
+
+**Current verified code checkpoint:** `codex/sprint-2-readiness` at `87c175b` (`Test scheduled visibility and inquiry retries`), following `8d6440a`. Sprint 2 remains local: no push, PR, deployment, migration, or production change was performed. This documentation checkpoint records fresh automated, scheduled-RLS, Auth-log, and main Vercel-status findings.
+
+### Phase checkpoint
+
+- **Last completed implementation phase:** Phase 4B CMS foundation and the subsequent Vercel preview/cache-invalidation work already present at `de1d595`.
+- **Sprint 2 completed tasks:** (1) the user-reported development migration dry run and no-pending-migration preflight; (2) read-only development schema/RLS/storage/trigger/cron verification; and (3) safe development environment setup with the existing lockfile and confirmed development-target configuration.
+- **Last successfully completed Sprint 2 phase:** Authorized development content/media integration and cleanup, followed by fresh lint, TypeScript, automated test, and production-build checks.
+- **Development integration checks completed (2026-12-05):** On the verified development project only, RLS role-context checks completed the synthetic bulletin lifecycle (editor create/edit/submit; moderator publish, schedule-unpublish, and archive; anonymous read while published); super-admin deletion succeeded. The seven exact test audit events, test bulletin, synthetic media metadata and storage object were removed; follow-up counts were zero. Synthetic media upload, role visibility/archive checks, removal, and cleanup had also passed. No company records were modified.
+- **Authentication check:** One authorized test-account sign-in email API attempt returned a provider error; delivery is unconfirmed. No second email was requested or sent.
+- **Inquiry testing:** No inquiry row or notification email was created. Local inquiry service configuration is incomplete. Missing/placeholder names: `MLN_SMTP_HOST`, `MLN_SMTP_PORT`, `MLN_SMTP_USER`, `MLN_SMTP_PASSWORD`, `MLN_SMTP_FROM`, `MLN_INQUIRY_NOTIFICATION_TO`, `MLN_INQUIRY_PRIVACY_NOTICE_APPROVED`, `MLN_INQUIRY_PRIVACY_NOTICE_VERSION`, `MLN_INQUIRY_PRIVACY_NOTICE_TEXT`, `MLN_PRIVACY_CONTACT_EMAIL`, and `MLN_INQUIRY_RETENTION_DAYS`. MLN must provide the designated inquiry inbox and approve the notice/version, privacy contact, and retention period; these values were not invented.
+- **Next incomplete phase:** Exercise CMS through the app/API with authenticated browser sessions, especially media management and public cache freshness; then test inquiry failure/retry after its config and approved policy inputs are supplied. The current localhost browser was unreachable. Continue desktop/accessibility/performance/SEO review and Vercel association checks independently.
+- **Independent safe work remaining:** broader page-by-page accessibility, performance and SEO review, plus Vercel deployment association review. The base preview homepage was checked at 1440px; that does not verify unpublished Sprint 2 changes. Do not deploy, publish this branch, modify production, or touch MLN IT's member system.
+
+### Advanced integration and QA continuation (2026-12-05)
+
+- **Inquiry retry implementation:** Extracted the retry claim/dispatch/result state machine into a pure helper while preserving the database's conditional atomic claim in the service adapter. Added mocked tests for simultaneous retries (one transport call only), stale `sending` recovery after the five-minute claim expiry, and transport failure propagation. No SMTP transport or real message was used.
+- **Fresh automated verification:** `npm test` passed 10/10; `npm run lint` passed; `npx tsc --noEmit` passed; `npm audit --audit-level=high` found 0 vulnerabilities. `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test npm run build` passed with the inquiry retry route included.
+- **Scheduled visibility:** On the confirmed development project only, synthetic scheduled bulletins were tested through `anon` RLS. One was hidden before `publish_at`; the other was observed visible after its scheduled publish time and hidden after `unpublish_at`. Both synthetic rows and all audit events for their exact IDs were removed; cleanup query returned zero content rows and zero test audit rows. No schema or production changes occurred.
+- **Cache behavior:** Public listing/detail pages use 60-second ISR. The CMS mutation API calls `revalidatePath`; the installed Next.js 16.4.6 guide confirms a Route Handler marks paths for regeneration on the next visit. Scheduled database visibility changes automatically at request time through RLS, but an already cached public page can remain stale for up to its 60-second ISR window. This bounded window is an architectural property; no hosted scheduler or schema change was added.
+- **Auth failure cause:** Read-only Auth log aggregates for Dec 4 show two Gmail SMTP `535 5.7.8 BadCredentials` failures, followed by/alongside seven `429 email rate limit exceeded` events. This supports a rejected SMTP username/password as the cause of the failed send, distinct from the rate limiter. No new email was sent. Use the account's Google App Password (not its ordinary password), then request a fresh email only after approval; do not reuse/print credentials here.
+- **Existing main deployment status:** The GitHub status for main merge commit `4234408505b13b161b87b924c87cabc1c6248c32` is green (`Vercel: success`). This is evidence for the existing main deployment only; no Sprint 2 commit was pushed or deployed, and Vercel environment values or production database association were not inspected.
+- **Local runtime:** A ready Next dev server on port 3100 did not accept requests from either the restricted command process, the elevated loopback probe, or the in-app browser. Browser showed `ERR_CONNECTION_TIMED_OUT`; PowerShell loopback probes timed out. The server was stopped. This remains an execution-environment boundary, so authenticated app-level browser/API testing cannot be claimed from this worktree.
+- **Next incomplete phase:** Restore a shared local server/browser network path, then run signed-in UI/API smoke flows for staff protection, content editing, media replacement, and cache freshness. Continue broad viewport/accessibility checks and read-only Vercel deployment association verification. Inquiry email remains blocked pending SMTP credentials and MLN-approved recipient/privacy/retention settings.
+
+| Area | Status | Evidence / next action |
+|---|---|---|
+| CMS application | Implemented locally; unit and build checks pass | Added a Super Administrator-only, same-origin inquiry notification retry endpoint and panel action. A conditional database claim prevents concurrent duplicate sends. Seven automated tests pass; preview/database end-to-end behavior still needs validation. |
+| Development database | Preflight and approved integration checks complete | User confirmed no pending migrations; no migration was reapplied. Synthetic bulletin and media role/RLS lifecycle checks passed and all test-created content, media, and matching audit rows were removed. |
+| Email | Inquiry mail blocked by missing configuration | Screenshots showed Supabase Auth Gmail SMTP saved and a sign-in link received historically. The one authorized current sign-in attempt returned a provider error; delivery is unconfirmed and there was no retry. Inquiry SMTP and approved business-policy inputs are absent. |
+| Local validation | Passed for current local Sprint 2 code | `npm run lint`, `npx tsc --noEmit`, `npm test` (7/7), and production `npm run build` passed. Active `.env.local` is ignored and targets the confirmed dev project; secrets were not exposed. The dev server started, but local HTTP loopback access was unavailable in the command environment. |
+| Public-site QA | Existing hosted preview checked read-only | Home, Products, Services, Bulletin, and Staff sign-in rendered at 390px without horizontal overflow; desktop homepage at 1440px also fit. Sampled images had alt text and CMS login is noindex. This is the previously deployed feature-branch preview, not the current unpublished Sprint 2 code. Broader accessibility review and write flows remain. |
+| Hosting / domain | Base-commit Vercel check green; production not ready | GitHub's Vercel status on base commit `de1d595` is success. Sprint 2 has not been pushed or deployed. No approved MLN production domain; production ownership/configuration remain unverified. |
+| GitHub delivery | Sprint 1 verified merged; Sprint 2 unpublished | Remote `main` is the merge commit above and includes the current feature branch tree. Inquiry retry and the current documentation updates are local Sprint 2 changes only; no push or PR was made. |
+| Member portal | Preserved boundary | No changes to member authentication, records, APIs, dashboards, or transactions. Keep member links disabled until MLN IT approves the exact integration. |
+
+**Environment recovery:** The default command environment blocked outbound requests, causing npm's earlier exit-handler failure. Authorized npm ci installed the existing lockfile (399 packages, zero audit findings). The original project's ignored .env.local was copied into this worktree only after confirming it targets the named development project; values were not displayed. Inquiry SMTP variables are absent. The development project is healthy and migrations are current per the user's dry run and our inspection. No migration, inquiry email, deployment, or production change was made; approved synthetic content/media writes were completed and cleaned up.
+
+**Next incomplete phase:** App-level authenticated CMS/media workflows and public cache freshness remain unverified because local HTTP loopback was unavailable. Inquiry delivery needs the missing SMTP setup and MLN-approved recipient/privacy/retention inputs. In parallel, finish desktop/accessibility/performance/SEO review and verify Vercel's association for this unpublished branch.
+
+Read [deployment-readiness.md](./deployment-readiness.md) and [qa-report.md](./qa-report.md) for current release gates and evidence. The older chunk log below is historical and predates the CMS implementation; it is not current system state.
+
 This log tracks the sequential implementation requested in the supplied Chunks 1–25 prompts.
 
 | Chunk | Status | Summary |
@@ -21,7 +88,7 @@ This log tracks the sequential implementation requested in the supplied Chunks 1
 | 15. Contact page and inquiry form | Complete | Added Contact page with placeholders for unprovided details and an accessible client-validated, UI-only form with no send/storage integration. |
 | 16. Content architecture | Complete | Centralized page copy, navigation, and contact placeholders; added typed async local content source used by pages and reusable sections. |
 | 17. CMS integration plan | Complete | Added a decision-ready proposal with options, models, roles, workflow, security, operations, migration, and explicit approval gates; no vendor or prices were chosen. |
-| 18. Approved CMS integration | Blocked | Existing docs say the provider/architecture are undecided; no approved CMS specification was supplied. No CMS/database implementation was attempted. |
+| 18. Approved CMS integration | Superseded by later Phase 4B implementation | The later public-content CMS foundation is implemented; current hosted development state and remaining workflow validation are tracked above and in the Phase 4B report. |
 | 19. Member-system entry points | Complete | Kept destination configuration centralized, validated configured destinations as HTTPS URLs, and retained disabled pending controls when unset. |
 | 20. Quality-assurance review | Complete | Exercised 50 route/viewport combinations and core interactions; fixed inaccurate current-page semantics and a Next.js scroll-behavior warning. See the prioritized QA report. |
 | 21. Production deployment preparation | Complete | Documented Vercel/GitHub readiness, Node/build requirements, public environment variables, ownership, approval boundary, and launch blockers; no accounts or deployment touched. |
@@ -381,3 +448,64 @@ This records the verification at the time of the original Chunks 16–25 review.
 - **Dependencies:** None added.
 - **Verification:** See [qa-report.md](./qa-report.md) for current lint/build/browser results and known environment-dependent sitemap behavior.
 - **Remaining decisions:** Approved logo/assets, company/product/service/bulletin copy, contact information, member URLs, production origin, CMS architecture, and deployment authorization remain with MLN/MLN IT.
+
+## Sprint 2 final engineering continuation (2026-12-05)
+
+- Reproduced the local browser connectivity boundary once with an IPv4-bound Next dev server. The server reported ready, while local PowerShell and the in-app browser could not connect. Windows denied process/firewall profile inspection; no security settings were altered.
+- Fresh checks: CMS tests 10/10, lint, standalone TypeScript, and npm high-severity audit all passed. Production build failed under the inherited localhost origin, then passed with a temporary reserved HTTPS origin; `.env.local` and dependencies were not changed.
+- Reviewed server authorization, origin protection, service-role boundaries, inquiry retry, upload validation, signed media access, ISR invalidation, and SEO/accessibility conventions. No concrete source defect was confirmed; no application code change was made.
+- Public page ISR and scheduled visibility can diverge for up to 60 seconds at time boundaries. That remains the current bounded behavior pending an MLN freshness requirement.
+- **Next:** user-facing local browser and authenticated CMS workflow verification, followed by development preview cache behavior. Sprint 2 is still local only and not release-ready until the outstanding company/domain/mail/privacy/deployment decisions and browser checks are complete.
+
+## Sprint 2 runtime browser continuation (2026-12-05)
+
+- The user verified the manually started server at `127.0.0.1:3100` from Windows PowerShell (TCP success, HTTP 200, and the listed security headers). Codex also connected to that existing process in the in-app browser without restarting it; earlier command sandbox connection failures were not an application failure.
+- Public home, products, services, bulletin, about, contact, staff sign-in, and admin routes rendered. The sampled mobile navigation and theme toggle worked. Unauthenticated admin API checks returned no admin controls / 401; the authenticated `localhost` session showed the super-admin workspace.
+- A synthetic draft save was rejected before creation with `403 Request origin is not allowed`. The configured local origin is `localhost:3000`, while this server/browser is `localhost:3100`; the CMS same-origin guard correctly rejects that mismatch. No hosted write occurred. Do not restart the user's server without necessity; align the development origin/port before resuming UI mutation tests.
+- Existing archived development test media/content visible in the CMS were left unchanged because this session did not create them. No media replacement, content publishing, public cache invalidation, or UI schedule visibility is claimed as tested.
+- **Next incomplete phase:** align the local origin and port, then resume synthetic authenticated CMS workflow and public cache/schedule checks. Inquiry email, real auth email, production, push/deploy, and the member system remain out of scope under current restrictions.
+
+## Sprint 2 authenticated CMS and media browser QA (2026-12-05)
+
+- The user restarted the dev server with a temporary origin override. Authenticated browser at `localhost:3100` confirmed the CMS origin, and the `.env.local` project reference was checked as the authorized development project before writes.
+- Completed a synthetic bulletin create/edit/review/publish/edit/republish/schedule-unpublish/archive lifecycle. Public listing/detail reflected publication, hid the item while edited to draft, showed updated content after republish, and returned 404 after its scheduled unpublish time and after archive.
+- Uploaded two synthetic PNGs, approved them, attached the first to the bulletin, replaced it with the second, and verified each public rendering by alt text. Archived the bulletin and both media assets; left unrelated archived test records unchanged. Local fixture files were removed.
+- The synthetic bulletin and two media records remain archived pending action-time confirmation for permanent deletion; no company content was changed.
+- Responsive check at 320/390/768/1440 CSS px found no horizontal overflow. Homepage had one H1 and no images missing alt. Formal accessibility and performance audits remain unverified.
+- Fresh regression: tests 10/10, lint passed, TypeScript passed. No application-code or env-file changes. Production build was not rerun because the development server remains active; previous successful reserved-origin build evidence remains current for unchanged application code.
+- **Next:** after the user confirms permanent deletion of only these three archived test records, delete and verify exact-target cleanup. Production ISR remains source-reviewed, not runtime-tested; no push, merge, deploy, email, production write, or member-system access occurred.
+
+## Sprint 2 migration reconciliation and Preview handoff (2026-12-05)
+
+- Reconciled development Supabase history on `mln-public-website-dev` (`gmyjoupodijucedxhfgs`) using `supabase migration repair` only: canonical version `20261205080000` marked applied and incorrect version `20261205081831` marked reverted. No migration SQL was rerun or reversed; production was not targeted.
+- Verified local and remote migration histories match and remote dry run reports no pending migrations. The `notification_attempt_id` UUID column and validated sending-state constraint remain present; inquiry row count is 0; RLS, policies, and grants match the pre-repair baseline.
+- Fresh `npm test` passed 13/13, including retry concurrency and stale-worker fencing. No application code or additional schema changed.
+- PR #2 remains open and draft. GitHub reports Vercel success for the expected head. Authenticated Preview page QA remains blocked: the Windows browser bridge could not establish the current tab URL, direct web reading could not access the protected Preview, and the alternate authenticated browser automation is metered. No paid session was started.
+- **Next:** verify Preview runtime configuration, staff/role access, public rendering, origin handling, ISR, accessibility, performance, console, and network behavior through an authorized authenticated browser. These remain unverified.
+
+## Sprint 2 protected Preview QA and final refinement (2026-12-05)
+
+- Reconnected to the existing protected Vercel Preview. Public routes, navigation, light/dark theme persistence, homepage video controls, sticky anchor positioning, service images/alt text, disabled contact form state, and responsive overflow at 320/390/768/1024/1440/1920 CSS px were checked.
+- Unauthenticated Preview session response showed no admin controls; CMS content API returned 401. Preview `/admin` is in setup-required state, so authenticated CMS role checks cannot be repeated from this deployment. No real email, hosted write, or content mutation was attempted.
+- The Preview showed an orphaned third audience card at medium widths. The branch CSS now centers it when the grid collapses to two columns; phone layouts remain full-width. The source builds, but final rendered confirmation is unavailable because the local browser could not reach the production-mode server.
+- Fresh verification: lint passed; `npx tsc --noEmit` passed; `npm test` passed 13/13; production build passed using a temporary HTTPS origin; high-severity npm audit passed with 0 vulnerabilities after the sandbox blocked registry DNS and the approved retry succeeded.
+- The integrated browser and command environment could not reach the temporary local loopback production server, so the final local CSS rendering could not be visually confirmed. No Lighthouse score, formal WCAG audit, or browser performance timings are claimed. Preview’s effective Supabase project association remains unverified; visible pages/endpoints did not establish the server-side target.
+- `git diff --check` passed. Vercel shows the required Supabase variables scoped to Preview, but revealing the public project URL triggered an authenticator re-verification gate. The project reference and server-side association remain unverified. Per the push safeguard, do not push until the URL is confirmed as dev ref `gmyjoupodijucedxhfgs` and server-side DB configuration is confirmed development-only. Authenticated workflows still require setup and a valid staff session.
+
+## Sprint 2 post-push verification (2026-12-05)
+
+- Pushed existing release candidate commit `be02d1099a59454063f217fd8551de36bc12e98f` to `codex/sprint-2-readiness`; PR #2 remains draft. Vercel deployment `FpXZT8EBCJw2zzARZoANenWGgX2w` is Ready for `be02d10` at `https://mln-public-website-review-q1p7he327-helios-1217.vercel.app/`.
+- Verified the medium-width audience-card layout, mobile navigation, theme toggle, and public page rendering in Preview. The current admin route remains locked in Setup required state; authenticated CMS roles/workflows remain blocked.
+- MLN reconfirmed the Preview database ref, unchanged dev keys, and no Production database overrides. This owner confirmation does not equal an independent runtime server association check. No hosted mutation, migration, or email occurred.
+- No new source changes or repeated regression run were needed. Prior latest checks remain lint, TypeScript, 13/13 tests, production build with temporary HTTPS origin, npm audit with zero high-severity vulnerabilities, and `git diff --check`.
+- Lighthouse and formal WCAG testing remain incomplete; Vercel Speed Insights and Analytics are not enabled, and no performance scores or field metrics are claimed.
+
+## Sprint 2 Preview auth repair and authenticated QA (2026-12-05)
+
+- Identified the bad magic-link destination in development Auth logs: the latest verify request carried `redirect_to=localhost:3000`. The source previously allowed a configured localhost origin under a production build when Preview origin variables did not resolve.
+- Fixed Preview auth origin selection to prefer the stable Vercel branch URL, reject localhost in production builds, and fail closed when a Preview branch URL is unavailable. Factored callback destination and code-exchange behavior for regression coverage. No auth role enforcement or cookie/session mechanism was weakened.
+- Pushed commit `6ef649955d148ed6c1c3c8000251d7fb76035633` to `codex/sprint-2-readiness`. GitHub reports Vercel deployment success; PR #2 stays open and draft.
+- The user completed one fresh email sign-in, and the authenticated Super Administrator CMS opened on the branch Preview. The read-only session endpoint returned `showAdminControls: true`.
+- Read-only checks found the staff list contains only the current Super Administrator, no waiting inquiries, two published products visible publicly, and no public bulletin updates. Existing archived test content/media remained unchanged. Sampled browser console logs had no errors or warnings.
+- Fresh checks: lint, TypeScript, 19/19 tests, production build with a temporary HTTPS origin, `npm audit --audit-level=high` (0 vulnerabilities), and `git diff --check` all passed.
+- **Next incomplete phase:** lower-role live browser verification and mutation-based cache/ISR checks require separately authorized development writes. Direct inspection of Vercel runtime database environment, formal accessibility/Lighthouse, and production-mode ISR remain open. No additional email, hosted write, migration, production action, or member-system change occurred.
