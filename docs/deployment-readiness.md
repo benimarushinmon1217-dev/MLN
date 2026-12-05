@@ -4,11 +4,12 @@
 
 ## Current Sprint 2 release-candidate status (2026-12-05)
 
-- Local branch `codex/sprint-2-readiness` is at `a98978db0e6205a506829e32207579c7053a72af`; it has not been pushed, opened as a PR, merged, or deployed. The remote branch is absent.
+- Branch `codex/sprint-2-readiness` is pushed at `aa751df68751afd18850f4324ea2c5d723bf7ed4`; draft [PR #2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`. It has not been merged.
 - Fresh lint, TypeScript, 10/10 tests, `npm audit --audit-level=high` (0 findings), and `git diff --check` passed. The production build passed with a temporary reserved HTTPS origin; its isolated runtime did not accept connections, so production-mode ISR response behavior remains unverified.
 - The exact approved synthetic development bulletin and two media files/metadata were permanently deleted and verified absent. Their audit records remain; unrelated archived content and media were preserved.
 - A current browser sample verified homepage rendering, theme switching, mobile navigation, headings, and image alternatives. It was an authenticated session; formal accessibility/performance scores are not available. Prior CMS lifecycle and responsive results remain in `qa-report.md`.
-- GitHub `main` has a successful Vercel deployment status. The Sprint 2 branch is not remote, and Vercel project auto-preview settings could not be inspected through GitHub; automatic preview on push is unverified.
+- GitHub reports `Vercel: success` (“Deployment has completed”) for the exact release-candidate commit and `Vercel Preview Comments: success`. The deployment-details target is [Vercel deployment](https://vercel.com/helios-1217/mln-public-website-review/5YmPUMpy2UjRmEY3UocRS1dB7MLV). The protected preview's public URL and runtime database association have not been independently verified; see the QA report.
+- MLN manually confirmed Preview environment variables are assigned to all Preview branches and point to development Supabase `gmyjoupodijucedxhfgs`; production project `kzeihwfkefdsalimbrkq` is excluded. Treat this as dashboard configuration evidence, not an independent runtime connection test.
 - Production readiness still depends on review preview validation, accessibility/performance measurement, reliable transactional email, MLN-approved inquiry privacy/recipient/retention configuration, company domain and ownership, final content and member-portal decisions, and separate release approval.
 
 ## Current implementation and evidence
