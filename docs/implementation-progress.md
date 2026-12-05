@@ -2,7 +2,7 @@
 
 ## Current Sprint 2 release-candidate checkpoint (2026-12-05)
 
-**Branch/commit:** `codex/sprint-2-readiness` at `aa751df68751afd18850f4324ea2c5d723bf7ed4` (`Record Sprint 2 release candidate verification`). This supersedes the historical checkpoints below. The branch is pushed and draft PR [#2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`; it has not been merged.
+**Branch/commit:** `codex/sprint-2-readiness` at `48fbed05610a096d9e86d847a44bba6cf8fd038a` (`Document Sprint 2 GitHub preview handoff`). This supersedes the historical checkpoints below. The branch is pushed and draft PR [#2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`; it has not been merged.
 
 - The user-confirmed cleanup of the exact synthetic bulletin and two media assets completed on development project `gmyjoupodijucedxhfgs`. Follow-up verification found all three database records, both storage objects, and all content references absent. The six related audit records were retained. Two unrelated archived bulletins and one unrelated archived media item remained.
 - Production build passed with the temporary reserved HTTPS site origin; Next reported the public routes with one-minute ISR. An isolated production server did not remain listening on its test port, so production-mode HTTP/ISR freshness is **not verified**. No TLS warning was bypassed and no certificate or origin safeguards were changed.
