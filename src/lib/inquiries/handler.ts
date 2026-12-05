@@ -1,4 +1,5 @@
 import { parseInquiryInput } from "./validation";
+import { NotificationDeliveryUncertainError } from "./errors";
 import { isIP } from "node:net";
 
 const noStore = { "Cache-Control": "no-store" };
@@ -62,7 +63,10 @@ export function createInquiryHandler(dependencies: {
       const result = await dependencies.submit(data, address);
       if (result === "notification_pending") return Response.json({ error: "Your inquiry is saved, but its email notification is still processing. Please try again in a few minutes." }, { status: 503, headers: noStore });
       return Response.json({ ok: true }, { status: 201, headers: noStore });
-    } catch {
+    } catch (error) {
+      if (error instanceof NotificationDeliveryUncertainError) {
+        return Response.json({ error: "Your inquiry has been saved, but its email notification could not be confirmed. Please do not submit it again." }, { status: 503, headers: noStore });
+      }
       return Response.json({ error: "We couldn't complete your inquiry. Please try again later." }, { status: 503, headers: noStore });
     }
   };
@@ -88,8 +92,9 @@ async function readBoundedBody(request: Request, maxBytes: number): Promise<stri
   } catch { return null; }
 }
 
-function getTrustedClientAddress(headers: Headers, allowDevelopmentFallback: boolean): string | null {
-  // Use the single-address header supplied by the hosting reverse proxy; do not trust a client-provided X-Forwarded-For list.
+export function getTrustedClientAddress(headers: Headers, allowDevelopmentFallback: boolean): string | null {
+  // Vercel overwrites x-forwarded-for and documents x-real-ip as its identical single-client-IP value.
+  // Do not fall back to arbitrary forwarding headers supplied by a client.
   const value = headers.get("x-real-ip")?.trim();
   if (!value) return allowDevelopmentFallback ? "127.0.0.1" : null;
   if (value.length > 64 || /[,\s]/.test(value) || isIP(value) === 0) return null;

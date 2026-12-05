@@ -1,4 +1,5 @@
 import { can, type CmsRole } from "../cms/permissions";
+import { NotificationDeliveryUncertainError } from "./retry-state-machine";
 
 const noStore = { "Cache-Control": "no-store" };
 const inquiryIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -27,7 +28,10 @@ export function createAdminInquiryRetryHandler(dependencies: {
       if (result === "not_found") return Response.json({ error: "Inquiry was not found." }, { status: 404, headers: noStore });
       if (result === "processing") return Response.json({ error: "The notification is already processing. Refresh and try again later." }, { status: 409, headers: noStore });
       return Response.json({ ok: true, alreadySent: result === "already_sent" }, { headers: noStore });
-    } catch {
+    } catch (error) {
+      if (error instanceof NotificationDeliveryUncertainError) {
+        return Response.json({ error: error.message }, { status: 503, headers: noStore });
+      }
       return Response.json({ error: "The inquiry notification could not be retried." }, { status: 503, headers: noStore });
     }
   };

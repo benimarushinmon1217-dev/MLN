@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import type { InquiryServiceResult } from "./handler";
@@ -148,7 +148,7 @@ export async function submitInquiry(input: InquiryInput, address: string): Promi
       privacy_notice_version: config.privacyNoticeVersion,
       ip_hash: ipHash,
       expires_at: retention,
-    }).select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at").single();
+    }).select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at,notification_attempt_id").single();
 
     if (error?.code === "23505") {
       inquiry = await getExistingInquiry(database, input.requestId);
@@ -164,25 +164,11 @@ export async function submitInquiry(input: InquiryInput, address: string): Promi
     }
   }
 
-  if (inquiry.notification_status === "sent") return "already_received";
-
-  const claimExpiresAt = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-  const attemptedAt = new Date().toISOString();
-  const { data: claim, error: claimError } = await database
-    .from("customer_inquiries")
-    .update({ notification_status: "sending", notification_attempted_at: attemptedAt })
-    .eq("id", inquiry.id)
-    .or(`notification_status.eq.pending,notification_status.eq.failed,and(notification_status.eq.sending,notification_attempted_at.lt.${claimExpiresAt})`)
-    .select("id")
-    .maybeSingle();
-  if (claimError) throw claimError;
-  if (!claim) {
-    const current = await getExistingInquiry(database, input.requestId);
-    return current?.notification_status === "sent" ? "already_received" : "notification_pending";
-  }
-
-  await sendInquiryNotification(database, config, inquiry);
-  return "created";
+  if (!inquiry) throw new Error("Inquiry could not be retrieved.");
+  const result = await runInquiryNotificationRetry(database, config, inquiry.id);
+  if (result === "sent") return "created";
+  if (result === "already_sent") return "already_received";
+  return "notification_pending";
 }
 
 export async function retryInquiryNotification(inquiryId: string): Promise<"sent" | "already_sent" | "processing" | "not_found"> {
@@ -190,18 +176,22 @@ export async function retryInquiryNotification(inquiryId: string): Promise<"sent
   if (!config) throw new Error("Inquiry service is not configured.");
 
   const database = getAdminClient(config);
+  return runInquiryNotificationRetry(database, config, inquiryId);
+}
+
+function runInquiryNotificationRetry(database: SupabaseClient, config: InquiryConfig, inquiryId: string) {
   return retryNotification(inquiryId, {
     load: async (id) => {
       const { data, error } = await database.from("customer_inquiries")
-        .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at")
+        .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at,notification_attempt_id")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
       return data as ExistingInquiry | null;
     },
-    claim: async (id, staleBefore, attemptedAt) => {
+    claim: async (id, staleBefore, attemptedAt, attemptId) => {
       const { data, error } = await database.from("customer_inquiries")
-        .update({ notification_status: "sending", notification_attempted_at: attemptedAt })
+        .update({ notification_status: "sending", notification_attempted_at: attemptedAt, notification_attempt_id: attemptId })
         .eq("id", id)
         .or(`notification_status.eq.pending,notification_status.eq.failed,and(notification_status.eq.sending,notification_attempted_at.lt.${staleBefore})`)
         .select("id")
@@ -217,7 +207,31 @@ export async function retryInquiryNotification(inquiryId: string): Promise<"sent
       if (error) throw error;
       return (data?.notification_status as ExistingInquiry["notification_status"] | undefined) ?? null;
     },
-    send: (inquiry) => sendInquiryNotification(database, config, inquiry),
+    send: async (inquiry, attemptId) => {
+      const { data, error } = await database.from("customer_inquiries")
+        .select("id")
+        .eq("id", inquiry.id)
+        .eq("notification_status", "sending")
+        .eq("notification_attempt_id", attemptId)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Notification claim is no longer owned by this worker.");
+      await sendInquiryNotification(config, inquiry);
+    },
+    finish: async (id, attemptId, status) => {
+      const values = status === "sent"
+        ? { notification_status: "sent", notification_sent_at: new Date().toISOString() }
+        : { notification_status: "failed" };
+      const { data, error } = await database.from("customer_inquiries").update(values)
+        .eq("id", id)
+        .eq("notification_status", "sending")
+        .eq("notification_attempt_id", attemptId)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      return Boolean(data);
+    },
+    createAttemptId: randomUUID,
   });
 }
 
@@ -232,57 +246,46 @@ type ExistingInquiry = {
   notification_status: "pending" | "sending" | "sent" | "failed";
   notification_attempted_at: string | null;
   notification_sent_at: string | null;
+  notification_attempt_id: string | null;
 };
 
 async function getExistingInquiry(database: SupabaseClient, requestId: string): Promise<ExistingInquiry | null> {
   const { data, error } = await database.from("customer_inquiries")
-    .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at")
+    .select("id,ip_hash,name,email,contact_number,category,message,notification_status,notification_attempted_at,notification_sent_at,notification_attempt_id")
     .eq("request_id", requestId)
     .maybeSingle();
   if (error) throw error;
   return data as ExistingInquiry | null;
 }
 
-async function sendInquiryNotification(database: SupabaseClient, config: InquiryConfig, inquiry: Pick<ExistingInquiry, "id" | "email" | "category" | "name" | "contact_number" | "message">): Promise<void> {
-  try {
-    const transport = nodemailer.createTransport({
-      host: config.smtpHost,
-      port: config.smtpPort,
-      secure: config.smtpPort === 465,
-      requireTLS: config.smtpPort !== 465,
-      auth: { user: config.smtpUser, pass: config.smtpPassword },
-      tls: { minVersion: "TLSv1.2" },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 15_000,
-    });
-    await transport.sendMail({
-      from: config.smtpFrom,
-      to: config.notificationTo,
-      replyTo: inquiry.email,
-      subject: `MLN public inquiry — ${inquiry.category}`,
-      text: [
-        `Name: ${inquiry.name}`,
-        `Email: ${inquiry.email}`,
-        `Contact number: ${inquiry.contact_number}`,
-        `Category: ${inquiry.category}`,
-        "",
-        "Message:",
-        inquiry.message,
-      ].join("\n"),
-      html: `<h2>MLN public inquiry</h2><p><strong>Name:</strong> ${escapeHtml(inquiry.name)}</p><p><strong>Email:</strong> ${escapeHtml(inquiry.email)}</p><p><strong>Contact number:</strong> ${escapeHtml(inquiry.contact_number)}</p><p><strong>Category:</strong> ${escapeHtml(inquiry.category)}</p><p><strong>Message:</strong></p><p>${escapeHtml(inquiry.message).replace(/\n/g, "<br>")}</p>`,
-    });
-
-    const { error } = await database.from("customer_inquiries").update({
-      notification_status: "sent",
-      notification_sent_at: new Date().toISOString(),
-    }).eq("id", inquiry.id).eq("notification_status", "sending");
-    if (error) throw error;
-  } catch (error) {
-    await database.from("customer_inquiries").update({ notification_status: "failed" })
-      .eq("id", inquiry.id).eq("notification_status", "sending");
-    throw error;
-  }
+async function sendInquiryNotification(config: InquiryConfig, inquiry: Pick<ExistingInquiry, "id" | "email" | "category" | "name" | "contact_number" | "message">): Promise<void> {
+  const transport = nodemailer.createTransport({
+    host: config.smtpHost,
+    port: config.smtpPort,
+    secure: config.smtpPort === 465,
+    requireTLS: config.smtpPort !== 465,
+    auth: { user: config.smtpUser, pass: config.smtpPassword },
+    tls: { minVersion: "TLSv1.2" },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  await transport.sendMail({
+    from: config.smtpFrom,
+    to: config.notificationTo,
+    replyTo: inquiry.email,
+    subject: `MLN public inquiry — ${inquiry.category}`,
+    text: [
+      `Name: ${inquiry.name}`,
+      `Email: ${inquiry.email}`,
+      `Contact number: ${inquiry.contact_number}`,
+      `Category: ${inquiry.category}`,
+      "",
+      "Message:",
+      inquiry.message,
+    ].join("\n"),
+    html: `<h2>MLN public inquiry</h2><p><strong>Name:</strong> ${escapeHtml(inquiry.name)}</p><p><strong>Email:</strong> ${escapeHtml(inquiry.email)}</p><p><strong>Contact number:</strong> ${escapeHtml(inquiry.contact_number)}</p><p><strong>Category:</strong> ${escapeHtml(inquiry.category)}</p><p><strong>Message:</strong></p><p>${escapeHtml(inquiry.message).replace(/\n/g, "<br>")}</p>`,
+  });
 }
 
 function validEmail(value: string | undefined): value is string {

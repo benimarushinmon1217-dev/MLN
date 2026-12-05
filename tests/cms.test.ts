@@ -6,10 +6,10 @@ import { validateCmsContent } from "../src/lib/cms/content-validation";
 import { validateMediaMetadata } from "../src/lib/cms/media-policy";
 import { createCmsAuditEvent } from "../src/lib/cms/audit";
 import { matchesSignature } from "../src/lib/cms/file-signature";
-import { createInquiryHandler } from "../src/lib/inquiries/handler";
+import { createInquiryHandler, getTrustedClientAddress } from "../src/lib/inquiries/handler";
 import { parseInquiryInput } from "../src/lib/inquiries/validation";
 import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
-import { retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
+import { NotificationDeliveryUncertainError, retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
 import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
 
 test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
@@ -71,24 +71,45 @@ test("inquiry notification retry is same-origin and Super Administrator only", a
     retry: async () => "processing",
   });
   assert.equal((await processing(request, id)).status, 409);
+
+  const uncertain = createAdminInquiryRetryHandler({
+    getRole: async () => "super_admin", isSameOrigin: () => true, configured: () => true,
+    retry: async () => { throw new NotificationDeliveryUncertainError(); },
+  });
+  const uncertainResponse = await uncertain(request, id);
+  assert.equal(uncertainResponse.status, 503);
+  assert.match((await uncertainResponse.json()).error, /may have arrived.*avoid a duplicate/);
 });
 
 test("inquiry retry claims are exclusive under concurrent requests", async () => {
-  const record: RetryableInquiry = { id: "inquiry-1", notification_status: "pending" };
+  const record: RetryableInquiry & { attemptedAt: string | null; attemptId: string | null } = {
+    id: "inquiry-1", notification_status: "pending", attemptedAt: null, attemptId: null,
+  };
   let sends = 0;
+  let attemptCounter = 0;
   let releaseSend!: () => void;
   const sendGate = new Promise<void>((resolve) => { releaseSend = resolve; });
   const dependencies = {
     load: async () => ({ ...record }),
-    claim: async (id: string) => {
+    claim: async (id: string, staleBefore: string, attemptedAt: string, attemptId: string) => {
       assert.equal(id, record.id);
-      if (!["pending", "failed"].includes(record.notification_status)) return false;
+      const available = ["pending", "failed"].includes(record.notification_status) ||
+        (record.notification_status === "sending" && record.attemptedAt !== null && record.attemptedAt < staleBefore);
+      if (!available) return false;
       record.notification_status = "sending";
+      record.attemptedAt = attemptedAt;
+      record.attemptId = attemptId;
       return true;
     },
     getStatus: async () => record.notification_status,
-    send: async () => { sends += 1; await sendGate; record.notification_status = "sent"; },
+    send: async () => { sends += 1; await sendGate; },
+    finish: async (_id: string, attemptId: string, status: "sent" | "failed") => {
+      if (record.notification_status !== "sending" || record.attemptId !== attemptId) return false;
+      record.notification_status = status;
+      return true;
+    },
     now: () => new Date("2026-12-05T00:00:00Z"),
+    createAttemptId: () => `attempt-${++attemptCounter}`,
   };
 
   const first = retryNotification(record.id, dependencies);
@@ -99,37 +120,104 @@ test("inquiry retry claims are exclusive under concurrent requests", async () =>
   assert.equal(sends, 1);
 });
 
-test("inquiry retry recovers stale sending claims and propagates mock transport failure", async () => {
-  const record: RetryableInquiry & { attemptedAt: string } = {
-    id: "inquiry-2", notification_status: "sending", attemptedAt: "2026-12-04T23:50:00Z",
+test("stale retry worker cannot overwrite a newer attempt result", async () => {
+  const record: RetryableInquiry & { attemptedAt: string | null; attemptId: string | null } = {
+    id: "inquiry-2", notification_status: "sending", attemptedAt: "2026-12-04T23:50:00Z", attemptId: "legacy-attempt",
   };
-  const now = () => new Date("2026-12-05T00:00:00Z");
-  let sends = 0;
+  let now = new Date("2026-12-05T00:00:00Z");
+  let releaseFirstSend!: () => void;
+  const firstSendGate = new Promise<void>((resolve) => { releaseFirstSend = resolve; });
+  let claimNumber = 0;
   const dependencies = {
     load: async () => ({ ...record }),
     claim: async (id: string, staleBefore: string, attemptedAt: string) => {
+      const attemptId = `attempt-${++claimNumber}`;
       if (id !== record.id || record.notification_status === "sent") return false;
       const available = record.notification_status === "pending" || record.notification_status === "failed" ||
-        (record.notification_status === "sending" && record.attemptedAt < staleBefore);
+        (record.notification_status === "sending" && record.attemptedAt !== null && record.attemptedAt < staleBefore);
       if (!available) return false;
       record.notification_status = "sending";
       record.attemptedAt = attemptedAt;
+      record.attemptId = attemptId;
       return true;
     },
     getStatus: async () => record.notification_status,
-    send: async () => { sends += 1; record.notification_status = "sent"; },
-    now,
+    send: async (_inquiry: RetryableInquiry, attemptId: string) => {
+      if (attemptId === "attempt-1") { await firstSendGate; throw new Error("late worker transport timeout"); }
+    },
+    finish: async (_id: string, attemptId: string, status: "sent" | "failed") => {
+      if (record.notification_status !== "sending" || record.attemptId !== attemptId) return false;
+      record.notification_status = status;
+      return true;
+    },
+    now: () => now,
+    createAttemptId: () => `attempt-${claimNumber + 1}`,
   };
-  assert.equal(await retryNotification(record.id, dependencies), "sent");
-  assert.equal(sends, 1);
 
-  record.notification_status = "failed";
+  const first = retryNotification(record.id, dependencies);
+  await new Promise((resolve) => setImmediate(resolve));
+  now = new Date("2026-12-05T00:06:00Z");
+  assert.equal(await retryNotification(record.id, dependencies), "sent");
+  releaseFirstSend();
+  assert.equal(await first, "already_sent");
+  assert.equal(record.notification_status, "sent");
+  assert.equal(record.attemptId, "attempt-2");
+});
+
+test("SMTP success followed by status persistence failure leaves a recoverable sending claim", async () => {
+  const record: RetryableInquiry & { attemptId: string | null } = {
+    id: "inquiry-3", notification_status: "pending", attemptId: null,
+  };
+  const finishedStatuses: string[] = [];
+  let sends = 0;
   await assert.rejects(retryNotification(record.id, {
-    ...dependencies,
-    send: async () => { record.notification_status = "failed"; throw new Error("mock transport unavailable"); },
-  }), /mock transport unavailable/);
-  assert.equal(record.notification_status, "failed");
+    load: async () => ({ ...record }),
+    claim: async (_id, _staleBefore, _attemptedAt, attemptId) => {
+      record.notification_status = "sending";
+      record.attemptId = attemptId;
+      return true;
+    },
+    getStatus: async () => record.notification_status,
+    send: async () => { sends += 1; },
+    finish: async (_id, _attemptId, status) => {
+      finishedStatuses.push(status);
+      throw new Error("database unavailable after SMTP accepted the email");
+    },
+    createAttemptId: () => "attempt-persist-failure",
+  }), NotificationDeliveryUncertainError);
   assert.equal(sends, 1);
+  assert.deepEqual(finishedStatuses, ["sent"]);
+  assert.equal(record.notification_status, "sending");
+});
+
+test("ambiguous SMTP failure records failed only for its owner and exposes duplicate warning", async () => {
+  const record: RetryableInquiry & { attemptId: string | null } = {
+    id: "inquiry-4", notification_status: "pending", attemptId: null,
+  };
+  await assert.rejects(retryNotification(record.id, {
+    load: async () => ({ ...record }),
+    claim: async (_id, _staleBefore, _attemptedAt, attemptId) => {
+      record.notification_status = "sending";
+      record.attemptId = attemptId;
+      return true;
+    },
+    getStatus: async () => record.notification_status,
+    send: async () => { throw new Error("mock SMTP connection ended after DATA"); },
+    finish: async (_id, attemptId, status) => {
+      if (record.attemptId !== attemptId || record.notification_status !== "sending") return false;
+      record.notification_status = status;
+      return true;
+    },
+    createAttemptId: () => "attempt-ambiguous-smtp",
+  }), (error: unknown) => error instanceof NotificationDeliveryUncertainError && /avoid a duplicate/.test(error.message));
+  assert.equal(record.notification_status, "failed");
+});
+
+test("Vercel inquiry rate limiting trusts its single client-IP header, not arbitrary forwarding input", () => {
+  assert.equal(getTrustedClientAddress(new Headers({ "x-real-ip": "203.0.113.7" }), false), "203.0.113.7");
+  assert.equal(getTrustedClientAddress(new Headers({ "x-real-ip": "203.0.113.7, 192.0.2.1" }), false), null);
+  assert.equal(getTrustedClientAddress(new Headers({ "x-forwarded-for": "198.51.100.9" }), false), null);
+  assert.equal(getTrustedClientAddress(new Headers({ "x-forwarded-for": "198.51.100.9", "x-real-ip": "spoofed" }), false), null);
 });
 
 test("content lifecycle limits approval and publishing to authorized roles", () => {
@@ -208,6 +296,15 @@ test("inquiry endpoint enforces configuration, origin, server validation, spam c
 
   const unconfigured = createInquiryHandler({ configured: false, rateLimit: async () => true, submit: async () => "created" });
   assert.equal((await unconfigured(request(valid))).status, 503);
+
+  const uncertainDelivery = createInquiryHandler({
+    configured: true,
+    rateLimit: async () => true,
+    submit: async () => { throw new NotificationDeliveryUncertainError(); },
+  });
+  const uncertainResponse = await uncertainDelivery(request(valid));
+  assert.equal(uncertainResponse.status, 503);
+  assert.match((await uncertainResponse.json()).error, /saved.*could not be confirmed.*do not submit it again/);
 });
 
 test("audit events require actor, target, and valid timestamps", () => {
