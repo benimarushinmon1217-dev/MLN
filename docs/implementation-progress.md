@@ -1,5 +1,17 @@
 # MLN Website Implementation Progress
 
+## Current Sprint 2 release-candidate checkpoint (2026-12-05)
+
+**Branch/commit:** `codex/sprint-2-readiness` at `a98978db0e6205a506829e32207579c7053a72af` (`docs: record Sprint 2 authenticated CMS QA`). This is the current checkout; the historical checkpoint below is superseded. Sprint 2 remains local, with no push, pull request, merge, or deployment.
+
+- The user-confirmed cleanup of the exact synthetic bulletin and two media assets completed on development project `gmyjoupodijucedxhfgs`. Follow-up verification found all three database records, both storage objects, and all content references absent. The six related audit records were retained. Two unrelated archived bulletins and one unrelated archived media item remained.
+- Production build passed with the temporary reserved HTTPS site origin; Next reported the public routes with one-minute ISR. An isolated production server did not remain listening on its test port, so production-mode HTTP/ISR freshness is **not verified**. No TLS warning was bypassed and no certificate or origin safeguards were changed.
+- Fresh checks: lint passed; TypeScript passed; tests passed 10/10; `npm audit --audit-level=high` found 0 vulnerabilities; `git diff --check` passed. No application-code change was required or made in this finalization pass.
+- Browser sampling on the existing development server confirmed homepage rendering and named primary/footer links, one H1, descriptive alternatives on sampled images, theme toggle in both states, and the mobile menu. The observed Admin Controls link was in a browser session whose session API returned `showAdminControls: true`; this is not an anonymous-access test. Earlier authenticated CMS lifecycle and responsive checks are recorded below.
+- Formal WCAG 2.2 AA and Lighthouse audits remain unavailable; keyboard/screen-reader coverage and browser performance metrics have not been established. No accessibility compliance or performance score is claimed.
+- GitHub currently has no `codex/sprint-2-readiness` branch; the local commit has no remote checks. The remote `main` branch remains at `4234408505b13b161b87b924c87cabc1c6248c32` with a successful Vercel status. This confirms Vercel integration for that commit only; branch-preview auto-deploy settings were not accessible/readable, so trigger behavior remains unverified.
+- **Next incomplete phase:** publish this RC branch only after separate approval; then confirm the Vercel preview, run browser Lighthouse/accessibility checks, and complete company-controlled mail, inquiry privacy/retention, domain, content, and production ownership decisions before any launch approval.
+
 ## Development Sprint 2 — continuation checkpoint (2026-12-05)
 
 **Current verified code checkpoint:** `codex/sprint-2-readiness` at `87c175b` (`Test scheduled visibility and inquiry retries`), following `8d6440a`. Sprint 2 remains local: no push, PR, deployment, migration, or production change was performed. This documentation checkpoint records fresh automated, scheduled-RLS, Auth-log, and main Vercel-status findings.

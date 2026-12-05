@@ -2,6 +2,15 @@
 
 **Status:** Preview review is possible; production launch is not ready or authorized.
 
+## Current Sprint 2 release-candidate status (2026-12-05)
+
+- Local branch `codex/sprint-2-readiness` is at `a98978db0e6205a506829e32207579c7053a72af`; it has not been pushed, opened as a PR, merged, or deployed. The remote branch is absent.
+- Fresh lint, TypeScript, 10/10 tests, `npm audit --audit-level=high` (0 findings), and `git diff --check` passed. The production build passed with a temporary reserved HTTPS origin; its isolated runtime did not accept connections, so production-mode ISR response behavior remains unverified.
+- The exact approved synthetic development bulletin and two media files/metadata were permanently deleted and verified absent. Their audit records remain; unrelated archived content and media were preserved.
+- A current browser sample verified homepage rendering, theme switching, mobile navigation, headings, and image alternatives. It was an authenticated session; formal accessibility/performance scores are not available. Prior CMS lifecycle and responsive results remain in `qa-report.md`.
+- GitHub `main` has a successful Vercel deployment status. The Sprint 2 branch is not remote, and Vercel project auto-preview settings could not be inspected through GitHub; automatic preview on push is unverified.
+- Production readiness still depends on review preview validation, accessibility/performance measurement, reliable transactional email, MLN-approved inquiry privacy/recipient/retention configuration, company domain and ownership, final content and member-portal decisions, and separate release approval.
+
 ## Current implementation and evidence
 
 - Current local Sprint 2 branch: `codex/sprint-2-readiness`, at `de1d595` (`Invalidate public CMS pages after content changes`). Read-only checks confirmed remote `main` at `4234408505b13b161b87b924c87cabc1c6248c32`; the feature branch is an ancestor and has the same tree. Sprint 2 retry code and documentation changes are uncommitted and unpublished. The review-preview login URL supplied in the user's screenshot responded HTTP 200 from Vercel; deployed commit metadata and active PR state were not checked.
