@@ -1,5 +1,37 @@
 # MLN Website Implementation Progress
 
+## Development Sprint 2 — continuation checkpoint (2026-12-05)
+
+**Current verified checkout:** `codex/sprint-2-readiness` at `de1d595` (`Invalidate public CMS pages after content changes`), based on the latest local preview branch. Read-only fetch confirmed GitHub `main` at `4234408505b13b161b87b924c87cabc1c6248c32` and the feature branch at `de1d595`; the feature branch is an ancestor of the merged `main` commit, and their trees match. The original project worktree remains on `feature/mls-premium-ui-redesign`; this worktree contains local Sprint 2 documentation and inquiry-retry implementation changes. The lockfile is unchanged. Sprint 2 remains local: no push, PR, deployment, migration, or production change was performed.
+
+### Phase checkpoint
+
+- **Last completed implementation phase:** Phase 4B CMS foundation and the subsequent Vercel preview/cache-invalidation work already present at `de1d595`.
+- **Sprint 2 completed tasks:** (1) the user-reported development migration dry run and no-pending-migration preflight; (2) read-only development schema/RLS/storage/trigger/cron verification; and (3) safe development environment setup with the existing lockfile and confirmed development-target configuration.
+- **Last successfully completed Sprint 2 phase:** Authorized development content/media integration and cleanup, followed by fresh lint, TypeScript, automated test, and production-build checks.
+- **Development integration checks completed (2026-12-05):** On the verified development project only, RLS role-context checks completed the synthetic bulletin lifecycle (editor create/edit/submit; moderator publish, schedule-unpublish, and archive; anonymous read while published); super-admin deletion succeeded. The seven exact test audit events, test bulletin, synthetic media metadata and storage object were removed; follow-up counts were zero. Synthetic media upload, role visibility/archive checks, removal, and cleanup had also passed. No company records were modified.
+- **Authentication check:** One authorized test-account sign-in email API attempt returned a provider error; delivery is unconfirmed. No second email was requested or sent.
+- **Inquiry testing:** No inquiry row or notification email was created. Local inquiry service configuration is incomplete. Missing/placeholder names: `MLN_SMTP_HOST`, `MLN_SMTP_PORT`, `MLN_SMTP_USER`, `MLN_SMTP_PASSWORD`, `MLN_SMTP_FROM`, `MLN_INQUIRY_NOTIFICATION_TO`, `MLN_INQUIRY_PRIVACY_NOTICE_APPROVED`, `MLN_INQUIRY_PRIVACY_NOTICE_VERSION`, `MLN_INQUIRY_PRIVACY_NOTICE_TEXT`, `MLN_PRIVACY_CONTACT_EMAIL`, and `MLN_INQUIRY_RETENTION_DAYS`. MLN must provide the designated inquiry inbox and approve the notice/version, privacy contact, and retention period; these values were not invented.
+- **Next incomplete phase:** Exercise CMS through the app/API with authenticated browser sessions, especially media management and public cache freshness; then test inquiry failure/retry after its config and approved policy inputs are supplied. The current localhost browser was unreachable. Continue desktop/accessibility/performance/SEO review and Vercel association checks independently.
+- **Independent safe work remaining:** broader page-by-page accessibility, performance and SEO review, plus Vercel deployment association review. The base preview homepage was checked at 1440px; that does not verify unpublished Sprint 2 changes. Do not deploy, publish this branch, modify production, or touch MLN IT's member system.
+
+| Area | Status | Evidence / next action |
+|---|---|---|
+| CMS application | Implemented locally; unit and build checks pass | Added a Super Administrator-only, same-origin inquiry notification retry endpoint and panel action. A conditional database claim prevents concurrent duplicate sends. Seven automated tests pass; preview/database end-to-end behavior still needs validation. |
+| Development database | Preflight and approved integration checks complete | User confirmed no pending migrations; no migration was reapplied. Synthetic bulletin and media role/RLS lifecycle checks passed and all test-created content, media, and matching audit rows were removed. |
+| Email | Inquiry mail blocked by missing configuration | Screenshots showed Supabase Auth Gmail SMTP saved and a sign-in link received historically. The one authorized current sign-in attempt returned a provider error; delivery is unconfirmed and there was no retry. Inquiry SMTP and approved business-policy inputs are absent. |
+| Local validation | Passed for current local Sprint 2 code | `npm run lint`, `npx tsc --noEmit`, `npm test` (7/7), and production `npm run build` passed. Active `.env.local` is ignored and targets the confirmed dev project; secrets were not exposed. The dev server started, but local HTTP loopback access was unavailable in the command environment. |
+| Public-site QA | Existing hosted preview checked read-only | Home, Products, Services, Bulletin, and Staff sign-in rendered at 390px without horizontal overflow; desktop homepage at 1440px also fit. Sampled images had alt text and CMS login is noindex. This is the previously deployed feature-branch preview, not the current unpublished Sprint 2 code. Broader accessibility review and write flows remain. |
+| Hosting / domain | Base-commit Vercel check green; production not ready | GitHub's Vercel status on base commit `de1d595` is success. Sprint 2 has not been pushed or deployed. No approved MLN production domain; production ownership/configuration remain unverified. |
+| GitHub delivery | Sprint 1 verified merged; Sprint 2 unpublished | Remote `main` is the merge commit above and includes the current feature branch tree. Inquiry retry and the current documentation updates are local Sprint 2 changes only; no push or PR was made. |
+| Member portal | Preserved boundary | No changes to member authentication, records, APIs, dashboards, or transactions. Keep member links disabled until MLN IT approves the exact integration. |
+
+**Environment recovery:** The default command environment blocked outbound requests, causing npm's earlier exit-handler failure. Authorized npm ci installed the existing lockfile (399 packages, zero audit findings). The original project's ignored .env.local was copied into this worktree only after confirming it targets the named development project; values were not displayed. Inquiry SMTP variables are absent. The development project is healthy and migrations are current per the user's dry run and our inspection. No migration, inquiry email, deployment, or production change was made; approved synthetic content/media writes were completed and cleaned up.
+
+**Next incomplete phase:** App-level authenticated CMS/media workflows and public cache freshness remain unverified because local HTTP loopback was unavailable. Inquiry delivery needs the missing SMTP setup and MLN-approved recipient/privacy/retention inputs. In parallel, finish desktop/accessibility/performance/SEO review and verify Vercel's association for this unpublished branch.
+
+Read [deployment-readiness.md](./deployment-readiness.md) and [qa-report.md](./qa-report.md) for current release gates and evidence. The older chunk log below is historical and predates the CMS implementation; it is not current system state.
+
 This log tracks the sequential implementation requested in the supplied Chunks 1–25 prompts.
 
 | Chunk | Status | Summary |
@@ -21,7 +53,7 @@ This log tracks the sequential implementation requested in the supplied Chunks 1
 | 15. Contact page and inquiry form | Complete | Added Contact page with placeholders for unprovided details and an accessible client-validated, UI-only form with no send/storage integration. |
 | 16. Content architecture | Complete | Centralized page copy, navigation, and contact placeholders; added typed async local content source used by pages and reusable sections. |
 | 17. CMS integration plan | Complete | Added a decision-ready proposal with options, models, roles, workflow, security, operations, migration, and explicit approval gates; no vendor or prices were chosen. |
-| 18. Approved CMS integration | Blocked | Existing docs say the provider/architecture are undecided; no approved CMS specification was supplied. No CMS/database implementation was attempted. |
+| 18. Approved CMS integration | Superseded by later Phase 4B implementation | The later public-content CMS foundation is implemented; current hosted development state and remaining workflow validation are tracked above and in the Phase 4B report. |
 | 19. Member-system entry points | Complete | Kept destination configuration centralized, validated configured destinations as HTTPS URLs, and retained disabled pending controls when unset. |
 | 20. Quality-assurance review | Complete | Exercised 50 route/viewport combinations and core interactions; fixed inaccurate current-page semantics and a Next.js scroll-behavior warning. See the prioritized QA report. |
 | 21. Production deployment preparation | Complete | Documented Vercel/GitHub readiness, Node/build requirements, public environment variables, ownership, approval boundary, and launch blockers; no accounts or deployment touched. |

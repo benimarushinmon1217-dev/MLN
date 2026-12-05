@@ -1,66 +1,55 @@
-# MLN Public Website — Deployment Readiness
+# MLN Public Website — Deployment Readiness (2026-12-05)
 
-**Target:** Vercel, with the production project/domain under MLN ownership
+**Status:** Preview review is possible; production launch is not ready or authorized.
 
-**Status:** Prepared for future authorized deployment; not deployed
+## Current implementation and evidence
 
-## Current project and verification
+- Current local Sprint 2 branch: `codex/sprint-2-readiness`, at `de1d595` (`Invalidate public CMS pages after content changes`). Read-only checks confirmed remote `main` at `4234408505b13b161b87b924c87cabc1c6248c32`; the feature branch is an ancestor and has the same tree. Sprint 2 retry code and documentation changes are uncommitted and unpublished. The review-preview login URL supplied in the user's screenshot responded HTTP 200 from Vercel; deployed commit metadata and active PR state were not checked.
+- The local CMS implementation includes staff email-link authentication, role-aware Admin Controls navigation, content editing and approval workflows, private media, customer inquiries, cache revalidation, and a Super Administrator-only retry action for failed inquiry notifications. The user’s screenshots showed successful sign-in and CMS access on a Vercel review preview.
+- Four ordered migrations are present locally. The user confirmed development dry-run success with no pending migrations; inspection confirmed matching versions and current schema/RLS/storage objects on `mln-public-website-dev`. No migration was reapplied. Authorized synthetic content and media role/RLS workflows were exercised and cleaned up on development only.
+- `npm ci`, lint, TypeScript, seven automated tests, and a production build all passed. `npm ci` reported 0 vulnerabilities; `package-lock.json` is unchanged. The build was performed with a reserved local-test site URL and authorized access to the app’s existing Google Fonts imports.
+- Root cause of the earlier npm internal error: the default restricted environment denied DNS/outbound requests. The same Node/npm versions and lockfile installed successfully when network access was allowed. The original project's `.env.local` was copied to the active ignored worktree after confirming its Supabase URL matches the development reference; secret values were not displayed. Inquiry SMTP configuration is absent. One authorized Auth sign-in request returned a provider error; delivery is unconfirmed and no retry was made.
+- Schema inspection confirmed RLS on all CMS tables, private media storage (10 MiB limit and JPEG/PNG/WebP/PDF allowlist), CMS workflow/audit triggers, and active daily inquiry expiry. Synthetic test workflows verified authorized content/media role paths and were cleaned up. Inquiry and rate-limit tables have no direct anonymous/authenticated grants or policies; privileged server-side paths provide access. The Supabase security scan flags leaked-password protection as disabled; the development Free plan does not include this feature, so it was not enabled or upgraded.
+- GitHub's Vercel check on base commit `de1d595` is green. The existing preview was checked at a 390px mobile viewport, but it is associated with the earlier feature branch and does not contain the unpublished Sprint 2 changes. A local server started, but the command environment could not reach its loopback port.
+- The user’s screenshots showed Gmail SMTP settings saved in Supabase and a sign-in email received. This is a successful observed test, not evidence of reliable transactional delivery. A consumer Gmail account is not the recommended production mail transport.
 
-- The active redesign work is on `feature/mls-premium-ui-redesign`, tracking `origin/feature/mls-premium-ui-redesign`. Do not switch to or modify `main`.
-- The existing GitHub remote is configured. No production Vercel project, production domain, DNS change, or deployment has been configured.
-- The application uses the existing Next.js App Router output and remains Vercel-compatible; no custom `vercel.json` is required for the current setup.
-- Installed Next.js requires Node.js `>=20.9.0`; select a supported Vercel Node runtime at or above this version.
-- `npm run lint` and `npm run build` are the local validation commands. The phase-specific results are recorded in [qa-report.md](./qa-report.md).
+### Inquiry email configuration still required
 
-## Build and verification commands
+Local `.env.local` inspection confirmed the following inquiry variables are absent. Keep configured values out of chat, logs, and Git:
 
-Run from the project root:
+`MLN_SMTP_HOST`, `MLN_SMTP_PORT`, `MLN_SMTP_USER`, `MLN_SMTP_PASSWORD`, `MLN_SMTP_FROM`, `MLN_INQUIRY_NOTIFICATION_TO`, `MLN_INQUIRY_PRIVACY_NOTICE_APPROVED`, `MLN_INQUIRY_PRIVACY_NOTICE_VERSION`, `MLN_INQUIRY_PRIVACY_NOTICE_TEXT`, `MLN_PRIVACY_CONTACT_EMAIL`, and `MLN_INQUIRY_RETENTION_DAYS`.
 
-```powershell
-npm ci
-npm run lint
-npm run build
-npm run start
-```
+For the Gmail account currently available, use `smtp.gmail.com`, port `465` (TLS) or `587` (STARTTLS), the full Gmail address as `MLN_SMTP_USER`, and a Google App Password as `MLN_SMTP_PASSWORD` (not the normal Google account password). Set `MLN_SMTP_FROM` to an address authorized to send through that provider; for consumer Gmail, use the same Gmail address. MLN must select the destination for `MLN_INQUIRY_NOTIFICATION_TO`.
 
-Vercel can use the existing npm scripts and standard Next.js build detection. Confirm the selected Node.js runtime and run lint/build in CI before production promotion.
+MLN must supply and approve the exact privacy notice text and version, the responsible privacy contact email, and retention days (integer 1–3650); set the approval flag to `true` only after that review. `NEXT_PUBLIC_SITE_URL` must be the actual local or approved HTTPS site origin, and existing Supabase settings must remain pointed to the confirmed development project for development testing. Keep SMTP credentials and the Supabase secret in ignored local environment configuration; do not commit them. Do not infer policy values.
 
-## Environment variables
+## Release gates
 
-| Variable | Required when | Value/handling |
-|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Before the production build and metadata/canonical/sitemap activation | The MLN-approved HTTPS origin only, with no path, query, or credentials. Set it in the Vercel project's Environment Variables for the intended Preview/Production scopes before building. It is public configuration, not a secret; do not guess the value. |
-| `NEXT_PUBLIC_MLN_MEMBER_LOGIN_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Login stays unavailable if unset. |
-| `NEXT_PUBLIC_MLN_SIGNUP_URL` | Only after MLN IT approves the destination | Absolute HTTPS URL. Optional while pending; Sign Up stays unavailable if unset. |
+### Required before any public production launch
 
-`/sitemap.xml` intentionally fails explicitly when `NEXT_PUBLIC_SITE_URL` is unset; `/robots.txt` omits its sitemap reference in that case. No CMS variables are defined because no CMS provider or implementation is approved. Never put credentials in any `NEXT_PUBLIC_*` variable. Do not commit `.env` files; the repository ignores `.env*`.
+- MLN confirms control of the Vercel production project and the approved HTTPS domain/origin. No domain is currently purchased, per the user. Do not guess or configure one.
+- Do not rerun or reapply the four migrations; the development project is up to date.
+- Validate CMS staff roles, content lifecycle, media policies, inquiry isolation, RLS, scheduled cleanup, and cache invalidation against the development project.
+- Approve official company, product, service, contact, and privacy copy/assets; finalize inquiry recipient, retention period, and privacy notice.
+- Configure and verify a transactional email provider; test invitation and inquiry delivery without exposing credentials.
+- Verify preview behavior in supported desktop and mobile browsers, accessibility basics, SEO/canonical/sitemap configuration, security headers, and error states.
+- Keep MLN IT member login and sign-up disconnected until IT approves exact destinations and integration boundaries.
+- Review production environment variables in Vercel. Never place secrets in `NEXT_PUBLIC_*` variables or source control.
 
-Before a production build, MLN must confirm the approved HTTPS origin and Vercel project ownership. Configure that exact origin in the Vercel project's environment settings, select the correct deployment scopes, and rebuild so canonical metadata and sitemap URLs use the approved value. Verify `/sitemap.xml`, `/robots.txt`, canonical URLs, and social metadata against the resulting Preview deployment before any separately authorized production promotion. The reserved `.test` origin used for local QA is not a production value.
+### Actions requiring explicit user approval
 
-## Content, assets, and routes
+- Applying migrations to any hosted database; production database changes.
+- Promoting or deploying to production.
+- Purchasing a domain or paid subscription.
+- Credential rotation, ownership changes, member-system changes, destructive actions, and publishing current work to GitHub (push/PR/merge).
 
-- No official logo or photo assets are present. Placeholders are intentional; replace them only with approved MLN assets.
-- Product and bulletin detail routes are generated from the local content collections. Placeholder product and demo bulletin details are `noindex` and excluded from the sitemap.
-- Current product/service/bulletin entries are placeholders or samples. Replace or suppress demo-only records before representing any content as official.
-- Product and bulletin components use Next Image optimization with responsive `sizes`. If a CMS or remote image host is later approved, configure a narrow allowlist rather than arbitrary remote access.
-- Validate the final domain, HTTPS behavior, canonical metadata, sitemap, robots output, and social-sharing previews after setting the approved site URL.
+The user's earlier authorization to push and merge the completed Sprint 1 work does not authorize publishing this new Sprint 2 branch. No such action was taken.
 
-## Ownership and access
+## Safe next sequence
 
-- MLN should own the Vercel production account/project, domain registration/DNS, and GitHub organization/repository.
-- Grant only the access needed for implementation/deployment, using MLN-managed identities and least privilege.
-- Use separate Preview and Production environment scopes; verify exact values before promotion.
-- Configure monitoring, deployment notifications, rollback permissions, and billing ownership with MLN.
+1. Continue read-only desktop/accessibility/performance/SEO review and verify the Vercel deployment association for the current branch.
+2. App-level authenticated CMS/media/cache checks remain outstanding; synthetic hosted database content/media role and RLS checks have passed and were cleaned up. Inquiry isolation/delivery testing must wait for missing configuration and MLN-approved policy inputs.
+3. After workflow checks pass, request separate authorization before publishing Sprint 2 to GitHub or deploying a new review preview.
+4. Finish MLN content, domain, mail, privacy, and ownership decisions; obtain production approval before a production promotion.
 
-## Launch blockers and approvals
-
-1. MLN must approve and control the final domain and production Vercel/GitHub ownership.
-2. Set `NEXT_PUBLIC_SITE_URL` to the approved HTTPS origin before building/promoting production.
-3. Supply the official logo, approved company/product/service content, public contact information, real bulletin entries, and any approved imagery.
-4. MLN IT must provide approved Login/Sign Up destinations before those entry points are enabled.
-5. CMS provider/architecture remains undecided. CMS administration/content integration must not be deployed until its separate approval gate is satisfied.
-6. Explicit authorization is required before creating/configuring production accounts, changing DNS, pushing or deploying.
-
-This document is operational preparation only. No account, domain, external service, DNS configuration, or production deployment was touched.
-
-For remaining approved content and image requirements, see [Content Readiness](./content-readiness-checklist.md). For the contact form's future integration gates, see [Contact Email Integration](./contact-email-integration-plan.md).
+See [qa-report.md](./qa-report.md) for the evidence and limitations of current checks.

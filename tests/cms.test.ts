@@ -8,13 +8,16 @@ import { createCmsAuditEvent } from "../src/lib/cms/audit";
 import { matchesSignature } from "../src/lib/cms/file-signature";
 import { createInquiryHandler } from "../src/lib/inquiries/handler";
 import { parseInquiryInput } from "../src/lib/inquiries/validation";
+import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
 
 test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
   assert.equal(isCmsRole("super_admin"), true);
   assert.equal(isCmsRole("executive_admin"), false);
   assert.equal(can("super_admin", "roles:manage"), true);
   assert.equal(can("super_admin", "inquiries:read"), true);
+  assert.equal(can("super_admin", "inquiries:retry"), true);
   assert.equal(can("administrator", "inquiries:read"), false);
+  assert.equal(can("administrator", "inquiries:retry"), false);
   assert.equal(can("administrator", "content:publish"), true);
   assert.equal(can("administrator", "system:configure"), false);
   assert.equal(can("administrator", "roles:manage"), false);
@@ -25,6 +28,47 @@ test("CMS role boundaries reserve system configuration and role assignment for S
   assert.equal(can("content_editor", "content:submit"), true);
   assert.equal(can("content_editor", "content:publish"), false);
   assert.equal(can(null, "content:edit"), false);
+});
+
+test("inquiry notification retry is same-origin and Super Administrator only", async () => {
+  let retries = 0;
+  const id = "d65a6bc0-9780-43fa-96b6-80a1a023b51e";
+  const request = new Request("https://mln.example/api/admin/inquiries/" + id + "/retry", { method: "POST" });
+  const handler = createAdminInquiryRetryHandler({
+    getRole: async () => "super_admin",
+    isSameOrigin: () => true,
+    configured: () => true,
+    retry: async (inquiryId) => { retries += 1; assert.equal(inquiryId, id); return "sent"; },
+  });
+  const sent = await handler(request, id);
+  assert.equal(sent.status, 200);
+  assert.equal(retries, 1);
+  assert.deepEqual(await sent.json(), { ok: true, alreadySent: false });
+  assert.equal(sent.headers.get("cache-control"), "no-store");
+
+  const wrongOrigin = createAdminInquiryRetryHandler({
+    getRole: async () => "super_admin", isSameOrigin: () => false, configured: () => true,
+    retry: async () => { throw new Error("must not be called"); },
+  });
+  assert.equal((await wrongOrigin(request, id)).status, 403);
+
+  const forbidden = createAdminInquiryRetryHandler({
+    getRole: async () => "administrator", isSameOrigin: () => true, configured: () => true,
+    retry: async () => { throw new Error("must not be called"); },
+  });
+  assert.equal((await forbidden(request, id)).status, 403);
+
+  const invalidId = createAdminInquiryRetryHandler({
+    getRole: async () => "super_admin", isSameOrigin: () => true, configured: () => true,
+    retry: async () => { throw new Error("must not be called"); },
+  });
+  assert.equal((await invalidId(request, "not-an-id")).status, 400);
+
+  const processing = createAdminInquiryRetryHandler({
+    getRole: async () => "super_admin", isSameOrigin: () => true, configured: () => true,
+    retry: async () => "processing",
+  });
+  assert.equal((await processing(request, id)).status, 409);
 });
 
 test("content lifecycle limits approval and publishing to authorized roles", () => {

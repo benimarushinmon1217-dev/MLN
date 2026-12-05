@@ -1,38 +1,78 @@
-# MLN Public Website — Redesign Quality Assurance
+# MLN Website — QA Status (2026-12-05)
 
-**Review scope:** Shared shell, public routes, content-driven details, SEO/crawler output, and responsive behavior
+**Scope:** Current local Sprint 2 checkout, public website, CMS application, authentication flows, inquiry handling, deployment readiness, and preserved member-system boundary.
 
-**Environment:** Local production build; reserved test origin `https://www.mln.example.test`; no production service or external account
+**Checkout:** `codex/sprint-2-readiness` at `de1d595` (`Invalidate public CMS pages after content changes`). Read-only GitHub checks confirmed feature branch `de1d595` is an ancestor of remote `main` merge commit `4234408505b13b161b87b924c87cabc1c6248c32`; their trees match. Local Sprint 2 changes are not on GitHub.
 
-**Status:** Verified locally; not a production launch approval
+**Status:** Local baseline checks passed before the current integration checkpoint. Authorized synthetic content and media lifecycle/RLS checks passed against the verified development project and were cleaned up. Inquiry delivery, authenticated app-level browser workflows, cache freshness, and current Sprint 2 deployment behavior remain unverified.
 
-## Summary
+## Verified in this audit
 
-The existing public routes and client-side interactions remained functional through the visual redesign. All 10 rendered public routes passed a 60-combination route/viewport check with one main landmark, one main H1, HTTP 200, and no horizontal overflow. Existing placeholder/demo labels remain visible. No member system, CMS, backend, or form submission service is present or was added.
-
-## Verification performed
-
+- The checkout was clean before documentation updates and code changes and is on a dedicated local Sprint 2 branch. No push, pull request, or production deployment was performed for Sprint 2.
+- Current repository contains four ordered CMS migrations, the Next.js CMS routes and APIs, role-gated “Admin Controls” navigation, inquiry handling, private-media flows, and public cache revalidation code.
+- The CMS architecture is documented as separate from MLN IT’s member system. Member login and sign-up remain unconnected, with no member data/API integration in scope.
+- The SMTP settings screenshot supplied by the user showed a successful Supabase settings save with Gmail SMTP host, sender, and username configured. A later screenshot showed the magic-link email arriving and successful super-admin CMS access. This verifies the observed sign-in path at that time; it does not establish ongoing inbox delivery or production readiness.
+- The user-provided preview screenshots showed the Admin Controls tab and CMS workspace after sign-in.
+- Added a Super Administrator-only inquiry notification retry endpoint and action. The handler rejects cross-origin, unauthenticated, non-super-admin, and invalid-ID requests. The service atomically claims pending, failed, or stale-sending notifications before sending, to avoid concurrent duplicate retries.
+- A follow-up read-only review of the retry route, permission map, and inquiry panel found no new static blocker. End-to-end retry and send behavior remains unverified; local SMTP/notification/privacy settings are absent, and hosted test records/storage writes require the stated approval.
+- `npm ci` — passed with 399 packages installed, lockfile unchanged, and 0 vulnerabilities reported.
 - `npm run lint` — passed.
-- `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test npm run build` — passed, including TypeScript and generation of current static/detail routes. The reserved `.test` origin is for local verification only and must not be used in production.
-- Production server browser checks covered `/`, `/about`, `/products`, `/products/electric-current-correctors`, `/services`, `/bulletin`, all three sample bulletin details, and `/contact` at 320, 375, 640, 896, 1152, and 1440 CSS pixels: 60 route/viewport combinations; no horizontal overflow or missing main/H1.
-- Visual spot checks reviewed the About page at desktop width and Contact page at mobile width. The page heading color issue discovered during screenshot review was corrected and rechecked against the rendered hero background.
-- Current-route navigation semantics and configured-but-disabled member controls were checked. Mobile menu opened, closed with Escape, and returned focus to its toggle.
-- Bulletin filter: selecting `Event` showed `1 of 3` sample entries and the matching sample event.
-- Contact form: empty submission marked all four required fields invalid; malformed email showed its format error; valid values produced the notice that entries were not sent or stored.
-- Product and bulletin detail URLs with unknown slugs returned HTTP 404.
-- Page titles, descriptions, canonical URLs, Open Graph titles, current navigation, and `noindex, follow` on placeholder/demo detail pages were checked.
-- With the reserved test origin configured, `/sitemap.xml` returned 200 and contained the six base public routes, excluding placeholder/demo detail slugs. `/robots.txt` returned 200 and referenced the matching test sitemap.
-- No dependencies or test tools were installed.
+- `npx tsc --noEmit` — passed.
+- `npm test` — passed: 7 tests, 7 passed, 0 failed, including new authorization/origin/ID/in-progress retry coverage.
+- `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test npm run build` — passed with Next.js 16.4.6; the preview origin is reserved for local verification and is not a production URL.
+- Development project `gmyjoupodijucedxhfgs` was independently inspected read-only. Its four migration versions match the user's report; the user's dry run passed with no pending migrations. CMS content, media, audit, inquiry, and rate-limit tables have RLS enabled. Inquiry and rate-limit tables have no direct `anon`/`authenticated` grants or RLS policies; content/media/audit tables have role-specific policies. No migration was reapplied.
+- Read-only schema checks found CMS content workflow/audit triggers, media owner-path/audit/update triggers, and an active `mln-expire-customer-inquiries` daily job. The media bucket is private, capped at 10 MiB, and allows JPEG, PNG, WebP, and PDF.
+- Development Auth security scan reports leaked-password protection disabled. This hosted Auth setting was not changed; enabling it needs approval.
+- The active worktree has ignored `.env.local` copied from the original MLN project after confirming it targets the named development Supabase project. Secret values were not displayed. The inquiry service's SMTP host/credentials/sender, notification recipient, approved privacy notice/contact, and retention settings are all absent; no inquiry email was sent.
+- GitHub's Vercel status check for base commit `de1d595` reports success. Browser QA of the already-hosted review preview confirmed the home, products, services, bulletin, and staff sign-in pages rendered at 390px with no horizontal overflow; sampled images loaded, and staff sign-in is `noindex,nofollow`. This preview is tied to the earlier feature branch, not unpublished Sprint 2 work.
+- The same existing preview homepage rendered at 1440px without horizontal overflow. Its sampled document has one main landmark, one H1, a meta description and canonical URL, and no images missing alt attributes. This is a narrow structural check, not formal accessibility or performance conformance.
+- A clean, unauthenticated HTTPS GET to the preview inquiries API returned `302` (redirect to the staff sign-in flow), confirming that the deployed preview does not return inquiry data without a session. This checks the existing preview only, not the unpublished Sprint 2 branch.
+- A local dev server reported ready, but the command environment could not connect to its loopback port. Local HTTP smoke testing therefore remains blocked; hosted preview checks above are a separate artifact.
+- Network-enabled, unauthenticated checks reached npm, GitHub, Vercel, Google Fonts, and the confirmed development Supabase host. DNS/outbound traffic was denied in the default restricted command environment. The Supabase host root returned HTTP 404, indicating the host responded; this does not establish database credentials or SQL connectivity.
+- The review-preview login URL shown in the user's screenshot returned HTTP 200 from Vercel. The deployment's commit metadata and CMS/database connectivity were not verified.
+- An earlier `supabase db push --dry-run --skip-vault --remote=gmyjoupodijucedxhfgs` attempt stopped with `AccessTokenRequiredError`; this was superseded by the user's later successful dry run and current read-only hosted schema inspection. No migration or Vault secret was changed in this sprint.
+- Static inspection of local migrations was supplemented by current read-only inspection of hosted development schema/RLS and storage metadata; neither action wrote to the database.
+- Default restricted `npm ci` attempts emitted npm’s `Exit handler never called!`. The same Node 24.15.0/npm 11.12.1 and lockfile installed successfully when network permission was granted, identifying the sandbox’s blocked network path as the cause; npm/Node compatibility and project file write access were not the cause.
+- Active PR list/status and current Vercel deployment state remain unverified. Public host reachability does not reveal the private repository’s PRs or deployment state.
 
-## Known environment and content limitations
+## Historical evidence (pre-CMS; do not treat as current CMS QA)
 
-- `NEXT_PUBLIC_SITE_URL` must be set to the MLN-approved HTTPS origin for production canonical and sitemap output. The sitemap intentionally fails explicitly when the value is absent; the local browser check used a reserved test origin.
-- The default local port 3000 was already occupied. Production browser validation used port 3010 instead; this did not require stopping or changing the existing process.
-- No official logo/image assets were supplied. Placeholders remain; actual media loading/optimization could not be measured.
-- The contact form is UI-only, and Login/Sign Up remain disabled until MLN IT provides approved HTTPS destinations.
-- CMS provider and architecture remain undecided; no CMS, database, API, authentication, member integration, or external submission service is included.
-- No formal WCAG conformance/contrast audit, Lighthouse run, production performance measurement, or production deployment was performed. No automated unit or end-to-end suite is configured.
+Earlier pre-CMS QA recorded a successful local production build and a 60-combination public-route/viewport review at 320, 375, 640, 896, 1152, and 1440 CSS pixels, along with basic navigation, form validation, metadata and SEO checks. Those checks preceded the CMS implementation and do not validate current CMS behavior. The limited 390px current-preview results are recorded above; broader current-branch checks remain outstanding.
 
-## Result
+## Still unverified or blocked
 
-No route, filter, validation, member-placeholder, or responsive regression was found in the checks above. Official content, assets, public contact information, member destinations, approved production origin, CMS decisions, and production authorization remain outstanding with MLN/MLN IT.
+- Full accessibility checks and desktop responsive review of the latest Sprint 2 commit.
+- App-level staff invitation and role changes, media upload, content workflow, cache freshness, inquiry submit/notification/retry, and failure handling remain unverified. Hosted synthetic role/RLS content/media flows are separately validated above. Inquiry configuration and approved business inputs are still missing; no inquiry email was sent.
+- Whether the existing Vercel success check is an active project deployment of the current local Sprint 2 branch. Sprint 2 is unpublished; no deployment action was taken.
+- SMTP delivery reliability. The configured personal Gmail SMTP provider is not a verified transactional-mail service and the saved credentials must remain private.
+- Formal accessibility conformance, production performance, and security testing. No current independent audit is claimed.
+
+## Release blockers
+
+- Development migration preflight is complete and the development database is up to date. Do not reapply the four existing migrations. Authorized test-created content/media and their matching audit records were removed after integration checks.
+- Confirm MLN ownership and a production site origin/domain, Vercel project settings, official content/assets/contact details, privacy notice/retention and notification recipient before enabling public inquiries.
+- Obtain a transactional SMTP provider and validate deliverability before relying on automated staff access or inquiry notifications.
+- Keep member-system destinations disabled until MLN IT approves exact URLs and integration behavior.
+- The user has authorized development-only synthetic CMS/media workflows, which have now been exercised. A real Auth sign-in email allowance has been used once and returned a provider error; do not resend without resolving the provider cause. Inquiry tests require the missing SMTP configuration and MLN-approved recipient/privacy/retention inputs first.
+
+## Sprint 2 authorized development integration checkpoint (2026-12-05)
+
+- Confirmed each hosted write used the development project reference `gmyjoupodijucedxhfgs`; production reference was not used. No migration was reapplied.
+- **Synthetic content lifecycle:** editor create/edit/submit-to-review passed; moderator publish and schedule-unpublish passed; anonymous role read the published item; moderator archive passed; super-admin delete passed. Anonymous visibility was verified while published (one row). All seven audit events belonging to this exact synthetic content UUID were deleted after the test. Final content and matching audit counts were zero. The scheduled timestamp was stored and returned; automatic unpublishing after that timestamp was not waited for or verified.
+- **Synthetic media:** private-bucket upload, metadata visibility and role-based archive checks passed in the earlier checkpoint. The asset, metadata row, and storage object were removed. Final counts were zero.
+- **Authentication:** exactly one authorized test-account sign-in email API attempt returned a generic provider error. Delivery was not confirmed and no second attempt was made.
+- **Inquiry form/email:** no inquiry row was inserted and no inquiry email was sent. Configuration is incomplete; missing/placeholder local variable names are `MLN_SMTP_HOST`, `MLN_SMTP_PORT`, `MLN_SMTP_USER`, `MLN_SMTP_PASSWORD`, `MLN_SMTP_FROM`, `MLN_INQUIRY_NOTIFICATION_TO`, `MLN_INQUIRY_PRIVACY_NOTICE_APPROVED`, `MLN_INQUIRY_PRIVACY_NOTICE_VERSION`, `MLN_INQUIRY_PRIVACY_NOTICE_TEXT`, `MLN_PRIVACY_CONTACT_EMAIL`, and `MLN_INQUIRY_RETENTION_DAYS`. MLN must supply the destination mailbox and approve the notice, version, privacy contact, and retention duration before enabling the service.
+- **Leaked-password protection:** not enabled because the connected development project is on the Free plan and this feature requires a paid tier. No upgrade was made.
+- Earlier checks were rerun after this integration checkpoint; fresh command results follow.
+
+### Fresh local verification (2026-12-05)
+
+- `npm run lint`: passed.
+- `npx tsc --noEmit`: passed.
+- `npm test`: 7 passed, 0 failed.
+- `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test npm run build`: passed; output includes `/api/admin/inquiries/[id]/retry`.
+- `git diff --check`: passed; Git printed line-ending normalization notices for two Markdown files only.
+- Local production server startup succeeded on port 3100, but local HTTP requests failed to connect from this command environment. No authenticated browser/API smoke test was completed.
+- Exact missing inquiry configuration keys and Gmail SMTP setup requirements are documented in `deployment-readiness.md`; no credential values are recorded.
+
+This report records verification status only; it is not a production launch approval.
