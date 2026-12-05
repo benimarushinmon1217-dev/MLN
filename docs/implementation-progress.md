@@ -463,3 +463,11 @@ This records the verification at the time of the original Chunks 16–25 review.
 - Responsive check at 320/390/768/1440 CSS px found no horizontal overflow. Homepage had one H1 and no images missing alt. Formal accessibility and performance audits remain unverified.
 - Fresh regression: tests 10/10, lint passed, TypeScript passed. No application-code or env-file changes. Production build was not rerun because the development server remains active; previous successful reserved-origin build evidence remains current for unchanged application code.
 - **Next:** after the user confirms permanent deletion of only these three archived test records, delete and verify exact-target cleanup. Production ISR remains source-reviewed, not runtime-tested; no push, merge, deploy, email, production write, or member-system access occurred.
+
+## Sprint 2 migration reconciliation and Preview handoff (2026-12-05)
+
+- Reconciled development Supabase history on `mln-public-website-dev` (`gmyjoupodijucedxhfgs`) using `supabase migration repair` only: canonical version `20261205080000` marked applied and incorrect version `20261205081831` marked reverted. No migration SQL was rerun or reversed; production was not targeted.
+- Verified local and remote migration histories match and remote dry run reports no pending migrations. The `notification_attempt_id` UUID column and validated sending-state constraint remain present; inquiry row count is 0; RLS, policies, and grants match the pre-repair baseline.
+- Fresh `npm test` passed 13/13, including retry concurrency and stale-worker fencing. No application code or additional schema changed.
+- PR #2 remains open and draft. GitHub reports Vercel success for the expected head. Authenticated Preview page QA remains blocked: the Windows browser bridge could not establish the current tab URL, direct web reading could not access the protected Preview, and the alternate authenticated browser automation is metered. No paid session was started.
+- **Next:** verify Preview runtime configuration, staff/role access, public rendering, origin handling, ISR, accessibility, performance, console, and network behavior through an authorized authenticated browser. These remain unverified.

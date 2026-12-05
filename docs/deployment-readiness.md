@@ -82,3 +82,18 @@ The user's earlier authorization to push and merge the completed Sprint 1 work d
 - Approve the production database/environment release separately; Sprint 2 has not been pushed, merged, or deployed.
 
 See [qa-report.md](./qa-report.md) for the evidence and limitations of current checks.
+
+## Final Preview validation handoff (2026-12-05)
+
+- **Development database:** Migration history is reconciled to canonical version `20261205080000` on `mln-public-website-dev` (`gmyjoupodijucedxhfgs`). The remote dry run reports no pending migrations. UUID column, validated check, RLS, grants, and policies were verified; inquiry count remains zero. Fresh `npm test` passed 13/13. No new migration or schema write occurred in this pass.
+- **Preview deployment:** PR #2 remains open and draft at `53c8bb631dd426d50920c97c81888f9eb9208bca`; GitHub's Vercel status is `success`. The site remains SSO-protected. Authenticated runtime checks were not possible, so effective Preview Supabase association, staff authorization, ISR, browser accessibility/performance, console, and network state remain unverified.
+- **Access limitation:** The Windows browser bridge could not reliably identify the active tab URL; direct web reading could not access the protected Preview. The authenticated browser automation alternative is metered, and no paid session was started. No protection was bypassed.
+- **Release assessment:** Suitable for continued draft review, not production launch. Complete the read-only manual browser checklist in `qa-report.md`; separately resolve production domain/ownership, transactional mail, inquiry recipient/privacy/retention, official content, and release approval. Keep PR #2 in draft; do not merge or promote based on the green Vercel check alone.
+
+### CEO demonstration checklist
+
+- Show public pages, navigation, light/dark themes, responsive breakpoints, and approved branding in the protected Preview.
+- Demonstrate staff access only from an already valid session; show Admin Controls and role restrictions without changing hosted content.
+- Present historical development publishing results clearly as separate from this pass's read-only Preview checks.
+- Explain retry fencing and its 13 passing automated tests; clarify SMTP is not exactly-once and no email was sent in this pass.
+- State remaining gaps: authenticated Preview runtime checks, effective runtime database association, production ISR/Lighthouse/accessibility results, final domain/mail/privacy/content decisions, and separate production approval.
