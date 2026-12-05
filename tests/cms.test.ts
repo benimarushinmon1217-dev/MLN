@@ -11,6 +11,69 @@ import { parseInquiryInput } from "../src/lib/inquiries/validation";
 import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
 import { NotificationDeliveryUncertainError, retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
 import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
+import { resolveApprovedSiteOrigin, resolveCmsAuthRedirectOrigin } from "../src/lib/site-origin-core";
+import { createCmsAuthCallbackDestination, exchangeCmsAuthCode } from "../src/lib/cms/auth-callback";
+
+test("Preview CMS auth redirects prefer the stable Vercel branch URL", () => {
+  assert.equal(resolveCmsAuthRedirectOrigin({
+    VERCEL_ENV: "preview",
+    VERCEL_BRANCH_URL: "mln-review-git-codex-sprint-2.vercel.app",
+    VERCEL_URL: "mln-review-random-hash.vercel.app",
+    NEXT_PUBLIC_SITE_URL: "https://mln.example",
+    NODE_ENV: "production",
+  }), "https://mln-review-git-codex-sprint-2.vercel.app");
+});
+
+test("Preview auth redirects fail closed when the stable branch URL is missing", () => {
+  assert.equal(resolveCmsAuthRedirectOrigin({
+    VERCEL_ENV: "preview",
+    VERCEL_URL: "mln-review-random-hash.vercel.app",
+    NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+    NODE_ENV: "production",
+  }), null);
+  assert.equal(resolveCmsAuthRedirectOrigin({
+    VERCEL_ENV: "preview",
+    NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+    NODE_ENV: "production",
+  }), null);
+  assert.equal(resolveApprovedSiteOrigin({
+    VERCEL_ENV: "preview",
+    NEXT_PUBLIC_SITE_URL: "https://mln.example",
+    NODE_ENV: "production",
+  }), null);
+  assert.equal(resolveCmsAuthRedirectOrigin({
+    VERCEL: "1",
+    VERCEL_BRANCH_URL: "mln-review-git-codex-sprint-2.vercel.app",
+    NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+    NODE_ENV: "production",
+  }), "https://mln-review-git-codex-sprint-2.vercel.app");
+});
+
+test("local authentication retains localhost while production rejects localhost origins", () => {
+  assert.equal(resolveCmsAuthRedirectOrigin({ NEXT_PUBLIC_SITE_URL: "http://localhost:3100", NODE_ENV: "development" }), "http://localhost:3100");
+  assert.equal(resolveCmsAuthRedirectOrigin({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000", NODE_ENV: "production" }), null);
+  assert.equal(resolveApprovedSiteOrigin({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000", NODE_ENV: "production" }), null);
+});
+
+test("invalid or userinfo-bearing Preview hosts are rejected instead of redirected", () => {
+  assert.equal(resolveCmsAuthRedirectOrigin({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "http://localhost:3000", NODE_ENV: "production" }), null);
+  assert.equal(resolveCmsAuthRedirectOrigin({ VERCEL_ENV: "preview", VERCEL_BRANCH_URL: "attacker@example.com", NODE_ENV: "production" }), null);
+});
+
+test("CMS auth callback stays on the selected origin and reports failure states", () => {
+  assert.equal(createCmsAuthCallbackDestination("https://mln-review-git-codex-sprint-2.vercel.app").toString(), "https://mln-review-git-codex-sprint-2.vercel.app/admin");
+  assert.equal(createCmsAuthCallbackDestination("https://mln-review-git-codex-sprint-2.vercel.app", "failed").searchParams.get("auth"), "failed");
+  assert.equal(createCmsAuthCallbackDestination("https://mln-review-git-codex-sprint-2.vercel.app", "unavailable").searchParams.get("auth"), "unavailable");
+  assert.throws(() => createCmsAuthCallbackDestination("https://example.com/path"));
+  assert.throws(() => createCmsAuthCallbackDestination("https://user@example.com"));
+});
+
+test("CMS callback exchanges the authorization code and reports session exchange outcome", async () => {
+  const codes: string[] = [];
+  assert.equal(await exchangeCmsAuthCode({ auth: { exchangeCodeForSession: async (code) => { codes.push(code); return { error: null }; } } }, "opaque-test-code"), true);
+  assert.equal(await exchangeCmsAuthCode({ auth: { exchangeCodeForSession: async (code) => { codes.push(code); return { error: new Error("exchange failed") }; } } }, "second-test-code"), false);
+  assert.deepEqual(codes, ["opaque-test-code", "second-test-code"]);
+});
 
 test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
   assert.equal(isCmsRole("super_admin"), true);
