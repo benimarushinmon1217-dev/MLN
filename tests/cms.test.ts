@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { can, isCmsRole } from "../src/lib/cms/permissions";
+import { can, CMS_ROLES, isCmsRole, type CmsAction, type CmsRole } from "../src/lib/cms/permissions";
 import { transitionContent } from "../src/lib/cms/workflow";
 import { validateCmsContent } from "../src/lib/cms/content-validation";
 import { validateMediaMetadata } from "../src/lib/cms/media-policy";
@@ -75,24 +75,23 @@ test("CMS callback exchanges the authorization code and reports session exchange
   assert.deepEqual(codes, ["opaque-test-code", "second-test-code"]);
 });
 
-test("CMS role boundaries reserve system configuration and role assignment for Super Administrator", () => {
-  assert.equal(isCmsRole("super_admin"), true);
+test("CMS role matrix grants only the documented actions to each role", () => {
+  const expected: Record<CmsRole, readonly CmsAction[]> = {
+    super_admin: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage", "inquiries:read", "inquiries:retry", "roles:manage", "system:configure"],
+    administrator: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage"],
+    moderator: ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "media:manage"],
+    content_editor: ["content:read", "content:create", "content:edit", "content:submit", "media:manage"],
+  };
+  const actions: CmsAction[] = ["content:read", "content:create", "content:edit", "content:submit", "content:approve", "content:publish", "content:archive", "content:delete", "media:manage", "inquiries:read", "inquiries:retry", "roles:manage", "system:configure"];
+
+  assert.deepEqual([...CMS_ROLES], Object.keys(expected));
+  for (const role of CMS_ROLES) {
+    assert.equal(isCmsRole(role), true);
+    for (const action of actions) assert.equal(can(role, action), expected[role].includes(action), `${role} -> ${action}`);
+  }
   assert.equal(isCmsRole("executive_admin"), false);
-  assert.equal(can("super_admin", "roles:manage"), true);
-  assert.equal(can("super_admin", "inquiries:read"), true);
-  assert.equal(can("super_admin", "inquiries:retry"), true);
-  assert.equal(can("administrator", "inquiries:read"), false);
-  assert.equal(can("administrator", "inquiries:retry"), false);
-  assert.equal(can("administrator", "content:publish"), true);
-  assert.equal(can("administrator", "system:configure"), false);
-  assert.equal(can("administrator", "roles:manage"), false);
-  assert.equal(can("administrator", "content:delete"), true);
-  assert.equal(can("moderator", "content:publish"), true);
-  assert.equal(can("moderator", "content:delete"), false);
-  assert.equal(can("moderator", "system:configure"), false);
-  assert.equal(can("content_editor", "content:submit"), true);
-  assert.equal(can("content_editor", "content:publish"), false);
   assert.equal(can(null, "content:edit"), false);
+  assert.equal(can(undefined, "inquiries:read"), false);
 });
 
 test("inquiry notification retry is same-origin and Super Administrator only", async () => {

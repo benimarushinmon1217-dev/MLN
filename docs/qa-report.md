@@ -1,6 +1,17 @@
 # MLN Website — QA Status (2026-12-05)
 
-## PR #2 independent review follow-up (2026-12-05)
+## Final acceptance snapshot (2026-12-05)
+
+This current snapshot supersedes earlier status claims below when they disagree. Current branch `codex/sprint-2-readiness` was at `9e94461e0123a6e2ba5df17c0314cfb02d115c60` before the acceptance-test/documentation updates; PR #2 was open/draft and GitHub reported Vercel success for that head.
+
+- The authenticated branch Preview is open as the existing Super Administrator. The current CMS and public Home, About, Products/list and detail, Services, Bulletin, Contact, and Staff sign-in pages were inspected read-only. The user’s fresh sign-in succeeded; Codex sent no email.
+- Sampled pages had a main landmark, H1, no missing image `alt` attributes, no unlabeled visible fields/buttons, and no captured browser errors/warnings. Homepage document width stayed within the viewport at 320, 390, 768, and 1920 CSS px. Both themes rendered and toggling back restored the original palette. These are sampled checks, not formal accessibility or complete route/viewport coverage.
+- The currently visible CMS lists one Super Administrator, two published products, no waiting inquiries, and preserved pre-existing archived test content/media. No hosted data, staff, role, setting, or content change was made. Lower-role UI/API access was not live-tested; the exact matrix is regression-tested locally.
+- Fresh local checks after expanding the role-matrix test: lint passed; TypeScript passed; tests passed 19/19; production build passed and printed `Revalidate 1m`; npm audit high threshold reported 0 vulnerabilities. A production server started successfully, but an HTTP GET to its loopback port timed out, so ISR/runtime response freshness is not verified.
+- Preview’s Supabase association remains **PARTIAL**: MLN previously confirmed the Preview uses development ref `gmyjoupodijucedxhfgs` and excludes production ref `kzeihwfkefdsalimbrkq`; the browser did not independently establish the effective server-side host. No privileged credential values were read or printed.
+- Formal axe/Lighthouse/WCAG, color-contrast ratios, screen-reader and full keyboard audits, browser performance metrics, lower-role hosted accounts, and mutation-based cache testing remain incomplete. No scores or compliance claim are made. For the full decision matrix, see [final acceptance report](./final-acceptance-report.md).
+
+## Historical PR #2 independent review follow-up (superseded where later entries differ)
 
 - **Retry race finding:** The prior compare-and-update claimed a row by `sending` plus timestamp, but final status writes matched only the status. A stale worker could therefore overwrite a newer attempt. Added `notification_attempt_id` fencing to the retry claim and both completion/failure updates; the migration backfills active legacy claims and requires an ID for future `sending` rows. The migration has not been applied to any hosted database.
 - **Delivery semantics:** The SMTP/database boundary cannot guarantee exactly-once delivery. If SMTP outcome or the post-send DB update is uncertain, the row is not immediately made retryable after a successful SMTP call. The Super Admin retry endpoint now returns a clear duplicate-risk warning, and the public form tells the submitter the inquiry was saved and not to resubmit. Stale recovery remains available after the five-minute lease; a later retry could still duplicate an email accepted by SMTP whose status was not saved. This is at-least-once recovery, not exactly-once delivery.

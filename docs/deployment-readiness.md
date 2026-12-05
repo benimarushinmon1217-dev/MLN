@@ -2,7 +2,15 @@
 
 **Status:** Preview review is possible; production launch is not ready or authorized.
 
-## Current Sprint 2 release-candidate status (2026-12-05)
+## Final acceptance snapshot (2026-12-05)
+
+Current branch `codex/sprint-2-readiness` was at `9e94461e0123a6e2ba5df17c0314cfb02d115c60` before the acceptance test and documentation changes. PR #2 remains open and draft; GitHub reports Vercel success for that commit. Current Preview auth/public rendering and sampled responsive/theme checks passed. Fresh lint, TypeScript, 19/19 tests, production build, and high-threshold npm audit (0 vulnerabilities) passed.
+
+Preview environment isolation is **PARTIAL**: MLN’s latest recorded manual confirmation says Preview targets development Supabase `gmyjoupodijucedxhfgs` and excludes production `kzeihwfkefdsalimbrkq`; direct runtime server association is not independently verified. Production-mode HTTP/ISR, lower-role live access, Lighthouse and formal accessibility checks remain outstanding. The local production server started but its loopback request timed out. No production, hosted data, staff, email, DNS, or member-system change was made during this acceptance pass.
+
+Production launch is **not ready**. Use [final acceptance report](./final-acceptance-report.md), [CEO demo guide](./ceo-demo-guide.md), and [management approval checklist](./management-approval-checklist.md) for current findings and gates.
+
+## Historical release-candidate checkpoint (superseded by final acceptance snapshot)
 
 - Branch `codex/sprint-2-readiness` is pushed at `af826b2ce11614f1d2e59b44806d0904687d1569`; draft [PR #2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`. It has not been merged.
 - Fresh lint, TypeScript, 10/10 tests, `npm audit --audit-level=high` (0 findings), and `git diff --check` passed. The production build passed with a temporary reserved HTTPS origin; its isolated runtime did not accept connections, so production-mode ISR response behavior remains unverified.

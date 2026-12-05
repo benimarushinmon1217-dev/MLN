@@ -1,6 +1,17 @@
 # MLN Website Implementation Progress
 
-## Current Sprint 2 release-candidate checkpoint (2026-12-05)
+## Final acceptance checkpoint (2026-12-05)
+
+The latest authenticated Preview acceptance pass completed from the existing protected browser session. See [final acceptance report](./final-acceptance-report.md), [CEO demo guide](./ceo-demo-guide.md), and [management approval checklist](./management-approval-checklist.md).
+
+- Before these changes, branch `codex/sprint-2-readiness` was at `9e94461e0123a6e2ba5df17c0314cfb02d115c60`; PR #2 is open/draft and Vercel reports success for that head.
+- Preview sign-in and Super Administrator CMS were confirmed. Representative public routes rendered, both themes were visibly checked, and homepage overflow was absent at 320, 390, 768, and 1920 CSS px. Existing CMS records remained unchanged.
+- Expanded the role/action matrix regression test to cover all 4 roles × 13 actions. Fresh checks passed: lint, TypeScript, 19/19 tests, production build (`Revalidate 1m`), and npm audit (0 vulnerabilities).
+- A local production server started, but loopback GET timed out. Production runtime/ISR behavior remains unverified; hosted mutation-based validation remains unauthorized.
+- Runtime Preview Supabase host is not independently verified. MLN’s previous manual confirmation identifies development project `gmyjoupodijucedxhfgs` and excludes production; record this as owner-confirmed configuration rather than runtime proof.
+- **Next checkpoint:** management review of the checklist; confirm runtime project isolation, authorize bounded lower-role/hosted ISR tests if desired, resolve content/privacy/contact/email/hosting ownership, then re-evaluate production launch readiness. Do not merge or promote the current PR.
+
+## Previous Sprint 2 release-candidate checkpoint (superseded)
 
 **Branch/commit:** `codex/sprint-2-readiness` at `48fbed05610a096d9e86d847a44bba6cf8fd038a` (`Document Sprint 2 GitHub preview handoff`). This supersedes the historical checkpoints below. The branch is pushed and draft PR [#2](https://github.com/benimarushinmon1217-dev/MLN/pull/2) targets `main`; it has not been merged.
 
