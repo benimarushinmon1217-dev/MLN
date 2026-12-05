@@ -488,3 +488,13 @@ This records the verification at the time of the original Chunks 16–25 review.
 - MLN reconfirmed the Preview database ref, unchanged dev keys, and no Production database overrides. This owner confirmation does not equal an independent runtime server association check. No hosted mutation, migration, or email occurred.
 - No new source changes or repeated regression run were needed. Prior latest checks remain lint, TypeScript, 13/13 tests, production build with temporary HTTPS origin, npm audit with zero high-severity vulnerabilities, and `git diff --check`.
 - Lighthouse and formal WCAG testing remain incomplete; Vercel Speed Insights and Analytics are not enabled, and no performance scores or field metrics are claimed.
+
+## Sprint 2 Preview auth repair and authenticated QA (2026-12-05)
+
+- Identified the bad magic-link destination in development Auth logs: the latest verify request carried `redirect_to=localhost:3000`. The source previously allowed a configured localhost origin under a production build when Preview origin variables did not resolve.
+- Fixed Preview auth origin selection to prefer the stable Vercel branch URL, reject localhost in production builds, and fail closed when a Preview branch URL is unavailable. Factored callback destination and code-exchange behavior for regression coverage. No auth role enforcement or cookie/session mechanism was weakened.
+- Pushed commit `6ef649955d148ed6c1c3c8000251d7fb76035633` to `codex/sprint-2-readiness`. GitHub reports Vercel deployment success; PR #2 stays open and draft.
+- The user completed one fresh email sign-in, and the authenticated Super Administrator CMS opened on the branch Preview. The read-only session endpoint returned `showAdminControls: true`.
+- Read-only checks found the staff list contains only the current Super Administrator, no waiting inquiries, two published products visible publicly, and no public bulletin updates. Existing archived test content/media remained unchanged. Sampled browser console logs had no errors or warnings.
+- Fresh checks: lint, TypeScript, 19/19 tests, production build with a temporary HTTPS origin, `npm audit --audit-level=high` (0 vulnerabilities), and `git diff --check` all passed.
+- **Next incomplete phase:** lower-role live browser verification and mutation-based cache/ISR checks require separately authorized development writes. Direct inspection of Vercel runtime database environment, formal accessibility/Lighthouse, and production-mode ISR remain open. No additional email, hosted write, migration, production action, or member-system change occurred.

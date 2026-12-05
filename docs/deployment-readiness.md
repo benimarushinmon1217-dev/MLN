@@ -113,3 +113,13 @@ See [qa-report.md](./qa-report.md) for the evidence and limitations of current c
 - MLN manually reconfirmed the Preview ref `gmyjoupodijucedxhfgs`, unchanged dev publishable/secret keys, and no Production database overrides. Runtime server-side association was not independently observable in the browser, so record the project owner’s configuration confirmation separately from runtime proof.
 - No authenticated CMS, content/cache mutations, additional email, Lighthouse report, or formal WCAG audit was completed. Vercel Speed Insights/Web Analytics are disabled; no field-performance metrics are available. No production action or migration occurred.
 - No source changed after the already recorded lint, TypeScript, 13/13 test, production build, npm audit (0 high-severity vulnerabilities), and diff-check results.
+
+## Preview authentication and read-only CMS follow-up (2026-12-05)
+
+The staff magic link now completes successfully on the protected Preview. The user performed one fresh sign-in and confirmed the CMS opened. At commit `6ef649955d148ed6c1c3c8000251d7fb76035633`, Vercel reported a successful deployment and the stable branch Preview loaded the authenticated `/admin` workspace. The session endpoint returned `showAdminControls: true`; the UI identified the account as Super Administrator.
+
+A development Auth log aggregate showed the preceding verification request was sent with a localhost redirect. The source fix now rejects configured localhost origins in production builds and uses the stable Vercel branch URL for Preview auth callbacks, failing closed if it is missing. Automated coverage and fresh lint, TypeScript, 19/19 tests, production build, npm audit (0 vulnerabilities), and diff checks passed. No hosted settings, database, content, or media were changed in this read-only follow-up.
+
+Read-only browser review found two published products on the public listing and a rendered product detail, an empty public Bulletin Board, one existing archived media item, two existing archived test content records, two published products, one Super Administrator in staff access, and no waiting inquiries. No console errors or warnings were captured on sampled admin/public pages. Existing archived records were left intact.
+
+Production launch remains unauthorized and not ready. Direct Vercel runtime database association was not independently inspected; the previously recorded manual confirmation identifies development ref `gmyjoupodijucedxhfgs` and excludes production. Mutation-based cache/ISR, lower-role live browser tests, Lighthouse, and formal WCAG audits remain incomplete. See `qa-report.md` for evidence and limitations.
