@@ -424,3 +424,11 @@ This records the verification at the time of the original Chunks 16–25 review.
 - **Dependencies:** None added.
 - **Verification:** See [qa-report.md](./qa-report.md) for current lint/build/browser results and known environment-dependent sitemap behavior.
 - **Remaining decisions:** Approved logo/assets, company/product/service/bulletin copy, contact information, member URLs, production origin, CMS architecture, and deployment authorization remain with MLN/MLN IT.
+
+## Sprint 2 final engineering continuation (2026-12-05)
+
+- Reproduced the local browser connectivity boundary once with an IPv4-bound Next dev server. The server reported ready, while local PowerShell and the in-app browser could not connect. Windows denied process/firewall profile inspection; no security settings were altered.
+- Fresh checks: CMS tests 10/10, lint, standalone TypeScript, and npm high-severity audit all passed. Production build failed under the inherited localhost origin, then passed with a temporary reserved HTTPS origin; `.env.local` and dependencies were not changed.
+- Reviewed server authorization, origin protection, service-role boundaries, inquiry retry, upload validation, signed media access, ISR invalidation, and SEO/accessibility conventions. No concrete source defect was confirmed; no application code change was made.
+- Public page ISR and scheduled visibility can diverge for up to 60 seconds at time boundaries. That remains the current bounded behavior pending an MLN freshness requirement.
+- **Next:** user-facing local browser and authenticated CMS workflow verification, followed by development preview cache behavior. Sprint 2 is still local only and not release-ready until the outstanding company/domain/mail/privacy/deployment decisions and browser checks are complete.
