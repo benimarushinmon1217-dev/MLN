@@ -2,9 +2,9 @@
 
 **Scope:** Current local Sprint 2 checkout, public website, CMS application, authentication flows, inquiry handling, deployment readiness, and preserved member-system boundary.
 
-**Checkout:** `codex/sprint-2-readiness` at `8d6440a` before current continuation changes. Sprint 2 remains local; no push, PR, or deployment was performed.
+**Checkout:** `codex/sprint-2-readiness` at code checkpoint `87c175b`, following `8d6440a`. Sprint 2 remains local; no push, PR, or deployment was performed.
 
-**Status:** Local baseline checks passed before the current integration checkpoint. Authorized synthetic content and media lifecycle/RLS checks passed against the verified development project and were cleaned up. Inquiry delivery, authenticated app-level browser workflows, cache freshness, and current Sprint 2 deployment behavior remain unverified.
+**Status:** Local lint/type/test/build checks pass, and the CMS database schedule window was exercised through development RLS with cleanup. Authenticated app-level browser flows, public HTTP cache behavior, inquiry email delivery, and current Sprint 2 deployment behavior remain unverified.
 
 ## Verified in this audit
 

@@ -2,7 +2,7 @@
 
 ## Development Sprint 2 — continuation checkpoint (2026-12-05)
 
-**Current verified checkout:** `codex/sprint-2-readiness`, based on `8d6440a` (`Add super admin inquiry notification retry`). This continuation adds a tested retry state machine, cache invalidation tests, and progress/QA updates. Sprint 2 remains local: no push, PR, deployment, migration, or production change was performed.
+**Current verified code checkpoint:** `codex/sprint-2-readiness` at `87c175b` (`Test scheduled visibility and inquiry retries`), following `8d6440a`. Sprint 2 remains local: no push, PR, deployment, migration, or production change was performed. This documentation checkpoint records fresh automated, scheduled-RLS, Auth-log, and main Vercel-status findings.
 
 ### Phase checkpoint
 
