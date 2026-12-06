@@ -1,5 +1,11 @@
 # MLN Website Implementation Progress
 
+## Sprint 3 update — 2026-12-06
+
+Sprint 3 autonomous work is tracked in [the execution ledger](./sprint-3-execution-ledger.md). The verified application change disables the public inquiry form while its service or approved privacy notice is unavailable, and adds a readiness regression. The source checkpoint passed lint, TypeScript, 20/20 tests, optimized build, high-severity npm audit (0 vulnerabilities), and diff whitespace checks. Local production-mode route and ISR observations are documented separately; they do not establish hosted cache mutation behavior or runtime DB association.
+
+The owner-return checklist, ready-to-paste resumption prompt, audits, staff/developer handover, incident/maintenance guidance, member-system boundary, and production/rollback plans are prepared. CEO feedback, management decisions, authenticated main Preview QA, lower-role hosted acceptance, formal axe/Lighthouse metrics, official company content, and production launch approval remain outstanding. See [Sprint 3 final handoff](./sprint-3-final-handoff.md).
+
 ## Final acceptance checkpoint (2026-12-05)
 
 The latest authenticated Preview acceptance pass completed from the existing protected browser session. See [final acceptance report](./final-acceptance-report.md), [CEO demo guide](./ceo-demo-guide.md), and [management approval checklist](./management-approval-checklist.md).

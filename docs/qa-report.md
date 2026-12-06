@@ -1,5 +1,11 @@
 # MLN Website — QA Status (2026-12-05)
 
+## Sprint 3 checkpoint (2026-12-06)
+
+- Local application fix: inquiry form fields and submit remain disabled until inquiry delivery is active and an approved privacy notice exists; readiness guard regression added. Fresh lint and TypeScript passed; automated suite passed 20/20; production build passed with a process-scoped test origin; npm audit high threshold reported 0 vulnerabilities; `git diff --check` passed at the source checkpoint.
+- Local optimized production runtime returned expected status/title/H1 for representative public/admin routes; no missing image `alt` attributes were found in sampled HTML. The inactive contact page rendered disabled fields. Home cache headers exposed 60-second freshness and local reads transitioned from STALE to HIT. No inquiry was submitted, hosted content changed, or email sent.
+- Formal accessibility/performance, main Preview authentication, exact auth allowlist, effective Preview runtime database association, hosted lower-role testing, and mutation-based hosted cache behavior remain partial or blocked. See [accessibility audit](./accessibility-audit.md), [performance audit](./performance-audit.md), and [Sprint 3 handoff](./sprint-3-final-handoff.md).
+
 ## Final acceptance snapshot (2026-12-05)
 
 This current snapshot supersedes earlier status claims below when they disagree. Current branch `codex/sprint-2-readiness` was at `9e94461e0123a6e2ba5df17c0314cfb02d115c60` before the acceptance-test/documentation updates; PR #2 was open/draft and GitHub reported Vercel success for that head.

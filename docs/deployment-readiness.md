@@ -1,5 +1,11 @@
 # MLN Public Website — Deployment Readiness (2026-12-05)
 
+## Sprint 3 checkpoint (2026-12-06)
+
+The current authorized review target remains the protected Sprint 2 Preview; the Sprint 3 branch Preview will be checked after its authorized push. The Vercel check for Sprint 3 seed commit `edf8aaf6e0ca96869cd2b68ed4976a240a17752c` is successful. Current remote `main` is `abc9e23d488dc6ae8cda6ed0349157e3f2834b58`; remote `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. No production deployment, promotion, Supabase access, or environment change occurred.
+
+The connected Supabase read-only project lookup confirmed the development project is active but does not expose Authentication URL Configuration or prove the Preview server’s effective database host. Owner-confirmed Vercel variables are configuration evidence only. Keep runtime isolation and main Preview callback verification open. The inquiry form remains inactive and now visibly disables its controls until service and approved notice are both ready. Production launch remains unapproved; use the [Sprint 3 owner action register](./OWNER-ACTIONS-ON-RETURN.md) and [final handoff](./sprint-3-final-handoff.md).
+
 **Status:** Preview review is possible; production launch is not ready or authorized.
 
 ## Final acceptance snapshot (2026-12-05)

@@ -1,0 +1,85 @@
+# MLN Sprint 3 — Autonomous Engineering Handoff
+
+**Status:** engineering completed to the maximum verified extent; CEO review, management approvals, and production readiness remain pending.
+**Date:** 2026-12-06 (Asia/Manila)
+**Branch:** `codex/sprint-3-ceo-review`
+**Sprint 2 baseline:** `abc9e23d488dc6ae8cda6ed0349157e3f2834b58`
+
+## A. Executive summary
+
+Sprint 3 produced a tested safety fix for the inactive inquiry form and a practical owner-return package: execution ledger, owner actions, resumption prompt, audits, staff/developer handover, maintenance, incident, infrastructure, member-system boundary, and future production/rollback procedures. Local lint, TypeScript, 20 automated tests, optimized build, high-severity dependency audit, production-mode route smoke checks, and whitespace validation passed after the form fix.
+
+The protected Sprint 2 Preview remains the CEO demonstration candidate. Main Preview login, effective deployed database association, formal accessibility/performance audits, and hosted lower-role/cache acceptance are not complete. **CEO demonstration readiness: PARTIAL** (read-only walkthrough prepared; confirm deployment protection before sharing). **Management approval readiness: PARTIAL** (decision register prepared; decisions are pending). **Production launch readiness: NOT READY**.
+
+## B. Repository status
+
+The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, matching its remote. A fresh fetch confirmed `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58` with tag `v0.2.0-rc.1`; `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. No previous Sprint 3 PR was found before creating this handoff. Current commit/tree alignment and the new PR are to be filled after checkpoint and push.
+
+## C. Implementation and documentation
+
+- Disabled every inquiry input, consent control, and submit button while the service is inactive, while no approved privacy notice is available, or while a request is being sent; added an early submission guard and a regression test.
+- Added route-level accessibility evidence and local production-mode performance/cache observations, with explicit limits on their scope.
+- Prepared owner-only authentication/environment verification, a CEO walkthrough, management decision tracking, staff/CMS guides, developer handover, infrastructure planning, incident/maintenance guidance, member-system boundary, production runbook, and rollback runbook.
+- No database schema, hosted setting, hosted record, staff account, production resource, or member-system change was made. No email was sent.
+
+## D. Verification results
+
+| Check | Result | Evidence and limits |
+|---|---|---|
+| `npm run lint` | PASS | Fresh after source change |
+| `npx tsc --noEmit` | PASS | Fresh after source change |
+| `npm test` | PASS | 20/20 after adding inquiry readiness regression |
+| `npm run build` | PASS | Process-only HTTPS test origin; no persistent env change |
+| `npm audit --audit-level=high` | PASS | 0 vulnerabilities; registry request required the authorized network-enabled execution path |
+| `git diff --check` | PASS | Must rerun after final documentation/commit edits |
+| Local production route smoke | PASS | Representative public/admin paths returned expected 200/404, titles, and H1; no authenticated hosted behavior implied |
+| Inquiry inactive state | PASS | HTML had disabled controls and inactive notice; no inquiry submitted |
+| Local ISR observation | PARTIAL | `s-maxage=60`; local GETs observed STALE then HIT. No mutation-driven invalidation/scheduling tested |
+| Accessibility | PARTIAL | Markup/alt-attribute scan; no axe, contrast, keyboard, or screen-reader audit |
+| Performance | PARTIAL | Local PowerShell GET timings recorded in `performance-audit.md`; not Lighthouse or field measurements |
+| GitHub/Vercel seed check | PASS | Vercel status success for seed commit `edf8aaf`; no GitHub Actions workflow runs listed |
+| Supabase development project lookup | PASS | Read-only lookup confirmed `mln-public-website-dev` / `gmyjoupodijucedxhfgs` active |
+| Main Preview auth callback allowlist | BLOCKED | Supabase tool did not expose Auth URL Configuration; no hosted setting changed |
+| Runtime database association | BLOCKED | Prior owner configuration confirmation is not server-side runtime proof; no public diagnostic endpoint was added |
+
+## E. Before/after evidence
+
+Before the source fix, the contact page warned users not to provide personal information while the inactive form controls were still interactive. After the fix, the local production HTML shows those controls disabled, and the readiness predicate regression passed within the 20/20 test suite. No comparable field performance or accessibility metric exists, so no numeric improvement is claimed.
+
+## F. Deployment status
+
+- **Sprint 3 branch Preview:** Vercel status for the starting commit is success. The deployment for the final pushed commit must be checked after push.
+- **Main Preview:** owner/repository evidence identifies a Preview on merged `main`; it rendered publicly and `/admin` displayed the locked setup page. Authenticated main CMS and callback allowlist remain unverified.
+- **CEO demo candidate:** [protected Sprint 2 Preview](https://mln-public-website-review-git-codex-sprint-2-beadf9-helios-1217.vercel.app/). Owner-confirmed protection remains distinct from a fresh independent protection test.
+- **Production branch:** `release/production` at `4234408505b13b161b87b924c87cabc1c6248c32`, confirmed by fetch. Production database/resources were not accessed. No deployment or promotion was performed.
+- **Development Supabase:** active project lookup confirms the development project. Preview-specific effective server runtime association remains unverified.
+
+## G. Blocker register
+
+| Blocker | Reason / attempted safe check | Owner action | CEO demo | Production |
+|---|---|---|---|---|
+| Main Preview staff access | Existing session not available; Auth URL Configuration is not exposed to connected read-only API | OA-01/OA-02, then separately authorize one fresh email only if needed; complete OA-04/OA-05 | Does not block protected Sprint 2 demo | Blocks launch |
+| Preview runtime DB isolation | Owner previously confirmed settings, but deployed server association cannot be proved from safe public evidence | Verify in secure Vercel/runtime view without sharing keys (OA-01/OA-05) | Use existing demo only after owner protection/config check | Blocks launch |
+| Lower-role hosted QA | No lower-role hosted accounts; account/role mutation is prohibited | Approve bounded development test plan (OA-06) | Not required for read-only tour | Blocks full acceptance |
+| Hosted cache mutations | No mutation authorization in this Sprint 3 directive | Approve synthetic dev content/media test and cleanup (OA-07) | Not required for read-only tour | Blocks full cache acceptance |
+| Formal accessibility/performance | No browser axe/Lighthouse driver available; local checks cannot establish WCAG or field metrics | Run approved browser audit (OA-16) | Does not prevent a careful read-only demo | Blocks full acceptance |
+| Official copy/privacy/inquiry ownership | Company decisions/content are absent; no assumptions made | OA-08, OA-11, OA-12 | Affects contact/inquiry demo | Blocks content/inquiry launch |
+| Company operational ownership and production authorization | No approved owners/domain/backup/release operators or launch approval | OA-14/OA-15 | Does not block review | Blocks launch |
+
+## H. Management approval register
+
+No CEO feedback or management decision is recorded. The open decisions are final public copy and claims, brand assets/rights, privacy and retention, inquiry activation and response ownership, staff roles, hosting/domain/account ownership, backup/incident responsibility, member-system boundary, and explicit production authorization. Track actual decisions in `sprint-3-ceo-review.md`; do not infer approval.
+
+## I. Owner action sequence
+
+Follow checkboxes in [OWNER-ACTIONS-ON-RETURN.md](./OWNER-ACTIONS-ON-RETURN.md): first verify Preview environment and callback (OA-01/OA-02), then protection (OA-03), authenticated session only after separate authorization (OA-04/OA-05), authorized hosted acceptance decisions (OA-06–OA-08), CEO review (OA-09/OA-10), and management/IT/launch decisions (OA-11–OA-15). Formal audit is optional priority P2 (OA-16). No secret values, codes, or links should be sent in chat.
+
+Estimated owner participation for immediate configuration checks is about 15–35 minutes; a separately authorized sign-in and runtime check adds about 10–20 minutes. The CEO walkthrough and decisions take about 10–15 minutes plus meeting time. Management, content, privacy, and company IT approvals have no reliable duration estimate. The estimate excludes engineering performed after owner actions.
+
+## J. Recommended next action
+
+Upon owner return, complete OA-01 and OA-02 together in Vercel/Supabase, then choose whether to authorize a single staff sign-in email for the main Preview. Keep the protected Sprint 2 Preview as the demo target until runtime association and authenticated read-only checks are verified. Use the ready-to-paste prompt in [RESUME-AFTER-OWNER-ACTIONS.md](./RESUME-AFTER-OWNER-ACTIONS.md) afterward.
+
+## Rollback
+
+For this local-only source fix, revert its source commit on the Sprint 3 branch if an approved review finds a defect; no database or hosted rollback is needed. Never use the production rollback runbook without separate production authorization. See [rollback runbook](./rollback-runbook.md) for planning only.

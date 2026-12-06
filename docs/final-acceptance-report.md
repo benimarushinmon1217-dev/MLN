@@ -1,5 +1,7 @@
 # MLN Sprint 2 — Final Acceptance Report
 
+> **Sprint 3 update (2026-12-06):** PR #2 has since been merged into `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58`; its Sprint 2 evidence below is a dated historical acceptance snapshot. Sprint 3 added the inactive-inquiry-form safety fix and regression test. Fresh lint, TypeScript, 20/20 tests, production build, high-severity audit (0 vulnerabilities), and local production route/cache checks passed. Main Preview auth and runtime database association, hosted lower-role/cache tests, and formal axe/Lighthouse audits remain incomplete. See [Sprint 3 handoff](./sprint-3-final-handoff.md) and [execution ledger](./sprint-3-execution-ledger.md) for current results.
+
 **Date:** 2026-12-05 (Asia/Manila)
 **Branch:** `codex/sprint-2-readiness`
 **Baseline head before this report:** `9e94461e0123a6e2ba5df17c0314cfb02d115c60`
