@@ -10,7 +10,7 @@ Use this as the single return checklist. No secrets, passwords, authentication c
 
 ## B. Authentication and environment verification
 
-- [ ] **OA-04 · P0 · Authorize one fresh staff sign-in email only if needed.** No active CMS staff session was present on either Main Preview `/admin` or Sprint 3 Preview `/admin` during the 2026-12-06 check. Sprint 3 `/admin/login` rendered an enabled staff email form. No request was submitted. If authenticated QA is still wanted, explicitly authorize one email to the invited staff account and open its link yourself; never provide its link/code to Codex.
+- [x] **OA-04 · P0 · One staff sign-in and authenticated Preview session.** The owner authorized one request to the invited staff account. The Sprint 3 form displayed its generic send-failure message; after handoff, the owner completed sign-in and the Preview `/admin` showed an authenticated Super Administrator session. The specific email/link cannot be independently attributed, and no second request was made. Do not share links or codes.
 - [ ] **OA-05 · P0 · Complete deployment-attributed runtime Supabase association.** Source uses the server-side `NEXT_PUBLIC_SUPABASE_URL`; read-only development logs show successful Node reads for published products and bulletins at `https://gmyjoupodijucedxhfgs.supabase.co` within seconds of a Sprint 3 Preview reload. Owner also confirms the Preview variable points to this project and no Production override is configured. Logs do not carry a Vercel deployment/branch identifier, so exact deployment attribution and absence of all possible Production access are not independently proven. Do not add a public diagnostic endpoint or expose keys. For full closure, inspect the selected Preview's server runtime configuration/logs in Vercel without copying values.
 
 ## C. Hosted acceptance testing approvals
@@ -40,3 +40,11 @@ Use this as the single return checklist. No secrets, passwords, authentication c
 ## Dependency order and rollback
 
 Complete OA-01 and OA-02 before OA-04/OA-05; complete OA-14 before any production setup; finish OA-11/OA-12/OA-13 and technical acceptance before OA-15. The existing Vercel Production branch is `release/production`; do not change its tracking or push to it as part of review. If a dashboard change was unintended, restore only the exact previous value and verify it before any redeployment. Never paste credentials into this checklist.
+
+## Sprint 3B authenticated read-only update (2026-12-06)
+
+The user completed staff authentication on the Sprint 3 branch Preview. The CMS showed the Super Administrator role, four recent content records (two archived development tests and two published products), one archived media record, and an empty inquiry queue. Expanding “More tools” showed the staff access and Super Administrator-only inquiry sections. No controls that create, edit, publish, delete, change roles, or retry email were used. Sampled CMS browser console logs contained no warnings or errors.
+
+This verifies the authorized Super Administrator's deployed CMS view only. Lower-role permissions and actions remain untested; request an approved development-only test account/plan before changing any role or account. OA-05 remains open because available Supabase logs lack Vercel deployment attribution. OA-03 remains open because no fresh unauthenticated protection test was performed.
+
+The reviewed development Auth logs show an `otp_disabled` response (HTTP 422) for the first authorized sign-in request. A later request had no logged error and the owner reached the CMS, but the session cannot be conclusively attributed to the first request. The login endpoint's old generic copy incorrectly implied an invite problem for this provider configuration error; a local, tested message mapping now directs staff to the administrator. No further email was sent or Auth setting changed. Before hosted lower-role/content testing, obtain the approvals listed in [the acceptance plan](./sprint-3b-hosted-acceptance-plan.md).
