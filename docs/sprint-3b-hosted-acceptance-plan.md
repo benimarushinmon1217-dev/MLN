@@ -48,3 +48,11 @@ After all role and cache checks, use the Administrator's authorized deletion con
 ## Completion evidence
 
 Attach the run manifest, HTTP results for allowed and denied actions, public route observations with timestamps, exact cleanup verification, and the final `git`/Preview commit used. Record any skipped tests and reason. This plan does not establish a privacy/retention policy or production readiness.
+
+## Executed on December 6, 2026
+
+The new Editor bulletin is `49e1bef3-61ff-4d12-8b48-3344beef1c2d`, slug `mln-qa-editor-ownership-20261206-run1`. The development database confirms the signed-in Editor owns it. Audit events on December 6 (UTC) show creation at 15:02:53, draft edit at 15:03:27, submission at 15:03:38 and a review edit returning it to draft at 15:03:50. The public detail page showed 404. HTTP write status codes were not captured. The Editor has completed the positive workflow.
+
+The original bulletin `0735a5d9-fb9b-4928-8e15-9b4f90fc5e86` remains archived. Its development audit events record scheduled unpublication for 13:23 UTC and a later scheduled publication for 13:28 UTC. The earlier hosted tests cover publication and removal. Request-by-request cache headers and regeneration latency remain unmeasured.
+
+The live assignments agree with the owner's later swap. Benima is Administrator, Film is Moderator, and the university account is Editor. The original owner is the permanent Super Administrator. Retain both bulletins and all three temporary identities until outstanding role and cache checks conclude. Cleanup has not occurred.

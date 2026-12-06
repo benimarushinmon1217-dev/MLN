@@ -59,3 +59,7 @@ Environment variable names were inspected; values are intentionally omitted:
 - Optional initial Super Administrator bootstrap: `MLN_INITIAL_SUPER_ADMIN_EMAIL`. Do not enable public sign-up.
 
 These names are a setup reference only. Do not paste secrets into this document, PR text, chat, or browser-visible fields.
+
+## December 6 review status
+
+Technical evidence is ready for an internal walkthrough. Management decisions remain open for official copy and claims, media rights, public contacts, content approvers, privacy and inquiry handling, infrastructure ownership and launch authority. Record decisions and approvers here after the review.

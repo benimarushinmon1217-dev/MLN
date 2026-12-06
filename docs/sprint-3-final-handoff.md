@@ -105,3 +105,21 @@ For this local-only source fix, revert its source commit on the Sprint 3 branch 
 - **Auth follow-up:** Development Auth logs identify one `otp_disabled`/HTTP 422 response. The app's old message inaccurately suggested an invite-account problem; a local response-mapping correction and regression test now identify temporary email sign-in configuration unavailability. A later request had no logged error, and the owner reached the CMS, but no evidence ties that session to the failed request. No extra email was sent.
 - **Database evidence:** successful server-side reads reached the development Supabase host during Preview activity and the owner confirms the Preview-only development variable scope. Available Supabase logs lack a deployment identifier, so independent deployment-attributed runtime proof remains a limitation.
 - **Acceptance plan:** [Sprint 3B hosted acceptance plan](./sprint-3b-hosted-acceptance-plan.md) records the minimal lower-role and synthetic content/media lifecycle/ISR procedure, run-specific generated IDs and paths, exact cleanup constraints, and required owner approvals. It has not been executed; no hosted writes or role changes occurred.
+
+## December 6 acceptance disposition
+
+| Area | Result |
+|---|---|
+| Workspace and deployment | PASS for application head 5e7bdd8 and its successful Vercel Preview check |
+| Development isolation | PASS for the Editor write observed in the named development project with matching slug, owner, timestamps and revision |
+| Role acceptance | PARTIAL. Editor positive workflow and staff/inquiry denials passed. Moderator and Administrator lifecycle passed. Full hosted mutation-denial evidence is outstanding. |
+| Publishing and cache | PARTIAL. Original audit trail confirms scheduled boundaries and archival. Fresh per-request cache headers, all listing/homepage transitions and deletion timing are outstanding. |
+| Security and engineering | PARTIAL. Existing role matrix and ownership tests passed. Dependency audit returned zero known vulnerabilities. Tracked-file scan found no matching private-key, GitHub-token or Supabase-secret patterns. |
+| Accessibility and responsive QA | PARTIAL. 112 viewport/theme checks and 16 axe scans passed. Screen reader and authenticated CMS scans remain open. |
+| Performance | PASS for the sampled local lab targets. See performance-audit.md. |
+| Public routes and SEO | PARTIAL. Representative HTTP smoke and metadata source review completed. Official content approval is pending. |
+| Inquiry and SMTP activation | DEFERRED by owner. All local contact inputs and submit controls were disabled. |
+| Cleanup | BLOCKED until remaining hosted role and cache tests conclude. Both authorized bulletins and temporary identities are retained. |
+| Management access and launch | BLOCKED on guest link validation and actual management decisions. Draft PR remains the review vehicle. |
+
+Proceed to production preparation only after management records its decisions and remaining technical gates are resolved.

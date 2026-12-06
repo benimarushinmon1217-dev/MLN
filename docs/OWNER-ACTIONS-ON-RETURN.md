@@ -48,3 +48,7 @@ The user completed staff authentication on the Sprint 3 branch Preview. The CMS 
 This verifies the authorized Super Administrator's deployed CMS view only. Lower-role permissions and actions remain untested; request an approved development-only test account/plan before changing any role or account. OA-05 remains open because available Supabase logs lack Vercel deployment attribution. OA-03 remains open because no fresh unauthenticated protection test was performed.
 
 The reviewed development Auth logs show an `otp_disabled` response (HTTP 422) for the first authorized sign-in request. A later request had no logged error and the owner reached the CMS, but the session cannot be conclusively attributed to the first request. The login endpoint's old generic copy incorrectly implied an invite problem for this provider configuration error; a local, tested message mapping now directs staff to the administrator. No further email was sent or Auth setting changed. Before hosted lower-role/content testing, obtain the approvals listed in [the acceptance plan](./sprint-3b-hosted-acceptance-plan.md).
+
+## December 6 owner actions
+
+For the management walkthrough, privately supply authorized guest access from the chosen Preview deployment's Share menu. Preserve existing roles and QA records for the remaining acceptance checks. Record official content, access ownership, privacy and launch decisions in the [management checklist](./management-approval-checklist.md).

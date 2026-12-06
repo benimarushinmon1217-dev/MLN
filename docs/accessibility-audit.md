@@ -25,3 +25,9 @@
 - Confirm reduced-motion behavior for every animated element and review video controls/captions.
 
 Do not claim WCAG 2.2 AA compliance until the remaining manual and automated checks are complete and documented.
+
+## December 6 browser results
+
+Headless Chrome on the local production build checked Home, About, Products, Services, Bulletin, Contact, staff login and the electric-current-correctors detail. At 320, 375, 390, 768, 1024, 1440 and 1920 px in light and dark themes, all 112 combinations fit the viewport horizontally. Axe ran at 1920 px in both themes with WCAG 2 A/AA, 2.1 AA and 2.2 AA tags and reported zero violations across 16 scans. Reduced motion was enabled during the sweep. At 375 px on Contact, first Tab focused “Skip to content” with a solid outline, Enter targeted `#main-content`, document language was English, and all eight form controls were disabled. Authenticated CMS axe, screen-reader and other-engine results remain open.
+
+The authenticated hosted Editor workspace switched between light and dark with zero horizontal overflow at the observed 841 px. The browser viewport override did not change the measured width, so the seven-width sweep applies only to the local routes.

@@ -517,3 +517,7 @@ This records the verification at the time of the original Chunks 16–25 review.
 - Read-only checks found the staff list contains only the current Super Administrator, no waiting inquiries, two published products visible publicly, and no public bulletin updates. Existing archived test content/media remained unchanged. Sampled browser console logs had no errors or warnings.
 - Fresh checks: lint, TypeScript, 19/19 tests, production build with a temporary HTTPS origin, `npm audit --audit-level=high` (0 vulnerabilities), and `git diff --check` all passed.
 - **Next incomplete phase:** lower-role live browser verification and mutation-based cache/ISR checks require separately authorized development writes. Direct inspection of Vercel runtime database environment, formal accessibility/Lighthouse, and production-mode ISR remain open. No additional email, hosted write, migration, production action, or member-system change occurred.
+
+## December 6 acceptance update
+
+Editor-owned create, edit, submit and revise passed on the protected Sprint 3 deployment. The saved revision was independently observed in development Supabase. [Hosted acceptance results](./sprint-3b-hosted-acceptance-plan.md), [three-run Lighthouse medians](./performance-audit.md) and [accessibility and responsive checks](./accessibility-audit.md) supersede earlier pending entries.

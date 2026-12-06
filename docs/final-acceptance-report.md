@@ -70,3 +70,7 @@ This plan is not authorization to run the test. Scheduled RLS visibility and pro
 ## Remaining requirements and next action
 
 Management should use [the approval checklist](./management-approval-checklist.md) to name content/legal/contact/privacy owners and approve source copy, public inquiry handling, retention, transactional mail, domain/hosting ownership, member-system boundaries, and the production release gate. Use [the CEO demo guide](./ceo-demo-guide.md) for a read-only Preview walkthrough. Keep PR #2 in draft until the runtime database association and the remaining acceptance items are resolved.
+
+## Sprint 3 checkpoint on December 6
+
+**PARTIAL.** Editor-owned editing and review passed. Moderator and Administrator publication and removal passed previously. Super Administrator workspace access was verified. Fresh local accessibility and performance results are in the linked Sprint 3 audits. Remaining gaps include the full hosted denial matrix, request-level cache timing, cleanup, management guest access and approval. See [current handoff](./sprint-3-final-handoff.md).

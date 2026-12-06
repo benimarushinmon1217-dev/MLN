@@ -43,3 +43,17 @@ The local optimized build had 60-second revalidation on public content routes. A
 ## Follow-up
 
 Repeat at least three Lighthouse runs per route using the same Chrome/Lighthouse versions and profile, and compare medians before treating score/TBT differences or the Home CLS sample as stable. Check the recorded Home layout-shift attribution with the generated Lighthouse report when available. Obtain protected Preview field or production real-user data only after deployment and database safety gates are separately cleared.
+
+## December 6 repeat samples
+
+Three runs per route on the existing optimized build at application commit `5e7bdd8`, using Lighthouse 13.7.0 with its default mobile simulation and installed headless Chrome on Windows loopback. CMS fetching was disabled for the local audit server. Other QA ran on the same workstation, so small timing differences are subject to host load. No performance code changed in this run.
+
+| Route | Performance / Accessibility / Best practices / SEO (medians) | Median LCP | Median CLS | TBT samples and median |
+|---|---|---:|---:|---|
+| Home | 99 / 100 / 96 / 100 | 923 ms | 0.031 | 114, 96, 88 ms (96 ms) |
+| Contact | 100 / 100 / 96 / 100 | 914 ms | 0 | 54, 121, 62 ms (62 ms) |
+| Staff login | 100 / 100 / 96 / 66 | 918 ms | 0 | 66, 73, 60 ms (66 ms) |
+
+The earlier 1,688 ms homepage TBT did not recur in these samples. These medians do not establish field performance.
+
+In the third Home sample, Lighthouse attributed 819 ms of main-thread work to style/layout and 449 ms to script evaluation. The longest observed task was 254 ms. These raw trace totals measure different intervals from simulated TBT.

@@ -67,3 +67,7 @@ The website is a review candidate, not a launch-ready public service. Several pa
 ## Production launch gate
 
 Production launch is **not ready or authorized**. Complete the company decisions in the approval checklist, verify Preview/runtime environment isolation, approve final copy and policies, complete lower-role and production-mode cache checks, resolve transactional email ownership and monitoring, obtain domain/hosting ownership, finish accessibility/performance validation, and receive explicit production deployment approval.
+
+## December 6 walkthrough update
+
+Use the protected review site. Show the mobile navigation and theme switch, open a product detail, then use an existing staff session to explain draft → review → publication. The Editor can revise a submission, which returns it to draft. Moderator and Administrator publication and archival were demonstrated with synthetic content. Show Contact with submission disabled. For management access, the Vercel owner can open the designated Preview deployment, select **Share**, create a shareable link and distribute it privately. Test in a private browser before the meeting. Keep staff demonstration access separate.
