@@ -13,7 +13,7 @@ The protected Sprint 2 Preview remains the CEO demonstration candidate. Main Pre
 
 ## B. Repository status
 
-The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, matching its remote. A fresh fetch confirmed `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58` with tag `v0.2.0-rc.1`; `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. No previous Sprint 3 PR was found before creating this handoff. Current commit/tree alignment and the new PR are to be filled after checkpoint and push.
+The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, matching its remote. The verified pushed checkpoint is `0e875fac3b02a43d07ce843880774934982f8e89` (source fix `5007b2d5ead0be238ebfe2d36137500b5e4e6ab9`, then documentation checkpoint). GitHub confirms the remote branch points there; the local tree was clean immediately after push. A fresh fetch confirmed `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58` with tag `v0.2.0-rc.1`; `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. Draft PR [#3](https://github.com/benimarushinmon1217-dev/MLN/pull/3) targets `main`, is open, unmerged, draft, and reported mergeable. A later documentation checkpoint may advance the branch; verify the live PR head before continuing.
 
 ## C. Implementation and documentation
 
@@ -31,13 +31,15 @@ The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, mat
 | `npm test` | PASS | 20/20 after adding inquiry readiness regression |
 | `npm run build` | PASS | Process-only HTTPS test origin; no persistent env change |
 | `npm audit --audit-level=high` | PASS | 0 vulnerabilities; registry request required the authorized network-enabled execution path |
-| `git diff --check` | PASS | Must rerun after final documentation/commit edits |
+| `git diff --check` | PASS | Passed after source and handoff edits |
 | Local production route smoke | PASS | Representative public/admin paths returned expected 200/404, titles, and H1; no authenticated hosted behavior implied |
+| Sprint 3 Preview | PASS | Vercel showed deployment `0e875fa` Ready in Preview; stable branch alias is [Sprint 3 Preview](https://mln-public-website-review-git-codex-sprint-3-ba4b92-helios-1217.vercel.app/) |
+| Hosted read-only page checks | PARTIAL | Sprint 3 Preview home/contact/admin/login and main Preview home/admin rendered. Review banner present; Sprint 3 contact controls disabled; admin locked; no console errors/warnings on sampled pages |
 | Inquiry inactive state | PASS | HTML had disabled controls and inactive notice; no inquiry submitted |
 | Local ISR observation | PARTIAL | `s-maxage=60`; local GETs observed STALE then HIT. No mutation-driven invalidation/scheduling tested |
 | Accessibility | PARTIAL | Markup/alt-attribute scan; no axe, contrast, keyboard, or screen-reader audit |
 | Performance | PARTIAL | Local PowerShell GET timings recorded in `performance-audit.md`; not Lighthouse or field measurements |
-| GitHub/Vercel seed check | PASS | Vercel status success for seed commit `edf8aaf`; no GitHub Actions workflow runs listed |
+| GitHub/Vercel | PASS | PR #3 is open/draft/mergeable; Vercel Ready for head `0e875fa`; no GitHub Actions workflow runs listed |
 | Supabase development project lookup | PASS | Read-only lookup confirmed `mln-public-website-dev` / `gmyjoupodijucedxhfgs` active |
 | Main Preview auth callback allowlist | BLOCKED | Supabase tool did not expose Auth URL Configuration; no hosted setting changed |
 | Runtime database association | BLOCKED | Prior owner configuration confirmation is not server-side runtime proof; no public diagnostic endpoint was added |
@@ -48,8 +50,8 @@ Before the source fix, the contact page warned users not to provide personal inf
 
 ## F. Deployment status
 
-- **Sprint 3 branch Preview:** Vercel status for the starting commit is success. The deployment for the final pushed commit must be checked after push.
-- **Main Preview:** owner/repository evidence identifies a Preview on merged `main`; it rendered publicly and `/admin` displayed the locked setup page. Authenticated main CMS and callback allowlist remain unverified.
+- **Sprint 3 branch Preview:** [Preview site](https://mln-public-website-review-git-codex-sprint-3-ba4b92-helios-1217.vercel.app/) is Vercel Environment **Preview**, status **Ready**, branch `codex/sprint-3-ceo-review`, commit `0e875fac3b02a43d07ce843880774934982f8e89`. Vercel showed the stable branch alias and a deployment-specific alias. Preview protection is owner-confirmed; an unauthenticated protection challenge was not independently tested.
+- **Main Preview:** the public home renders with the review banner; `/admin` shows `Setup required`, “Administration is locked,” and a staff sign-in link. Authenticated main CMS and callback allowlist remain unverified.
 - **CEO demo candidate:** [protected Sprint 2 Preview](https://mln-public-website-review-git-codex-sprint-2-beadf9-helios-1217.vercel.app/). Owner-confirmed protection remains distinct from a fresh independent protection test.
 - **Production branch:** `release/production` at `4234408505b13b161b87b924c87cabc1c6248c32`, confirmed by fetch. Production database/resources were not accessed. No deployment or promotion was performed.
 - **Development Supabase:** active project lookup confirms the development project. Preview-specific effective server runtime association remains unverified.
@@ -58,7 +60,7 @@ Before the source fix, the contact page warned users not to provide personal inf
 
 | Blocker | Reason / attempted safe check | Owner action | CEO demo | Production |
 |---|---|---|---|---|
-| Main Preview staff access | Existing session not available; Auth URL Configuration is not exposed to connected read-only API | OA-01/OA-02, then separately authorize one fresh email only if needed; complete OA-04/OA-05 | Does not block protected Sprint 2 demo | Blocks launch |
+| Main Preview staff access | No main Preview CMS session; Auth URL Configuration is not exposed to connected read-only API | OA-01/OA-02, then separately authorize one fresh email only if needed; complete OA-04/OA-05 | Does not block Sprint 2 demo | Blocks launch |
 | Preview runtime DB isolation | Owner previously confirmed settings, but deployed server association cannot be proved from safe public evidence | Verify in secure Vercel/runtime view without sharing keys (OA-01/OA-05) | Use existing demo only after owner protection/config check | Blocks launch |
 | Lower-role hosted QA | No lower-role hosted accounts; account/role mutation is prohibited | Approve bounded development test plan (OA-06) | Not required for read-only tour | Blocks full acceptance |
 | Hosted cache mutations | No mutation authorization in this Sprint 3 directive | Approve synthetic dev content/media test and cleanup (OA-07) | Not required for read-only tour | Blocks full cache acceptance |

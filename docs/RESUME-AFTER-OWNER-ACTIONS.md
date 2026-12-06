@@ -8,7 +8,10 @@ Continue MLN Sprint 3 from the existing repository and branch; do not restart or
 Repository: benimarushinmon1217-dev/MLN
 Branch: codex/sprint-3-ceo-review
 Latest verified source checkpoint: 5007b2d5ead0be238ebfe2d36137500b5e4e6ab9
-The documentation/handoff checkpoint may be a later commit; run `git status --short --branch` and `git rev-parse HEAD` and preserve the exact current tree before continuing.
+Latest verified pushed checkpoint at handoff: 0e875fac3b02a43d07ce843880774934982f8e89
+Draft PR #3: https://github.com/benimarushinmon1217-dev/MLN/pull/3
+Sprint 3 Preview alias: https://mln-public-website-review-git-codex-sprint-3-ba4b92-helios-1217.vercel.app/
+Before continuing, run `git status --short --branch` and `git rev-parse HEAD`; preserve the exact current tree and verify the live PR head because later handoff-only commits can advance it.
 Sprint 2 consolidated main baseline: abc9e23d488dc6ae8cda6ed0349157e3f2834b58
 Sprint 2 release tag: v0.2.0-rc.1 (do not change)
 Production branch: release/production at prior verified SHA 4234408505b13b161b87b924c87cabc1c6248c32

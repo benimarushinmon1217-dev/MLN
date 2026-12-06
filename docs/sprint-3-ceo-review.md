@@ -59,7 +59,7 @@ The production branch is `release/production`, last verified at `4234408505b13b1
 
 ## Sprint 3 operating record
 
-- **Engineering package:** local inactive-inquiry safety fix and regression are complete; follow-up evidence and limits are in [Sprint 3 final handoff](./sprint-3-final-handoff.md). Current remote source branch is still at the seed commit until the authorized changes are checkpointed and pushed.
+- **Engineering package:** inactive-inquiry safety fix and regression are complete; follow-up evidence and limits are in [Sprint 3 final handoff](./sprint-3-final-handoff.md). Draft [PR #3](https://github.com/benimarushinmon1217-dev/MLN/pull/3) is open and unmerged. Its Vercel Preview is [here](https://mln-public-website-review-git-codex-sprint-3-ba4b92-helios-1217.vercel.app/); it is not the designated CEO demo replacement until remaining auth/database/protection checks pass.
 - **Owner return:** use [OWNER-ACTIONS-ON-RETURN.md](./OWNER-ACTIONS-ON-RETURN.md), then the [resumption prompt](./RESUME-AFTER-OWNER-ACTIONS.md). No secrets should be shared.
 
 - **Demonstration:** pending CEO/management review.
