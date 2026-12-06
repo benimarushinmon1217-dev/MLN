@@ -1,5 +1,5 @@
 import { can, type CmsRole } from "./permissions";
-import { transitionContent, type ContentStatus, type WorkflowAction } from "./workflow";
+import { canEditContentItem, transitionContent, type ContentStatus, type WorkflowAction } from "./workflow";
 import { validateCmsContent } from "./content-validation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requestIsSameOrigin } from "@/lib/site-origin";
@@ -49,10 +49,11 @@ export async function updateCmsContent(request: Request, userId: string, role: C
   if (!parsed.ok) return parsed.response;
   const client = await createSupabaseServerClient();
   if (!client) return Response.json({ error: "CMS database is not configured." }, { status: 503, headers });
-  const { data: current, error: loadError } = await client.from("cms_content").select("id,status,publish_at,content_type").eq("id", id).maybeSingle();
+  const { data: current, error: loadError } = await client.from("cms_content").select("id,status,publish_at,content_type,created_by").eq("id", id).maybeSingle();
   if (loadError || !current) return Response.json({ error: "Content was not found." }, { status: 404, headers });
   if (!contentTypes.includes(current.content_type as (typeof contentTypes)[number])) return Response.json({ error: "Services are managed as static website content." }, { status: 409, headers });
   const status = current.status as ContentStatus;
+  if (!canEditContentItem(role, userId, current.created_by, status)) return Response.json({ error: "Your role cannot edit this content item." }, { status: 403, headers });
   let nextStatus: ContentStatus = status;
   if (parsed.data.action) {
     if (typeof parsed.data.action !== "string" || !workflowActions.includes(parsed.data.action as WorkflowAction)) return Response.json({ error: "Choose a valid workflow action." }, { status: 400, headers });

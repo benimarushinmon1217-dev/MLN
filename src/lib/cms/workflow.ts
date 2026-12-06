@@ -3,6 +3,16 @@ import { can, type CmsAction, type CmsRole } from "./permissions";
 export type ContentStatus = "draft" | "in_review" | "published" | "archived";
 export type WorkflowAction = "save_draft" | "submit" | "return_to_draft" | "publish" | "schedule_unpublish" | "archive";
 
+export function canEditContentItem(
+  role: CmsRole,
+  userId: string,
+  ownerId: string | null,
+  status: ContentStatus,
+): boolean {
+  if (role !== "content_editor") return true;
+  return ownerId === userId && (status === "draft" || status === "in_review");
+}
+
 const transitions: Record<ContentStatus, Partial<Record<WorkflowAction, { next: ContentStatus; permission: CmsAction }>>> = {
   draft: { save_draft: { next: "draft", permission: "content:edit" }, submit: { next: "in_review", permission: "content:submit" } },
   in_review: {

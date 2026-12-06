@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { can, CMS_ROLES, isCmsRole, type CmsAction, type CmsRole } from "../src/lib/cms/permissions";
-import { transitionContent } from "../src/lib/cms/workflow";
+import { canEditContentItem, transitionContent } from "../src/lib/cms/workflow";
 import { validateCmsContent } from "../src/lib/cms/content-validation";
 import { validateMediaMetadata } from "../src/lib/cms/media-policy";
 import { createCmsAuditEvent } from "../src/lib/cms/audit";
@@ -316,6 +316,15 @@ test("content lifecycle limits approval and publishing to authorized roles", () 
   assert.equal(transitionContent("published", "archive", "super_admin"), "archived");
   assert.equal(transitionContent("published", "schedule_unpublish", "moderator"), "published");
   assert.throws(() => transitionContent("archived", "publish", "super_admin"), /cannot perform/);
+});
+
+test("content editors can edit only their own drafts and review submissions", () => {
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "draft"), true);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "in_review"), true);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-2", "draft"), false);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "published"), false);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "archived"), false);
+  assert.equal(canEditContentItem("administrator", "admin-1", "editor-1", "published"), true);
 });
 
 test("CMS cache invalidation targets the homepage and matching public listing/detail routes", () => {
