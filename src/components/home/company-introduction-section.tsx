@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
 
@@ -8,7 +8,7 @@ export async function CompanyIntroductionSection() {
   const companyIntroduction = await getPublicContentSource().getCompanyIntroduction();
 
   return (
-    <Section className="company-introduction" id="about">
+    <StaticSection className="company-introduction" id="about">
       <Container className="company-introduction__grid">
         <SectionHeading
           description={companyIntroduction.description}
@@ -23,6 +23,6 @@ export async function CompanyIntroductionSection() {
           </ButtonLink>
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }

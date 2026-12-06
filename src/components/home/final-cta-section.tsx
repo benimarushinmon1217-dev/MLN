@@ -1,13 +1,13 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
 
 export async function FinalCtaSection() {
   const { finalCta } = await getPublicContentSource().getHomepage();
 
   return (
-    <Section className="final-cta">
+    <StaticSection className="final-cta">
       <Container className="final-cta__inner">
         <div className="final-cta__copy">
           <p className="section-heading__eyebrow">{finalCta.eyebrow}</p>
@@ -23,6 +23,6 @@ export async function FinalCtaSection() {
           </ButtonLink>
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }

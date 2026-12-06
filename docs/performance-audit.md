@@ -1,32 +1,45 @@
-# Sprint 3 Performance Audit
+# Sprint 3B Performance Audit
 
 **Date:** 2026-12-06 (Asia/Manila)
-**Build:** local optimized Next.js production build, Node `v24.15.0`, Next.js `16.4.6`
-**Overall:** PARTIAL — route/cache smoke evidence only; no Lighthouse or field metrics.
+**Status:** Local lab comparison completed; field performance and repeatability remain unverified.
 
-## Build and route evidence
+## Method
 
-The production build passed with a process-only `NEXT_PUBLIC_SITE_URL=https://www.mln.example.test`. The build reported the home, bulletin listing, product listing, and generated public details with **1 minute** revalidation.
+The supplied baseline was measured on local routes before the targeted changes. The post-change runs used Lighthouse CLI 13.7.0, Chrome headless, the optimized Next.js production build, mobile form factor with simulated throttling, and the same localhost environment and Lighthouse categories for `/`, `/contact`, and `/admin/login`. Build validation used a process-only `NEXT_PUBLIC_SITE_URL=https://mln.example`; no environment file was changed. The local origin was loopback. These are single-run laboratory samples, not production or field data. Lighthouse results vary between runs and the baseline notes supplied for this comparison did not include category scores, so no baseline values are claimed for Accessibility, Best Practices, or SEO.
 
-The local production server ran on IPv4 loopback port 3111. Read-only GETs returned 200 for the ten representative public/admin pages and 404 for a nonexistent page. Repeated local request elapsed times (single machine; not a controlled benchmark) were:
+## Before and after
 
-| Route | First observed GET | Warm GETs |
-|---|---:|---:|
-| `/` | 204 ms | 12 ms, 8 ms |
-| `/products` | 16 ms | 7 ms, 6 ms |
-| `/bulletin` | 13 ms | 5 ms, 6 ms |
-| `/products/electric-current-correctors` | 16 ms | 5 ms, 12 ms |
+| Route | State | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Home | Before | 46 | Not recorded | Not recorded | Not recorded | 8,104 ms | Not recorded | 1,962 ms |
+| Home | After | 73 | 100 | 96 | 100 | 924 ms | 0.031 | 1,688 ms |
+| Contact | Before | 74 | Not recorded | Not recorded | Not recorded | 3,496 ms | Not recorded | 658 ms |
+| Contact | After | 100 | 100 | 96 | 100 | 920 ms | 0 | 86 ms |
+| Admin login | Before | 83 | Not recorded | Not recorded | Not recorded | 931 ms | Not recorded | 692 ms |
+| Admin login | After | 100 | 100 | 96 | 66 | 933 ms | 0 | 82 ms |
 
-These measurements include local PowerShell HTTP overhead and are not LCP, FCP, or user-perceived latency. They must not be compared to Lighthouse or real-user results.
+The staff login route was not changed. Its score and TBT varied substantially between single runs, so the difference is treated as lab variance, not an improvement attributable to this work. The SEO score of 66 is expected for the private staff sign-in page and is not a public-page target.
 
-## ISR/cache observation
+## Trace findings and changes
 
-The home response exposed `Cache-Control: s-maxage=60, stale-while-revalidate=31535940`. After the cached response had passed its one-minute freshness window, a GET returned `x-nextjs-cache: STALE`; subsequent requests returned `HIT`. This is a local production-mode stale-while-revalidate observation. No content was mutated, so mutation-driven invalidation and scheduled publish/unpublish freshness remain unverified.
+- Before, the home LCP candidate was the hero heading inside an in-view Motion section. It began transparent and translated, delaying its visible paint. The contact LCP candidate was the contact information paragraph inside the same animated wrapper. The pre-change traces attributed about 1.9 seconds of home LCP render delay and 1.4 seconds on Contact to element rendering after the document response; these figures are specific to the observed trace.
+- Home and Contact used a client Motion wrapper for simple entrance effects. Those sections are now semantic server-rendered sections, removing that animation and its route-level Motion client work while preserving content and spacing. The design tradeoff is that those two routes no longer fade/slide sections into view.
+- The home hero video previously attempted unmuted autoplay with JavaScript and loaded metadata on initial view. Browsers blocked that autoplay, while the 5.08 MB video remained a costly resource. It now uses native controls without autoplay and `preload="none"`; playback remains available on user action. The existing 822×462 poster was converted to a visually checked WebP derivative at the same dimensions, reducing the poster from about 807 KB to about 89 KB. This keeps the image composition while reducing transfer size.
+- After changes, traces showed less script evaluation and smaller unused-JavaScript opportunities on Home and Contact. The Home LCP candidate remains the hero heading. Contact’s initial script and blocking time fell substantially in the measured sample.
+- Font review found `next/font` with `display: "swap"` and no font preload. The observed LCP delay was attributed to animated content visibility and client execution; the font trace was not identified as the main cause. The Home CLS sample has no confirmed element attribution.
 
-## Unavailable metrics
+## Interpretation and limits
 
-Lighthouse CLI and a usable local Chrome/Playwright driver were not present. No standardized Performance, Accessibility, Best Practices, or SEO scores; LCP, CLS, TBT, FCP, Speed Index, INP, transfer-size profile, or field data were obtained. Do not infer these from response times.
+Home’s LCP improved by 7,180 ms and Contact by 2,576 ms in these samples. Their TBT changed by −274 ms and −572 ms respectively. Home CLS measured 0.031 after the change; this is below the commonly used 0.1 “good” threshold, but no comparable baseline CLS was recorded and no repeat sample was available. Treat it as a follow-up signal, not a confirmed regression or a stable result. Contact and Admin login both measured CLS 0.
+
+The Lighthouse CLI repeat attempt could not be started in the current execution context: Windows returned “The user name or password is incorrect” while launching the hidden local server, before Lighthouse ran. Therefore the post-change values above are the previously completed runs, not a fresh repeat. No field LCP, INP, or CLS data is available. Lighthouse scores are directional and must not be interpreted as real-user performance or a guarantee across devices, networks, or Vercel Preview.
+
+No formal axe-core or WCAG audit is claimed here. Automated category scores do not establish WCAG conformance.
+
+## Existing production-mode cache observation
+
+The local optimized build had 60-second revalidation on public content routes. A read-only observation showed a stale-while-revalidate response after the freshness window and a later cache hit. No content mutation was performed during that observation, so cache invalidation and scheduled visibility remain covered only by the existing hosted acceptance plan, not by this performance audit.
 
 ## Follow-up
 
-Run Lighthouse on a protected, representative Preview using an approved browser; record tool version, throttling profile, route, date, and full metrics. Review image/video transfer sizes and client bundle composition before making optimization changes. Production performance and real-user metrics require an approved owned production environment and monitoring setup.
+Repeat at least three Lighthouse runs per route using the same Chrome/Lighthouse versions and profile, and compare medians before treating score/TBT differences or the Home CLS sample as stable. Check the recorded Home layout-shift attribution with the generated Lighthouse report when available. Obtain protected Preview field or production real-user data only after deployment and database safety gates are separately cleared.

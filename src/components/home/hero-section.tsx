@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { PromoVideo } from "./promo-video";
 
@@ -8,7 +8,7 @@ export async function HeroSection() {
   const { hero } = await getPublicContentSource().getHomepage();
 
   return (
-    <Section className="hero-section" id="home">
+    <StaticSection className="hero-section" id="home">
       <Container className="hero-section__grid">
         <div className="hero-section__copy">
           <p className="section-heading__eyebrow">{hero.eyebrow}</p>
@@ -30,6 +30,6 @@ export async function HeroSection() {
           </div>
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }

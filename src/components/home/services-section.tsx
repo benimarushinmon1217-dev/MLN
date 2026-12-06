@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
 import { ServiceCard } from "./service-card";
@@ -14,7 +14,7 @@ export async function ServicesSection() {
   const sectionContent = homepage.services;
 
   return (
-    <Section className="services-section" id="services">
+    <StaticSection className="services-section" id="services">
       <Container>
         <div className="services-section__heading">
           <SectionHeading
@@ -34,6 +34,6 @@ export async function ServicesSection() {
           </ButtonLink>
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }
