@@ -25,6 +25,7 @@
     "src/lib/cms/content-api.ts",
     "src/lib/cms/audit.ts",
     "src/lib/inquiries/validation.ts",
+    "src/lib/inquiries/form-state.ts",
     "src/lib/inquiries/handler.ts"
   ]
 }

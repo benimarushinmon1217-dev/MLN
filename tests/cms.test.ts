@@ -8,6 +8,7 @@ import { createCmsAuditEvent } from "../src/lib/cms/audit";
 import { matchesSignature } from "../src/lib/cms/file-signature";
 import { createInquiryHandler, getTrustedClientAddress } from "../src/lib/inquiries/handler";
 import { parseInquiryInput } from "../src/lib/inquiries/validation";
+import { canAcceptInquiryForm } from "../src/lib/inquiries/form-state";
 import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
 import { NotificationDeliveryUncertainError, retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
 import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
@@ -327,6 +328,13 @@ test("inquiry input is normalized and invalid or unconsented input is rejected",
   assert.equal(parseInquiryInput({ ...valid.data, consent: false }).errors.consent, "Please read and accept the privacy notice.");
   assert.ok(parseInquiryInput({ ...valid.data, email: "not-an-email" }).errors.email);
   assert.ok(parseInquiryInput({ ...valid.data, message: "x".repeat(5001) }).errors.message);
+});
+
+test("inquiry form accepts data only while the service, approved notice, and request are ready", () => {
+  assert.equal(canAcceptInquiryForm({ active: false, hasApprovedPrivacyNotice: false, sending: false }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: false, sending: false }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: true, sending: true }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: true, sending: false }), true);
 });
 
 test("inquiry endpoint enforces configuration, origin, server validation, spam checks and rate limits", async () => {

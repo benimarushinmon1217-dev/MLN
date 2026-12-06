@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { INQUIRY_CATEGORIES, type InquiryCategory } from "@/lib/inquiries/validation";
+import { canAcceptInquiryForm } from "@/lib/inquiries/form-state";
 
 type FormFields = {
   name: string;
@@ -46,6 +47,11 @@ export function ContactInquiryForm({
   const [status, setStatus] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [sending, setSending] = useState(false);
   const requestId = useRef("");
+  const fieldsDisabled = !canAcceptInquiryForm({
+    active,
+    hasApprovedPrivacyNotice: Boolean(privacyNotice),
+    sending,
+  });
 
   function updateField<K extends keyof FormFields>(field: K, value: FormFields[K]) {
     setFields((current) => ({ ...current, [field]: value }));
@@ -57,6 +63,8 @@ export function ContactInquiryForm({
     event.preventDefault();
     setStatus(null);
 
+    if (!canAcceptInquiryForm({ active, hasApprovedPrivacyNotice: Boolean(privacyNotice), sending })) return;
+
     const nextErrors: FieldErrors = {};
     if (!fields.name.trim() || fields.name.length > 120) nextErrors.name = "Enter a name up to 120 characters.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim()) || fields.email.length > 254) nextErrors.email = "Enter a valid email address.";
@@ -66,7 +74,7 @@ export function ContactInquiryForm({
     if (privacyNotice && !fields.consent) nextErrors.consent = "Please read and accept the privacy notice.";
     setErrors(nextErrors);
 
-    if (Object.keys(nextErrors).length > 0 || !active || !privacyNotice) return;
+    if (Object.keys(nextErrors).length > 0) return;
 
     requestId.current ||= crypto.randomUUID();
     setSending(true);
@@ -122,22 +130,22 @@ export function ContactInquiryForm({
 
       <div className="contact-form__field">
         <label htmlFor="contact-name">Name</label>
-        <input autoComplete="name" id="contact-name" name="name" maxLength={120} onChange={(event) => updateField("name", event.target.value)} required aria-describedby={errors.name ? "contact-name-error" : undefined} aria-invalid={Boolean(errors.name)} value={fields.name} />
+        <input autoComplete="name" disabled={fieldsDisabled} id="contact-name" name="name" maxLength={120} onChange={(event) => updateField("name", event.target.value)} required aria-describedby={errors.name ? "contact-name-error" : undefined} aria-invalid={Boolean(errors.name)} value={fields.name} />
         {errors.name ? <span className="contact-form__field-error" id="contact-name-error">{errors.name}</span> : null}
       </div>
       <div className="contact-form__field">
         <label htmlFor="contact-email">Email</label>
-        <input autoComplete="email" id="contact-email" name="email" maxLength={254} onChange={(event) => updateField("email", event.target.value)} required aria-describedby={errors.email ? "contact-email-error" : undefined} aria-invalid={Boolean(errors.email)} type="email" value={fields.email} />
+        <input autoComplete="email" disabled={fieldsDisabled} id="contact-email" name="email" maxLength={254} onChange={(event) => updateField("email", event.target.value)} required aria-describedby={errors.email ? "contact-email-error" : undefined} aria-invalid={Boolean(errors.email)} type="email" value={fields.email} />
         {errors.email ? <span className="contact-form__field-error" id="contact-email-error">{errors.email}</span> : null}
       </div>
       <div className="contact-form__field">
         <label htmlFor="contact-number">Contact number</label>
-        <input autoComplete="tel" id="contact-number" name="contactNumber" maxLength={40} onChange={(event) => updateField("contactNumber", event.target.value)} required aria-describedby={errors.contactNumber ? "contact-number-error" : undefined} aria-invalid={Boolean(errors.contactNumber)} type="tel" value={fields.contactNumber} />
+        <input autoComplete="tel" disabled={fieldsDisabled} id="contact-number" name="contactNumber" maxLength={40} onChange={(event) => updateField("contactNumber", event.target.value)} required aria-describedby={errors.contactNumber ? "contact-number-error" : undefined} aria-invalid={Boolean(errors.contactNumber)} type="tel" value={fields.contactNumber} />
         {errors.contactNumber ? <span className="contact-form__field-error" id="contact-number-error">{errors.contactNumber}</span> : null}
       </div>
       <div className="contact-form__field">
         <label htmlFor="contact-category">Inquiry category</label>
-        <select id="contact-category" name="category" onChange={(event) => updateField("category", event.target.value as FormFields["category"])} required aria-describedby={errors.category ? "contact-category-error" : undefined} aria-invalid={Boolean(errors.category)} value={fields.category}>
+        <select disabled={fieldsDisabled} id="contact-category" name="category" onChange={(event) => updateField("category", event.target.value as FormFields["category"])} required aria-describedby={errors.category ? "contact-category-error" : undefined} aria-invalid={Boolean(errors.category)} value={fields.category}>
           <option value="">Choose a category</option>
           {INQUIRY_CATEGORIES.map((category) => <option key={category} value={category}>{categoryLabels[category]}</option>)}
         </select>
@@ -145,21 +153,21 @@ export function ContactInquiryForm({
       </div>
       <div className="contact-form__field">
         <label htmlFor="contact-message">Message</label>
-        <textarea id="contact-message" name="message" maxLength={5000} onChange={(event) => updateField("message", event.target.value)} required aria-describedby={errors.message ? "contact-message-error" : undefined} aria-invalid={Boolean(errors.message)} rows={6} value={fields.message} />
+        <textarea disabled={fieldsDisabled} id="contact-message" name="message" maxLength={5000} onChange={(event) => updateField("message", event.target.value)} required aria-describedby={errors.message ? "contact-message-error" : undefined} aria-invalid={Boolean(errors.message)} rows={6} value={fields.message} />
         {errors.message ? <span className="contact-form__field-error" id="contact-message-error">{errors.message}</span> : null}
       </div>
 
       <div className="contact-form__honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field blank</label>
-        <input autoComplete="off" id="contact-website" name="website" onChange={(event) => updateField("website", event.target.value)} tabIndex={-1} value={fields.website} />
+        <input autoComplete="off" disabled={fieldsDisabled} id="contact-website" name="website" onChange={(event) => updateField("website", event.target.value)} tabIndex={-1} value={fields.website} />
       </div>
 
       <label className="contact-form__consent">
-        <input checked={fields.consent} disabled={!active || !privacyNotice || sending} onChange={(event) => updateField("consent", event.target.checked)} type="checkbox" />
+        <input checked={fields.consent} disabled={fieldsDisabled} onChange={(event) => updateField("consent", event.target.checked)} type="checkbox" />
         <span>I have read the privacy notice and consent to MLN using these details to respond to my inquiry.</span>
       </label>
       {errors.consent ? <span className="contact-form__field-error" role="alert">{errors.consent}</span> : null}
-      <button className="button button--primary contact-form__submit" disabled={!active || !privacyNotice || sending} type="submit">
+      <button className="button button--primary contact-form__submit" disabled={fieldsDisabled} type="submit">
         {sending ? "Sending…" : "Submit inquiry"}
       </button>
       {status ? <p className={`contact-form__status contact-form__status--${status.kind}`} role={status.kind === "error" ? "alert" : "status"}>{status.text}</p> : null}
