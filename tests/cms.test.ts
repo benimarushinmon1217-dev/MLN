@@ -15,6 +15,17 @@ import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
 import { resolveApprovedSiteOrigin, resolveCmsAuthRedirectOrigin } from "../src/lib/site-origin-core";
 import { createCmsAuthCallbackDestination, exchangeCmsAuthCode } from "../src/lib/cms/auth-callback";
 import { isCmsSetupComplete } from "../src/lib/cms/setup-status";
+import { mapCmsAuthLoginError } from "../src/lib/cms/auth-login-error";
+
+test("staff sign-in explains disabled email OTP without leaking provider details", () => {
+  assert.deepEqual(mapCmsAuthLoginError("otp_disabled"), {
+    status: 503,
+    error: "Staff email sign-in is temporarily unavailable. Ask the MLN administrator to check email link sign-in configuration.",
+  });
+  assert.equal(mapCmsAuthLoginError("over_email_send_rate_limit").status, 429);
+  assert.match(mapCmsAuthLoginError("user_not_found").error, /invited CMS staff account/);
+  assert.equal(mapCmsAuthLoginError("otp_disabled").error.includes("otp_disabled"), false);
+});
 
 test("admin setup state reflects the server-side CMS configuration", () => {
   const configured = {
