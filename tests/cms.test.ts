@@ -14,6 +14,20 @@ import { NotificationDeliveryUncertainError, retryNotification, type RetryableIn
 import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
 import { resolveApprovedSiteOrigin, resolveCmsAuthRedirectOrigin } from "../src/lib/site-origin-core";
 import { createCmsAuthCallbackDestination, exchangeCmsAuthCode } from "../src/lib/cms/auth-callback";
+import { isCmsSetupComplete } from "../src/lib/cms/setup-status";
+
+test("admin setup state reflects the server-side CMS configuration", () => {
+  const configured = {
+    MLN_PUBLIC_CMS_ENABLED: "true",
+    NEXT_PUBLIC_SUPABASE_URL: "https://gmyjoupodijucedxhfgs.supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-test-key",
+    SUPABASE_SECRET_KEY: "secret-test-key",
+  };
+  assert.equal(isCmsSetupComplete(configured), true);
+  assert.equal(isCmsSetupComplete({ ...configured, SUPABASE_SECRET_KEY: "" }), false);
+  assert.equal(isCmsSetupComplete({ ...configured, MLN_PUBLIC_CMS_ENABLED: "false" }), false);
+  assert.equal(isCmsSetupComplete({ ...configured, NEXT_PUBLIC_SUPABASE_URL: "https://user@supabase.example" }), false);
+});
 
 test("Preview CMS auth redirects prefer the stable Vercel branch URL", () => {
   assert.equal(resolveCmsAuthRedirectOrigin({

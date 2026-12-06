@@ -5,6 +5,7 @@ import { AdminCmsWorkspace } from "@/components/admin/admin-cms-workspace";
 import { AdminStaffManagement } from "@/components/admin/admin-staff-management";
 import { AdminSignOutButton } from "@/components/admin/admin-sign-out-button";
 import { AdminInquiriesWorkspace } from "@/components/admin/admin-inquiries-workspace";
+import { isCmsSetupComplete } from "@/lib/cms/setup-status";
 
 export const metadata: Metadata = { title: "CMS administration", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -24,6 +25,12 @@ const roles = [
 
 export default async function AdminPage() {
   const session = await getCmsSession();
+  const setupComplete = isCmsSetupComplete({
+    MLN_PUBLIC_CMS_ENABLED: process.env.MLN_PUBLIC_CMS_ENABLED,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  });
 
   if (session) {
     return (
@@ -51,7 +58,7 @@ export default async function AdminPage() {
       <div className="admin-page__container">
         <div className="admin-page__topline">
           <p className="admin-page__eyebrow">Modern Life Network <span aria-hidden="true">/</span> Content management</p>
-          <span className="admin-page__status"><span aria-hidden="true" />Setup required</span>
+          <span className="admin-page__status"><span aria-hidden="true" />{setupComplete ? "Staff sign-in required" : "Setup required"}</span>
         </div>
 
         <div className="admin-page__hero">
@@ -60,9 +67,11 @@ export default async function AdminPage() {
             <h1 id="admin-title">A clear home for MLN’s public story.</h1>
             <p className="admin-page__lead">Manage approved bulletins, products, and media through a careful review and publishing workflow. Services remain fixed on the website.</p>
             <div className="admin-page__actions">
-              <a className="admin-page__primary-link" href="#setup">View setup requirements <span aria-hidden="true">↓</span></a>
+              {setupComplete
+                ? <Link className="admin-page__primary-link" href="/admin/login">Staff sign in <span aria-hidden="true">→</span></Link>
+                : <a className="admin-page__primary-link" href="#setup">View setup requirements <span aria-hidden="true">↓</span></a>}
               <Link className="admin-page__secondary-link" href="/">Return to public website</Link>
-              <Link className="admin-page__secondary-link" href="/admin/login">Staff sign in</Link>
+              {!setupComplete ? <Link className="admin-page__secondary-link" href="/admin/login">Staff sign in</Link> : null}
             </div>
           </div>
 
@@ -70,7 +79,9 @@ export default async function AdminPage() {
             <div className="admin-page__lock-icon" aria-hidden="true"><span /></div>
             <p className="admin-page__card-eyebrow">PROTECTED WORKSPACE</p>
             <h2>Administration is locked</h2>
-            <p>Sign-in is available only to staff invited to the MLN CMS. No member account or password is collected here.</p>
+            <p>{setupComplete
+              ? "Staff sign-in is configured for this deployment. Sign in with an invited MLN CMS account to open the workspace."
+              : "Sign-in is available only to staff invited to the MLN CMS. No member account or password is collected here."}</p>
             <div className="admin-page__access-foot"><span className="admin-page__pulse" />No CMS access is active</div>
           </aside>
         </div>
@@ -80,7 +91,9 @@ export default async function AdminPage() {
             <p className="admin-page__kicker">WORKSPACE PREVIEW</p>
             <h2>Designed around the content you manage</h2>
           </div>
-          <p>These areas open after the MLN-owned CMS is configured.</p>
+          <p>{setupComplete
+            ? "Sign in with an invited staff account to access these areas."
+            : "These areas open after the MLN-owned CMS is configured."}</p>
         </div>
 
 
@@ -125,15 +138,23 @@ export default async function AdminPage() {
           <div className="admin-page__setup-heading">
             <span className="admin-page__setup-mark" aria-hidden="true">!</span>
             <div>
-              <p className="admin-page__kicker">BEFORE THIS PORTAL CAN OPEN</p>
-              <h2 id="setup-title">MLN-owned setup is required.</h2>
-              <p>These choices belong to MLN and its IT team. The portal stays locked until they are approved and configured.</p>
+              <p className="admin-page__kicker">{setupComplete ? "BEFORE PUBLIC LAUNCH" : "BEFORE THIS PORTAL CAN OPEN"}</p>
+              <h2 id="setup-title">{setupComplete ? "Company approvals still guide publication." : "MLN-owned setup is required."}</h2>
+              <p>{setupComplete
+                ? "The staff workspace is configured for this deployment. MLN still needs to approve the official public content, media rights, publishing workflow, and inquiry privacy decisions before launch."
+                : "These choices belong to MLN and its IT team. The portal stays locked until they are approved and configured."}</p>
             </div>
           </div>
           <ol className="admin-page__requirements">
-            <li><span>01</span><div><strong>Set up MLN-owned Supabase</strong><p>Create the project, select its region, assign technical ownership, and configure approved project keys and recovery.</p></div></li>
-            <li><span>02</span><div><strong>Configure staff sign-in and mail</strong><p>Keep sign-ups disabled, approve invitation email delivery, confirm callback origins, and decide whether MFA is required.</p></div></li>
-            <li><span>03</span><div><strong>Approve inquiries and publishing</strong><p>Set the company inbox, privacy notice and retention, then approve staff roles, media rights, review rules, and schedule behavior.</p></div></li>
+            {setupComplete ? <>
+              <li><span>01</span><div><strong>Approve official content and media use</strong><p>Confirm public copy, product and service claims, images, rights, credits, and alternative text.</p></div></li>
+              <li><span>02</span><div><strong>Approve staff roles and publishing rules</strong><p>Confirm who may review, publish, schedule, and manage CMS access.</p></div></li>
+              <li><span>03</span><div><strong>Approve inquiry handling and privacy</strong><p>Name the business contact and approve the privacy notice and retention process before enabling inquiries.</p></div></li>
+            </> : <>
+              <li><span>01</span><div><strong>Set up MLN-owned Supabase</strong><p>Create the project, select its region, assign technical ownership, and configure approved project keys and recovery.</p></div></li>
+              <li><span>02</span><div><strong>Configure staff sign-in and mail</strong><p>Keep sign-ups disabled, approve invitation email delivery, confirm callback origins, and decide whether MFA is required.</p></div></li>
+              <li><span>03</span><div><strong>Approve inquiries and publishing</strong><p>Set the company inbox, privacy notice and retention, then approve staff roles, media rights, review rules, and schedule behavior.</p></div></li>
+            </>}
           </ol>
           <p className="admin-page__boundary">Member accounts, private data, dashboards, and sign-in remain with MLN IT’s existing member system.</p>
         </section>

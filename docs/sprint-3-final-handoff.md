@@ -82,6 +82,14 @@ Estimated owner participation for immediate configuration checks is about 15–3
 
 Upon owner return, complete OA-01 and OA-02 together in Vercel/Supabase, then choose whether to authorize a single staff sign-in email for the main Preview. Keep the protected Sprint 2 Preview as the demo target until runtime association and authenticated read-only checks are verified. Use the ready-to-paste prompt in [RESUME-AFTER-OWNER-ACTIONS.md](./RESUME-AFTER-OWNER-ACTIONS.md) afterward.
 
+## Sprint 3B runtime acceptance update (2026-12-06)
+
+The owner has since confirmed the Preview-scoped CMS/Supabase variables and exact Auth callbacks for the Sprint 2, main, and Sprint 3 stable Preview aliases. Safe no-code callback requests to each deployment returned to that same origin's `/admin?auth=failed`; these do not consume auth codes or send email. Successful Node reads for public bulletin/product rows were logged by the development project within seconds of a Sprint 3 Preview reload, corroborating development database use. Those log rows do not identify the Vercel branch, so OA-05 remains open for deployment-attributed confirmation.
+
+No current CMS staff session was active on Main or Sprint 3. The Sprint 3 sign-in page rendered; no email was requested. A fresh link remains subject to separate user authorization. Main and Sprint 3 pages were loaded in an existing browser session, so Vercel protection was not independently tested as a fresh visitor. The anonymous Admin fallback's fixed “Setup required” label was confirmed misleading for the owner-configured Preview; the local conditional status/copy fix and regression are implemented and passed 21/21 tests. Its deployed result remains unverified until a new Preview is available.
+
+The Sprint 3 homepage spot check found no horizontal overflow at 320px, mobile navigation and theme toggling worked, and all meaningful homepage images had descriptive alt text; one empty alt is decorative. Sampled console logs had no warnings/errors. Formal Lighthouse/axe, contrast, keyboard, and screen-reader audits remain unavailable; no metrics or WCAG claim is made. No hosted writes, staff-role changes, email, inquiry submission, or production access occurred.
+
 ## Rollback
 
 For this local-only source fix, revert its source commit on the Sprint 3 branch if an approved review finds a defect; no database or hosted rollback is needed. Never use the production rollback runbook without separate production authorization. See [rollback runbook](./rollback-runbook.md) for planning only.
