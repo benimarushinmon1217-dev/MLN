@@ -71,3 +71,10 @@ Production launch is **not ready or authorized**. Complete the company decisions
 ## December 6 walkthrough update
 
 Use the protected review site. Show the mobile navigation and theme switch, open a product detail, then use an existing staff session to explain draft → review → publication. The Editor can revise a submission, which returns it to draft. Moderator and Administrator publication and archival were demonstrated with synthetic content. Show Contact with submission disabled. For management access, the Vercel owner can open the designated Preview deployment, select **Share**, create a shareable link and distribute it privately. Test in a private browser before the meeting. Keep staff demonstration access separate.
+
+## 10–15 minute CEO walkthrough
+
+1. **3 minutes.** Open the protected main Preview and show Home, About, Products, Services and Bulletin. Point out the review banner and check navigation at a phone width.
+2. **4 minutes.** Open the staff workspace in an authorized session. Use recorded QA evidence to explain who can create, revise, review, publish, schedule and archive a bulletin. Keep the live workflow read-only.
+3. **2 minutes.** Show Contact with disabled submission controls. Explain that staff sign-in still protects the CMS and share the local performance results as lab measurements.
+4. **3–6 minutes.** Record decisions on official content and media rights, contact details, company ownership of infrastructure, staff roles, privacy, backups and launch authority in the management approval checklist.

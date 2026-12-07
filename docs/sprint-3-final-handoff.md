@@ -131,3 +131,20 @@ GitHub merged PR #3 into `main` as `82aa2af2bc31ef08064d301cf3649cd05d34b74a`. T
 Vercel tracked `release/production` for Production and all unassigned branches for Preview. Deployment `HMmu9nAVKKnxi2V8nV3ipxZ2r48i` was Ready in Preview for the merge commit. The [main Preview](https://mln-public-website-review-git-main-helios-1217.vercel.app) rendered Home, Products, Bulletin, and Contact with the review banner. The CMS required staff sign-in and its content API rejected the browser session as unauthorized. An authenticated staff workflow on this deployment still requires a staff session for this hostname.
 
 Formal acceptance remains partial. Keep the Sprint 3 source branch and its Preview for the remaining hosted role and cache tests. Exact record cleanup follows those checks. Management guest access and sign-off remain open.
+
+## December 7 closeout checkpoint
+
+- **Repository — PASS.** PR #3 merged at 82aa2af2bc31ef08064d301cf3649cd05d34b74a. PR #4 merged at 0b7b1bfd62d47441f286a4ada43e56677510b363, verified against GitHub. Local main matches origin/main. Vercel showed the latter commit Ready in Preview. Production tracking still points to release/production at 4234408505b13b161b87b924c87cabc1c6248c32.
+- **Main Preview — PARTIAL.** The successful deployment for the main merge rendered Home, Products, Services, Bulletin and Contact with the review banner. All eight Contact form controls were disabled. The CMS displayed Staff sign-in required and its content API returned Unauthorized. Authenticated main CMS verification needs an authorized staff session on that hostname.
+- **Hosted authorization and cache — PARTIAL.** Prior Editor, Moderator and Administrator successes and staff/inquiry denials remain valid for the tested deployment. Earlier Super Administrator workspace access remains recorded. Both authorized QA detail routes rendered 404 at 01:39:25–27 UTC on December 7, and neither item appeared in the listing or on Home. This sampled hidden-state visibility. Live mutation-denial and scheduled-boundary cache-header evidence remain incomplete.
+- **Accessibility — PARTIAL.** The authenticated Sprint 3 Editor page fit 390, 768 and 1440 px without horizontal overflow. All 12 sampled fields had associated labels and keyboard activation of the skip link reached the main content. Screen-reader, additional engine, dialog and error announcement checks remain open.
+- **Cleanup — BLOCKED.** Both exact-ID QA bulletins and the temporary Editor, Moderator and Administrator identities remain available for the outstanding checks.
+- **Management — PARTIAL.** The walkthrough is ready for an internal reviewer with authorized Preview access. Guest-link validation and management sign-off remain open. Inquiry activation is deferred. Production launch and Sprint 4 implementation require separate approval.
+
+### Closeout resumption
+
+The latest main Preview still requires staff sign-in and rejected unauthenticated content API access. Home and Bulletin omitted both QA titles, and both synthetic detail routes rendered 404. Browser navigation verified visibility only. Mutation responses, cache headers and scheduled convergence remain outstanding.
+
+The available Sprint 3 browser session was the temporary Content Editor. No authenticated staff session was available on the main Preview. Use separate browser profiles for the existing permanent Super Administrator, temporary Administrator, temporary Moderator and temporary Editor to preserve sessions. Both QA bulletins and all three temporary identities are retained until the outstanding checks finish.
+
+The application tree is unchanged from the preceding verification. The previous lint, TypeScript, 23 tests, production build and dependency audit remain applicable. Management guest-link testing awaits the owner-managed link. The internal walkthrough can use protected Preview access and recorded staff workflow evidence.
