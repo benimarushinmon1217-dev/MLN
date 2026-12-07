@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
 import { ProductCard } from "./product-card";
@@ -14,7 +14,7 @@ export async function ProductsSection() {
   const sectionContent = homepage.products;
 
   return (
-    <Section className="products-section" id="products">
+    <StaticSection className="products-section" id="products">
       <Container>
         <div className="products-section__heading">
           <SectionHeading
@@ -34,6 +34,6 @@ export async function ProductsSection() {
           </ButtonLink>
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }

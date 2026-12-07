@@ -1,18 +1,44 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { can, CMS_ROLES, isCmsRole, type CmsAction, type CmsRole } from "../src/lib/cms/permissions";
-import { transitionContent } from "../src/lib/cms/workflow";
+import { canEditContentItem, transitionContent } from "../src/lib/cms/workflow";
 import { validateCmsContent } from "../src/lib/cms/content-validation";
 import { validateMediaMetadata } from "../src/lib/cms/media-policy";
 import { createCmsAuditEvent } from "../src/lib/cms/audit";
 import { matchesSignature } from "../src/lib/cms/file-signature";
 import { createInquiryHandler, getTrustedClientAddress } from "../src/lib/inquiries/handler";
 import { parseInquiryInput } from "../src/lib/inquiries/validation";
+import { canAcceptInquiryForm } from "../src/lib/inquiries/form-state";
 import { createAdminInquiryRetryHandler } from "../src/lib/inquiries/admin-retry-handler";
 import { NotificationDeliveryUncertainError, retryNotification, type RetryableInquiry } from "../src/lib/inquiries/retry-state-machine";
 import { createPublicContentRevalidator } from "../src/lib/cms/public-cache";
 import { resolveApprovedSiteOrigin, resolveCmsAuthRedirectOrigin } from "../src/lib/site-origin-core";
 import { createCmsAuthCallbackDestination, exchangeCmsAuthCode } from "../src/lib/cms/auth-callback";
+import { isCmsSetupComplete } from "../src/lib/cms/setup-status";
+import { mapCmsAuthLoginError } from "../src/lib/cms/auth-login-error";
+
+test("staff sign-in explains disabled email OTP without leaking provider details", () => {
+  assert.deepEqual(mapCmsAuthLoginError("otp_disabled"), {
+    status: 503,
+    error: "Staff email sign-in is temporarily unavailable. Ask the MLN administrator to check email link sign-in configuration.",
+  });
+  assert.equal(mapCmsAuthLoginError("over_email_send_rate_limit").status, 429);
+  assert.match(mapCmsAuthLoginError("user_not_found").error, /invited CMS staff account/);
+  assert.equal(mapCmsAuthLoginError("otp_disabled").error.includes("otp_disabled"), false);
+});
+
+test("admin setup state reflects the server-side CMS configuration", () => {
+  const configured = {
+    MLN_PUBLIC_CMS_ENABLED: "true",
+    NEXT_PUBLIC_SUPABASE_URL: "https://gmyjoupodijucedxhfgs.supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-test-key",
+    SUPABASE_SECRET_KEY: "secret-test-key",
+  };
+  assert.equal(isCmsSetupComplete(configured), true);
+  assert.equal(isCmsSetupComplete({ ...configured, SUPABASE_SECRET_KEY: "" }), false);
+  assert.equal(isCmsSetupComplete({ ...configured, MLN_PUBLIC_CMS_ENABLED: "false" }), false);
+  assert.equal(isCmsSetupComplete({ ...configured, NEXT_PUBLIC_SUPABASE_URL: "https://user@supabase.example" }), false);
+});
 
 test("Preview CMS auth redirects prefer the stable Vercel branch URL", () => {
   assert.equal(resolveCmsAuthRedirectOrigin({
@@ -292,6 +318,15 @@ test("content lifecycle limits approval and publishing to authorized roles", () 
   assert.throws(() => transitionContent("archived", "publish", "super_admin"), /cannot perform/);
 });
 
+test("content editors can edit only their own drafts and review submissions", () => {
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "draft"), true);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "in_review"), true);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-2", "draft"), false);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "published"), false);
+  assert.equal(canEditContentItem("content_editor", "editor-1", "editor-1", "archived"), false);
+  assert.equal(canEditContentItem("administrator", "admin-1", "editor-1", "published"), true);
+});
+
 test("CMS cache invalidation targets the homepage and matching public listing/detail routes", () => {
   const invalidated: Array<[string, "page" | "layout" | undefined]> = [];
   const revalidate = createPublicContentRevalidator((path, type) => invalidated.push([path, type]));
@@ -327,6 +362,13 @@ test("inquiry input is normalized and invalid or unconsented input is rejected",
   assert.equal(parseInquiryInput({ ...valid.data, consent: false }).errors.consent, "Please read and accept the privacy notice.");
   assert.ok(parseInquiryInput({ ...valid.data, email: "not-an-email" }).errors.email);
   assert.ok(parseInquiryInput({ ...valid.data, message: "x".repeat(5001) }).errors.message);
+});
+
+test("inquiry form accepts data only while the service, approved notice, and request are ready", () => {
+  assert.equal(canAcceptInquiryForm({ active: false, hasApprovedPrivacyNotice: false, sending: false }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: false, sending: false }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: true, sending: true }), false);
+  assert.equal(canAcceptInquiryForm({ active: true, hasApprovedPrivacyNotice: true, sending: false }), true);
 });
 
 test("inquiry endpoint enforces configuration, origin, server validation, spam checks and rate limits", async () => {

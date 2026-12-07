@@ -2677,6 +2677,17 @@ a.button--outline-light {
   border-color: #a32828;
 }
 
+.contact-form input:disabled,
+.contact-form textarea:disabled,
+.contact-form select:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.contact-form__consent input:disabled + span {
+  opacity: 0.72;
+}
+
 .contact-form__field-error,
 .contact-form__error-summary {
   color: #8e2020;

@@ -2,7 +2,7 @@ import Image from "next/image";
 import { ContactInquiryForm } from "@/components/contact/contact-inquiry-form";
 import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 import { getApprovedInquiryPrivacyNotice, isInquiryServiceConfigured } from "@/lib/inquiries/service";
@@ -30,7 +30,7 @@ export default async function ContactPage() {
         eyebrow={content.hero.eyebrow}
         title={content.hero.title}
       />
-      <Section className="content-page-section">
+      <StaticSection className="content-page-section">
         <Container className="contact-layout">
           <div className="contact-information">
             <p className="content-label">{content.information.label}</p>
@@ -54,7 +54,7 @@ export default async function ContactPage() {
             <ContactInquiryForm active={inquiryActive} privacyNotice={privacyNotice} />
           </div>
         </Container>
-      </Section>
+      </StaticSection>
     </>
   );
 }

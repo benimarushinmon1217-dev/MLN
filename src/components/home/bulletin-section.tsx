@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { BulletinEmptyState } from "@/components/bulletin/bulletin-empty-state";
 import { getPublicContentSource } from "@/lib/content-source";
@@ -16,7 +16,7 @@ export async function BulletinSection() {
   const homepageBulletins = entries.slice(0, 3);
 
   return (
-    <Section className="bulletin-section" id="bulletin-board">
+    <StaticSection className="bulletin-section" id="bulletin-board">
       <Container>
         <div className="bulletin-section__heading">
           <SectionHeading
@@ -42,6 +42,6 @@ export async function BulletinSection() {
           <BulletinEmptyState />
         )}
       </Container>
-    </Section>
+    </StaticSection>
   );
 }

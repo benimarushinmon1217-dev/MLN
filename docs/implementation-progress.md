@@ -1,5 +1,13 @@
 # MLN Website Implementation Progress
 
+## Sprint 3 update — 2026-12-06
+
+Sprint 3 autonomous work is tracked in [the execution ledger](./sprint-3-execution-ledger.md). The verified application change disables the public inquiry form while its service or approved privacy notice is unavailable, and adds a readiness regression. The source checkpoint passed lint, TypeScript, 20/20 tests, optimized build, high-severity npm audit (0 vulnerabilities), and diff whitespace checks. Local production-mode route and ISR observations are documented separately; they do not establish hosted cache mutation behavior or runtime DB association.
+
+Sprint 3B role acceptance has now covered Moderator and Administrator workflows against the single approved synthetic bulletin; both roles published and archived it, and the public route was absent after archival. The owner also signed in as Content Editor. Staff/inquiry APIs correctly returned 403, but a source review found that the content API lacked the UI's Editor ownership/status restriction. A local server-side guard and regression test now restrict Editors to their own drafts and review submissions. Fresh local lint, TypeScript, 23/23 tests, HTTPS-origin production build, and diff checks passed. The hosted bulletin remains archived; a positive Editor-owned submit test is deferred because no additional synthetic content is authorized. See [the QA report](./qa-report.md) for evidence and limits.
+
+The owner-return checklist, ready-to-paste resumption prompt, audits, staff/developer handover, incident/maintenance guidance, member-system boundary, and production/rollback plans are prepared. CEO feedback, management decisions, authenticated main Preview QA, lower-role hosted acceptance, formal axe/Lighthouse metrics, official company content, and production launch approval remain outstanding. See [Sprint 3 final handoff](./sprint-3-final-handoff.md).
+
 ## Final acceptance checkpoint (2026-12-05)
 
 The latest authenticated Preview acceptance pass completed from the existing protected browser session. See [final acceptance report](./final-acceptance-report.md), [CEO demo guide](./ceo-demo-guide.md), and [management approval checklist](./management-approval-checklist.md).
@@ -509,3 +517,7 @@ This records the verification at the time of the original Chunks 16–25 review.
 - Read-only checks found the staff list contains only the current Super Administrator, no waiting inquiries, two published products visible publicly, and no public bulletin updates. Existing archived test content/media remained unchanged. Sampled browser console logs had no errors or warnings.
 - Fresh checks: lint, TypeScript, 19/19 tests, production build with a temporary HTTPS origin, `npm audit --audit-level=high` (0 vulnerabilities), and `git diff --check` all passed.
 - **Next incomplete phase:** lower-role live browser verification and mutation-based cache/ISR checks require separately authorized development writes. Direct inspection of Vercel runtime database environment, formal accessibility/Lighthouse, and production-mode ISR remain open. No additional email, hosted write, migration, production action, or member-system change occurred.
+
+## December 6 acceptance update
+
+Editor-owned create, edit, submit and revise passed on the protected Sprint 3 deployment. The saved revision was independently observed in development Supabase. [Hosted acceptance results](./sprint-3b-hosted-acceptance-plan.md), [three-run Lighthouse medians](./performance-audit.md) and [accessibility and responsive checks](./accessibility-audit.md) supersede earlier pending entries.

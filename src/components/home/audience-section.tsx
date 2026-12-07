@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
-import { Section } from "@/components/ui/section";
+import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
 
@@ -9,7 +9,7 @@ export async function AudienceSection() {
   const { audiences } = await getPublicContentSource().getHomepage();
 
   return (
-    <Section className="audience-section" id="audiences">
+    <StaticSection className="audience-section" id="audiences">
       <Container>
         <SectionHeading
           description={audiences.description}
@@ -54,6 +54,6 @@ export async function AudienceSection() {
           ))}
         </div>
       </Container>
-    </Section>
+    </StaticSection>
   );
 }
