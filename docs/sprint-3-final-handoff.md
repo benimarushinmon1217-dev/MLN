@@ -13,7 +13,7 @@ The protected Sprint 2 Preview remains the CEO demonstration candidate. Main Pre
 
 ## B. Repository status
 
-The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, matching its remote. The verified pushed checkpoint is `0e875fac3b02a43d07ce843880774934982f8e89` (source fix `5007b2d5ead0be238ebfe2d36137500b5e4e6ab9`, then documentation checkpoint). GitHub confirms the remote branch points there; the local tree was clean immediately after push. A fresh fetch confirmed `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58` with tag `v0.2.0-rc.1`; `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. Draft PR [#3](https://github.com/benimarushinmon1217-dev/MLN/pull/3) targets `main`, is open, unmerged, draft, and reported mergeable. A later documentation checkpoint may advance the branch; verify the live PR head before continuing.
+The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, matching its remote. The verified pushed checkpoint is `0e875fac3b02a43d07ce843880774934982f8e89` (source fix `5007b2d5ead0be238ebfe2d36137500b5e4e6ab9`, then documentation checkpoint). GitHub confirms the remote branch points there; the local tree was clean immediately after push. A fresh fetch confirmed `main` at `abc9e23d488dc6ae8cda6ed0349157e3f2834b58` with tag `v0.2.0-rc.1`; `release/production` remains `4234408505b13b161b87b924c87cabc1c6248c32`. GitHub merged [PR #3](https://github.com/benimarushinmon1217-dev/MLN/pull/3) into `main` on December 7. See the integration record below.
 
 ## C. Implementation and documentation
 
@@ -39,7 +39,7 @@ The source branch began clean at `edf8aaf6e0ca96869cd2b68ed4976a240a17752c`, mat
 | Local ISR observation | PARTIAL | `s-maxage=60`; local GETs observed STALE then HIT. No mutation-driven invalidation/scheduling tested |
 | Accessibility | PARTIAL | Markup/alt-attribute scan; no axe, contrast, keyboard, or screen-reader audit |
 | Performance | PARTIAL | Local PowerShell GET timings recorded in `performance-audit.md`; not Lighthouse or field measurements |
-| GitHub/Vercel | PASS | PR #3 is open/draft/mergeable; Vercel Ready for head `0e875fa`; no GitHub Actions workflow runs listed |
+| GitHub/Vercel | PASS | Vercel reported Ready for the historical checkpoint `0e875fa`. See the integration record below for the merged Preview. |
 | Supabase development project lookup | PASS | Read-only lookup confirmed `mln-public-website-dev` / `gmyjoupodijucedxhfgs` active |
 | Main Preview auth callback allowlist | BLOCKED | Supabase tool did not expose Auth URL Configuration; no hosted setting changed |
 | Runtime database association | BLOCKED | Prior owner configuration confirmation is not server-side runtime proof; no public diagnostic endpoint was added |
@@ -96,7 +96,7 @@ For this local-only source fix, revert its source commit on the Sprint 3 branch 
 
 ## Sprint 3B current handoff (2026-12-06)
 
-- **PR #3:** [Open draft pull request](https://github.com/benimarushinmon1217-dev/MLN/pull/3), head `f4d30a6c0202c59e78acf1f7d99bfa200477911b`, Vercel Preview check succeeded. No merge requested or performed.
+- **PR #3:** [Merged pull request](https://github.com/benimarushinmon1217-dev/MLN/pull/3). The Vercel Preview check succeeded at the earlier checkpoint `f4d30a6c0202c59e78acf1f7d99bfa200477911b`.
 - **Preview:** [Sprint 3 branch Preview](https://mln-public-website-review-git-codex-sprint-3-ba4b92-helios-1217.vercel.app/). The review banner is visible. `/admin` now shows the configured sign-in state to unauthenticated visitors, and after the owner completed authentication the CMS showed an active Super Administrator session.
 - **Read-only CMS results:** Content and media panels rendered; the existing four recent content rows, one archived media entry, and empty inquiry queue were visible. The staff access and Super Administrator-only inquiry sections were present. No mutation, role change, retry, or inquiry submission occurred. Sampled console logs were clear.
 - **Sign-in email:** One request was authorized and submitted, but the sign-in page displayed a generic send-failure message. The user later completed authentication; whether that session came from the just-submitted message is not independently confirmed. No second message was requested or sent.
@@ -120,6 +120,14 @@ For this local-only source fix, revert its source commit on the Sprint 3 branch 
 | Public routes and SEO | PARTIAL. Representative HTTP smoke and metadata source review completed. Official content approval is pending. |
 | Inquiry and SMTP activation | DEFERRED by owner. All local contact inputs and submit controls were disabled. |
 | Cleanup | BLOCKED until remaining hosted role and cache tests conclude. Both authorized bulletins and temporary identities are retained. |
-| Management access and launch | BLOCKED on guest link validation and actual management decisions. Draft PR remains the review vehicle. |
+| Management access and launch | BLOCKED on guest link validation and actual management decisions. |
 
 Proceed to production preparation only after management records its decisions and remaining technical gates are resolved.
+
+## Main integration on December 7, 2026
+
+GitHub merged PR #3 into `main` as `82aa2af2bc31ef08064d301cf3649cd05d34b74a`. The merge preserved both parents, and its tree matches the reviewed Sprint 3 head `33c6f1921e4921a67d1f548b2678b58d09af5801`. Local `main` matched `origin/main` after fetch. Lint, TypeScript, all 23 tests, the production build with a temporary HTTPS origin, and the Git diff check passed before merge.
+
+Vercel tracked `release/production` for Production and all unassigned branches for Preview. Deployment `HMmu9nAVKKnxi2V8nV3ipxZ2r48i` was Ready in Preview for the merge commit. The [main Preview](https://mln-public-website-review-git-main-helios-1217.vercel.app) rendered Home, Products, Bulletin, and Contact with the review banner. The CMS required staff sign-in and its content API rejected the browser session as unauthorized. An authenticated staff workflow on this deployment still requires a staff session for this hostname.
+
+Formal acceptance remains partial. Keep the Sprint 3 source branch and its Preview for the remaining hosted role and cache tests. Exact record cleanup follows those checks. Management guest access and sign-off remain open.
