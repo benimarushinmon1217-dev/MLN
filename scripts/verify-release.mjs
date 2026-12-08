@@ -48,6 +48,7 @@ try {
   if (!versions.size) throw new Error("No local migrations found.");
   console.log(`Checked ${versions.size} migration filenames and file sizes. Database execution is a separate check.`);
   run(process.execPath, [npm, "run", "lint"]);
+  run(process.execPath, [npm, "exec", "--", "next", "typegen"]);
   run(process.execPath, [npm, "exec", "--", "tsc", "--noEmit"]);
   run(process.execPath, [npm, "test"]);
   run(process.execPath, [npm, "run", "build"]);
