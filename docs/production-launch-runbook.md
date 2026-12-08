@@ -55,6 +55,8 @@ Run this on a workstation with a working Docker Linux engine, the repository's S
 
 On December 8 both local Docker named pipes were absent and no standalone PostgreSQL client was available on PATH. Static inspection confirmed the five tracked migrations are ordered and nonempty, the role policies follow creation of their tables, and the final migration validates its new sending constraint. Database execution and restore remain unverified.
 
+The follow-up host check confirmed Docker Desktop is installed and Docker CLI 29.10.1 is available. Neither Docker context exposed a daemon. Outside the sandbox, WSL reported version 2 as the default, no installed distributions, and an inability to start WSL2 because virtualization was unavailable. Check firmware virtualization and Windows Virtual Machine Platform, then verify the Linux Docker engine with `docker info` and `docker ps`. A separate workstation with a working Linux container engine is also suitable for this rehearsal.
+
 ## Sprint 4 entry dependencies
 
 1. Obtain management sign-off on company account ownership, commercial hosting eligibility, approved content, staff assignments, domain and launch authority.
