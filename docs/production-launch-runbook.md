@@ -43,6 +43,18 @@ Keep the full migration and restore rehearsal separate from CI. Obtain company o
 
 All production actions remain prohibited until explicit launch approval.
 
+## Disposable database rehearsal
+
+Run this on a workstation with a working Docker Linux engine, the repository's Supabase CLI, and PostgreSQL 17 client tools. Use a new temporary directory named for the rehearsal. Copy only `supabase/config.jsonc` and `supabase/migrations/` into its `supabase/` folder. Change the copied `project_id` to a unique rehearsal name and check that all configured ports are free. Keep project link files and hosted credentials outside the rehearsal directory.
+
+1. From the temporary directory, run `supabase start`, `supabase db reset`, and `supabase migration list`. With CLI 3.5.0 these commands target the local stack by default. Inspect the local connection address privately with `supabase status` and check that it uses loopback before proceeding.
+2. Use `psql` against that loopback connection to review `pg_policies` for CMS and inquiry tables and the CMS storage bucket. Check the publication time constraint, notification attempt UUID and validated sending constraint in `pg_constraint` and `information_schema.columns`. Create synthetic fixtures with local identities. Record whether anonymous users can see only published records within their visibility window and whether the staff roles match the documented matrix.
+3. To rehearse the last upgrade, reset the disposable stack to `supabase db reset --version 20261204143000`. Insert synthetic records that represent the old schema, then run `supabase migration up` and `supabase migration list` in the same directory. Verify record preservation and the new sending constraint.
+4. Dump synthetic data using PostgreSQL 17 `pg_dump --format=custom --file rehearsal.dump <loopback-source-url>`. Create a fresh local database inside the disposable PostgreSQL instance and use `pg_restore --exit-on-error --dbname <loopback-restore-url> rehearsal.dump`. Verify both URLs use loopback and have distinct database names. Compare the fixture rows, migration history and policies with `psql`. Rehearse storage object backup separately by downloading and restoring a synthetic object through the local Storage API, then compare its checksum.
+5. Record each command, exit result and observed assertions. Stop the disposable stack using `supabase stop` from that directory. Keep fixture dumps private and remove them after recording the results.
+
+On December 8 both local Docker named pipes were absent and no standalone PostgreSQL client was available on PATH. Static inspection confirmed the five tracked migrations are ordered and nonempty, the role policies follow creation of their tables, and the final migration validates its new sending constraint. Database execution and restore remain unverified.
+
 ## Sprint 4 entry dependencies
 
 1. Obtain management sign-off on company account ownership, commercial hosting eligibility, approved content, staff assignments, domain and launch authority.
