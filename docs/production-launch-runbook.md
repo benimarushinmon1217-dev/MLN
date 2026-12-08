@@ -33,6 +33,14 @@
 - Record release SHA, deploy ID, approvals, verification evidence, and incidents.
 - Review access, backups, dependencies, and content on the cadence MLN approves.
 
+## Engineering preflight
+
+Run `npm ci` and then `npm run verify:release`. The verifier uses a reserved HTTPS origin, disables CMS fetching, and clears Supabase credentials in the child process. It runs the same lint, TypeScript, regression, build, dependency, and local HTTP checks used by the Verify workflow. The HTTP check starts a loopback server that exits when the checks finish. Google Fonts and the npm audit require network access.
+
+The migration check covers filenames, unique versions and nonempty files. Apply the migration chain to a disposable Supabase instance before assessing schema and RLS readiness. Rehearse backup restoration there with synthetic rows and files. Confirm database row counts, policy behavior and storage object readability after restore. Save only the evidence and dispose of the fixture instance once verified.
+
+Keep the full migration and restore rehearsal separate from CI. Obtain company ownership, approved content, privacy and retention decisions, and infrastructure authorization before provisioning production. Establish a validated recovery point before any separately approved migration. Review the rollback runbook and obtain explicit launch approval before switching live traffic.
+
 All production actions remain prohibited until explicit launch approval.
 
 ## Sprint 4 entry dependencies

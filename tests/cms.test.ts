@@ -16,6 +16,27 @@ import { resolveApprovedSiteOrigin, resolveCmsAuthRedirectOrigin } from "../src/
 import { createCmsAuthCallbackDestination, exchangeCmsAuthCode } from "../src/lib/cms/auth-callback";
 import { isCmsSetupComplete } from "../src/lib/cms/setup-status";
 import { mapCmsAuthLoginError } from "../src/lib/cms/auth-login-error";
+import { isPublicCmsContent } from "../src/lib/cms/public-visibility";
+
+test("public CMS visibility includes publication time and excludes unpublication time", () => {
+  const published = {
+    status: "published",
+    publish_at: "2026-12-08T13:02:00+08:00",
+    unpublish_at: "2026-12-08T05:04:00Z",
+  };
+  const start = Date.parse(published.publish_at);
+  const end = Date.parse(published.unpublish_at);
+  assert.equal(isPublicCmsContent(published, start - 1), false);
+  assert.equal(isPublicCmsContent(published, start), true);
+  assert.equal(isPublicCmsContent(published, end - 1), true);
+  assert.equal(isPublicCmsContent(published, end), false);
+  for (const status of ["draft", "in_review", "archived"]) {
+    assert.equal(isPublicCmsContent({ ...published, status }, start), false);
+  }
+  assert.equal(isPublicCmsContent({ ...published, publish_at: "invalid" }, start), false);
+  assert.equal(isPublicCmsContent({ ...published, unpublish_at: "invalid" }, start), false);
+  assert.equal(isPublicCmsContent({ status: "published", publish_at: null, unpublish_at: null }, start), true);
+});
 
 test("staff sign-in explains disabled email OTP without leaking provider details", () => {
   assert.deepEqual(mapCmsAuthLoginError("otp_disabled"), {

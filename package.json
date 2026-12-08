@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "cms:bootstrap": "node scripts/bootstrap-cms-super-admin.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
     "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/cms.test.js"
   },
   "dependencies": {
