@@ -56,3 +56,20 @@ The new Editor bulletin is `49e1bef3-61ff-4d12-8b48-3344beef1c2d`, slug `mln-qa-
 The original bulletin `0735a5d9-fb9b-4928-8e15-9b4f90fc5e86` remains archived. Its development audit events record scheduled unpublication for 13:23 UTC and a later scheduled publication for 13:28 UTC. The earlier hosted tests cover publication and removal. Request-by-request cache headers and regeneration latency remain unmeasured.
 
 The live assignments agree with the owner's later swap. Benima is Administrator, Film is Moderator, and the university account is Editor. The original owner is the permanent Super Administrator. Retain both bulletins and all three temporary identities until outstanding role and cache checks conclude. Cleanup has not occurred.
+
+## December 8 main Preview Administrator run
+
+The current development Administrator session rendered the CMS and received Forbidden from the staff and inquiry APIs. On the main Preview, the Administrator submitted the existing Editor-owned bulletin `49e1bef3-61ff-4d12-8b48-3344beef1c2d` for review, scheduled publication for 05:02:00 UTC and scheduled unpublication for 05:04:00 UTC. A read-only development query confirmed both timestamps.
+
+| UTC browser observations | Detail | Bulletin listing | Home |
+|---|---|---|---|
+| 05:00:22–26 | 404 page | Hidden | Hidden |
+| 05:02:00–02 | 404 page | Hidden | Hidden |
+| 05:02:05–07 | Visible | Visible | Visible |
+| 05:03:57–58 | Visible | Visible | Visible |
+| 05:04:01–07 | Visible | Visible | Visible |
+| 05:05:06–08 | Visible | Visible | Visible |
+| 05:05:10–12 | 404 page | Hidden | Hidden |
+| 05:05:21–25 after archival | 404 page | Hidden | Hidden |
+
+Publication was visible across all three routes within seven seconds of the scheduled boundary. Scheduled removal converged within 72 seconds. These are sampled browser render times. The browser output did not expose HTTP response headers, so the specific cache layer responsible for the lag remains unverified. Archival was confirmed in the CMS at 05:05:19 UTC after scheduled removal. Both synthetic bulletins and the temporary identities remain available for the outstanding role tests.

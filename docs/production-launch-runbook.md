@@ -34,3 +34,11 @@
 - Review access, backups, dependencies, and content on the cadence MLN approves.
 
 All production actions remain prohibited until explicit launch approval.
+
+## Sprint 4 entry dependencies
+
+1. Obtain management sign-off on company account ownership, commercial hosting eligibility, approved content, staff assignments, domain and launch authority.
+2. After separate authorization, establish company-controlled domain, DNS, hosting and database responsibilities. Review environment isolation, migration and rollback plans before applying anything.
+3. Replace review copy with approved content, onboard permanent staff, and verify backup restoration, roles and production security.
+4. Bring inquiries online only after privacy, retention, recipient ownership and SMTP verification are approved.
+5. Record the release and rollback checkpoints and obtain explicit launch authorization.
