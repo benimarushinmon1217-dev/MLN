@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { BulletinEntry, ContentImage, Product, Service } from "@/types/content";
 import { isAllowedSupabaseUrl } from "@/lib/supabase/url";
+import { isPublicCmsContent } from "@/lib/cms/public-visibility";
 
 type CmsRow = {
   content_type: string;
@@ -11,6 +12,8 @@ type CmsRow = {
   summary: string;
   content_data: { body?: unknown; category?: unknown; media_asset_id?: unknown; pinned?: unknown; spotlight?: unknown };
   publish_at: string | null;
+  unpublish_at: string | null;
+  status: string;
 };
 
 let client: ReturnType<typeof createClient> | null = null;
@@ -21,10 +24,11 @@ async function getPublished(type: "product" | "bulletin"): Promise<CmsRow[] | nu
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key || !isAllowedSupabaseUrl(url)) return [];
   if (!client) client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-  const { data, error } = await client.from("cms_content").select("content_type,slug,title,summary,content_data,publish_at")
+  const { data, error } = await client.from("cms_content").select("content_type,slug,title,summary,content_data,status,publish_at,unpublish_at")
     .eq("content_type", type).eq("status", "published").order("publish_at", { ascending: false }).limit(100);
   if (error || !data) return [];
-  return data as unknown as CmsRow[];
+  const now = Date.now();
+  return (data as unknown as CmsRow[]).filter((row) => isPublicCmsContent(row, now));
 }
 
 async function getPublishedImages(rows: CmsRow[]): Promise<Map<string, ContentImage>> {
@@ -67,7 +71,7 @@ export async function getPublicBulletins(fallback: BulletinEntry[]): Promise<Bul
   const rows = await getPublished("bulletin");
   if (rows === null) return fallback;
   const images = await getPublishedImages(rows);
-  return rows.filter((row) => row.publish_at === null || Date.parse(row.publish_at) <= Date.now()).map((row) => ({
+  return rows.map((row) => ({
     title: row.title, slug: row.slug, category: categoryOf(row)?.trim() || "Other", publicationDate: (row.publish_at ?? new Date().toISOString()).slice(0, 10),
     shortDescription: row.summary, image: typeof row.content_data.media_asset_id === "string" ? images.get(row.content_data.media_asset_id) ?? null : null, featured: false, isDemo: false, body: bodyOf(row),
   }));
