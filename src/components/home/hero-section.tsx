@@ -49,6 +49,10 @@ export function HeroSection() {
           </div>
         </div>
       </Container>
+      <Container className="hero-section__signature">
+        <span>Electrical power management · Philippines</span>
+        <a href="#audiences">Continue exploring <span aria-hidden="true">↓</span></a>
+      </Container>
     </StaticSection>
   );
 }

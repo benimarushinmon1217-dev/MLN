@@ -2612,3 +2612,36 @@
     min-height: clamp(10rem, 48vw, 14rem);
   }
 }
+
+/* Reference-inspired orbital detail and editorial hero footer. */
+.hero-section__visual { position: relative; isolation: isolate; }
+.hero-section__visual::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse at center, transparent 0 27px, rgb(104 199 255 / 8%) 27.5px 28px, transparent 28.5px 46px);
+  content: "";
+  pointer-events: none;
+  transform: rotate(-14deg) scale(1.04);
+  mask-image: radial-gradient(ellipse, #000 0 58%, transparent 78%);
+}
+.hero-section__signature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3.75rem);
+  padding-top: 0.85rem;
+  border-top: 1px solid rgb(176 213 244 / 18%);
+  color: #afbdca;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.hero-section__signature a { color: #b8e2ff; text-decoration: none; white-space: nowrap; }
+.hero-section__signature a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.hero-section__signature a:focus-visible { outline: 2px solid #b8e2ff; outline-offset: 4px; }
