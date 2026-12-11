@@ -14,24 +14,20 @@ export async function ProductsSection() {
   const sectionContent = homepage.products;
 
   return (
-    <StaticSection className="products-section" id="products">
+    <StaticSection id="products" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
       <Container>
-        <div className="products-section__heading">
-          <SectionHeading
-            description={sectionContent.description}
-            eyebrow={sectionContent.eyebrow}
-            title={sectionContent.title}
-          />
-        </div>
-        <div className="products-grid" id="product-list">
+        <SectionHeading
+          description={sectionContent.description}
+          eyebrow={sectionContent.eyebrow}
+          title={sectionContent.title}
+        />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "clamp(1rem, 2vw, 1.5rem)", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
           {products.map((product) => (
             <ProductCard key={product.slug} product={product} />
           ))}
         </div>
-        <div className="products-section__footer">
-          <ButtonLink href={sectionContent.viewAll.href} variant="secondary">
-            {sectionContent.viewAll.label}
-          </ButtonLink>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
+          <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">{sectionContent.viewAll.label}</ButtonLink>
         </div>
       </Container>
     </StaticSection>

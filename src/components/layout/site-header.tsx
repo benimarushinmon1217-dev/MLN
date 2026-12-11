@@ -8,13 +8,13 @@ export function SiteHeader() {
   const navigation = getPublicContentSource().getNavigation();
 
   return (
-    <header className="site-header">
-      <div className="page-container site-header__inner">
+    <header className="glass" style={{ position: "sticky", top: 0, zIndex: 30, borderBottom: "1px solid rgb(130 196 255 / 12%)" }}>
+      <div className="container-wide" style={{ display: "grid", gridTemplateColumns: "auto 1fr auto", alignItems: "center", gap: "clamp(1rem, 1.8vw, 1.75rem)", minHeight: "4.5rem" }}>
         <SiteBrand />
-        <nav aria-label="Primary navigation" className="desktop-navigation">
+        <nav aria-label="Primary navigation" style={{ justifySelf: "center" }}>
           <SiteNavigationLinks className="desktop-navigation__links" items={navigation} />
         </nav>
-        <div className="site-header__utility">
+        <div style={{ display: "flex", alignItems: "center", gap: "clamp(0.5rem, 1vw, 1rem)" }}>
           <ThemeToggle />
           <MobileNavigation navigation={navigation} />
         </div>

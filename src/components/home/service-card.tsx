@@ -25,26 +25,19 @@ type ServiceCardProps = {
 };
 
 export function ServiceCard({ service }: ServiceCardProps) {
+  const visual = serviceVisuals[service.iconLabel];
+
   return (
-    <article className="surface-card service-card">
-      {serviceVisuals[service.iconLabel] ? (
-        <div className="service-card__media">
-          <Image
-            alt={serviceVisuals[service.iconLabel].alt}
-            className="service-card__image"
-            height="800"
-            loading="lazy"
-            src={serviceVisuals[service.iconLabel].src}
-            width="1200"
-          />
+    <article className="card">
+      {visual ? (
+        <div style={{ position: "relative", width: "calc(100% + clamp(3rem, 5vw, 4.5rem))", height: "12rem", flex: "0 0 auto", overflow: "hidden", margin: "calc(clamp(1.5rem, 2.5vw, 2.25rem) * -1)", marginBottom: "1.5rem" }}>
+          <Image alt={visual.alt} src={visual.src} width="1200" height="800" loading="lazy" style={{ display: "block", width: "100%", maxWidth: "none", height: "100%", objectFit: "cover" }} />
         </div>
       ) : null}
-      <span aria-hidden="true" className="service-card__marker">
-        {service.iconLabel}
-      </span>
-      {service.isSample ? <p className="content-label">Sample content</p> : null}
-      <h3>{service.name}</h3>
-      <p className="service-card__description">{service.shortDescription}</p>
+      <span aria-hidden="true" style={{ display: "grid", width: "3rem", height: "3rem", placeItems: "center", marginBottom: "1.5rem", border: "1px solid var(--color-silver-700)", borderRadius: "var(--radius-md)", background: "var(--color-ink-light)", color: "var(--color-electric)", fontSize: "var(--text-base)", fontWeight: 700 }}>{service.iconLabel}</span>
+      {service.isSample ? <p className="eyebrow" style={{ color: "var(--color-gold)" }}>Sample content</p> : null}
+      <h3 style={{ margin: "0.5rem 0 0.75rem", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.25rem, 1.8vw, 1.5rem)", lineHeight: 1.3 }}>{service.name}</h3>
+      <p style={{ color: "var(--color-silver-400)", fontSize: "var(--text-base)", lineHeight: 1.7 }}>{service.shortDescription}</p>
     </article>
   );
 }

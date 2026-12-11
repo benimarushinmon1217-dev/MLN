@@ -14,24 +14,20 @@ export async function ServicesSection() {
   const sectionContent = homepage.services;
 
   return (
-    <StaticSection className="services-section" id="services">
+    <StaticSection id="services" style={{ background: "linear-gradient(180deg, var(--color-ink-light) 0%, var(--color-ink) 100%)" }}>
       <Container>
-        <div className="services-section__heading">
-          <SectionHeading
-            description={sectionContent.description}
-            eyebrow={sectionContent.eyebrow}
-            title={sectionContent.title}
-          />
-        </div>
-        <div className="services-grid" id="service-list">
+        <SectionHeading
+          description={sectionContent.description}
+          eyebrow={sectionContent.eyebrow}
+          title={sectionContent.title}
+        />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "clamp(1rem, 2vw, 1.5rem)", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
           {services.map((service) => (
             <ServiceCard key={service.iconLabel} service={service} />
           ))}
         </div>
-        <div className="services-section__footer">
-          <ButtonLink href={sectionContent.viewAll.href} variant="secondary">
-            {sectionContent.viewAll.label}
-          </ButtonLink>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
+          <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">{sectionContent.viewAll.label}</ButtonLink>
         </div>
       </Container>
     </StaticSection>
