@@ -84,9 +84,11 @@ export type ContactPageContent = {
     unavailableValue: string;
     fields: Array<{ label: string; value: string }>;
   };
-  form: {
+  facebook: {
     label: string;
     title: string;
+    description: string;
+    url: string;
   };
 };
 
@@ -128,20 +130,20 @@ export type BulletinEntry = {
 };
 
 export interface PublicContentSource {
-  getHomepage(): Promise<HomePageContent>;
-  getCompanyIntroduction(): Promise<{
+  getHomepage(): HomePageContent;
+  getCompanyIntroduction(): {
     statusLabel: string;
     title: string;
     description: string;
     detail: string;
-  }>;
-  getAboutPage(): Promise<AboutPageContent>;
-  getProductsPage(): Promise<ListingPageContent>;
-  getProducts(): Promise<Product[]>;
-  getServicesPage(): Promise<ListingPageContent>;
-  getServices(): Promise<Service[]>;
-  getBulletinPage(): Promise<PageHeroContent & { notice: string }>;
-  getBulletins(): Promise<BulletinEntry[]>;
-  getContactPage(): Promise<ContactPageContent>;
-  getNavigation(): Promise<readonly SiteNavigationItem[]>;
+  };
+  getAboutPage(): AboutPageContent;
+  getProductsPage(): ListingPageContent;
+  getProducts(): Product[];
+  getServicesPage(): ListingPageContent;
+  getServices(): Service[];
+  getBulletinPage(): PageHeroContent & { notice: string };
+  getBulletins(): BulletinEntry[];
+  getContactPage(): ContactPageContent;
+  getNavigation(): readonly SiteNavigationItem[];
 }

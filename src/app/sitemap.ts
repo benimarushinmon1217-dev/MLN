@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 import { getPublicContentSource } from "@/lib/content-source";
 import { getPublicSiteUrl } from "@/lib/metadata";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getPublicSiteUrl();
 
   if (!siteUrl) {
@@ -12,10 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const contentSource = getPublicContentSource();
-  const [products, bulletins] = await Promise.all([
-    contentSource.getProducts(),
-    contentSource.getBulletins(),
-  ]);
+  const products = contentSource.getProducts();
+  const bulletins = contentSource.getBulletins();
   const paths = [
     "/",
     "/about",

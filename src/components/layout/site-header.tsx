@@ -1,12 +1,11 @@
 import { getPublicContentSource } from "@/lib/content-source";
-import { MemberEntryActions } from "./member-entry-actions";
 import { MobileNavigation } from "./mobile-navigation";
 import { SiteBrand } from "./site-brand";
 import { SiteNavigationLinks } from "./site-navigation-links";
 import { ThemeToggle } from "./theme-toggle";
 
-export async function SiteHeader() {
-  const navigation = await getPublicContentSource().getNavigation();
+export function SiteHeader() {
+  const navigation = getPublicContentSource().getNavigation();
 
   return (
     <header className="site-header">
@@ -17,9 +16,6 @@ export async function SiteHeader() {
         </nav>
         <div className="site-header__utility">
           <ThemeToggle />
-          <div className="site-header__member-actions">
-            <MemberEntryActions />
-          </div>
           <MobileNavigation navigation={navigation} />
         </div>
       </div>

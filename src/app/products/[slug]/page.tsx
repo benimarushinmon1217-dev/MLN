@@ -8,19 +8,17 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-export const revalidate = 60;
-
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-async function findProduct(slug: string) {
-  const products = await getPublicContentSource().getProducts();
+function findProduct(slug: string) {
+  const products = getPublicContentSource().getProducts();
   return products.find((product) => product.slug === slug);
 }
 
-export async function generateStaticParams() {
-  const products = await getPublicContentSource().getProducts();
+export function generateStaticParams() {
+  const products = getPublicContentSource().getProducts();
   return products.map(({ slug }) => ({ slug }));
 }
 
@@ -28,7 +26,7 @@ export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const product = findProduct(slug);
 
   return product
     ? createPageMetadata({
@@ -42,7 +40,7 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const product = findProduct(slug);
 
   if (!product) {
     notFound();
@@ -65,7 +63,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 className="detail-image-media__content"
                 fill
                 sizes="(max-width: 56rem) calc(100vw - 3rem), 42vw"
-                unoptimized={product.image.src.startsWith("/api/media/")}
                 src={product.image.src}
               />
             </div>

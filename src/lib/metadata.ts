@@ -5,14 +5,16 @@ const defaultDescription =
   "Public information website for Modern Life Network Incorporated (MLN).";
 const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
 
+function isBuildTime(): boolean {
+  return process.env.NEXT_PHASE === "phase-production-build";
+}
+
 export function getPublicSiteUrl(): URL | undefined {
   const configuredUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const previewUrl =
     process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
       : undefined;
-  // Preview canonical URLs must stay on the Preview deployment, even when a
-  // shared NEXT_PUBLIC_SITE_URL variable points at localhost or production.
   const siteUrlValue = previewUrl || configuredUrl;
 
   if (!siteUrlValue) {
@@ -28,7 +30,7 @@ export function getPublicSiteUrl(): URL | undefined {
   }
 
   const isLocalDevelopmentOrigin =
-    process.env.NODE_ENV !== "production" &&
+    (process.env.NODE_ENV !== "production" || isBuildTime()) &&
     siteUrl.protocol === "http:" &&
     siteUrl.hostname === "localhost";
 

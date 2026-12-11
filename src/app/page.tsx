@@ -8,10 +8,8 @@ import { HeroSection } from "@/components/home/hero-section";
 import { ProductsSection } from "@/components/home/products-section";
 import { ServicesSection } from "@/components/home/services-section";
 
-export const revalidate = 60;
-
-export async function generateMetadata() {
-  const { hero } = await getPublicContentSource().getHomepage();
+export function generateMetadata() {
+  const { hero } = getPublicContentSource().getHomepage();
 
   return createPageMetadata({
     title: "Modern Life Network Incorporated | Official Website",

@@ -12,40 +12,39 @@ import { products } from "@/content/products";
 import { services } from "@/content/services";
 import { siteNavigation } from "@/content/navigation";
 import type { PublicContentSource } from "@/types/content";
-import { getPublicProducts, getPublicServices, getPublicBulletins } from "@/lib/public-cms";
 
 const localContentSource: PublicContentSource = {
-  async getHomepage() {
+  getHomepage() {
     return homepageContent;
   },
-  async getCompanyIntroduction() {
+  getCompanyIntroduction() {
     return companyIntroduction;
   },
-  async getAboutPage() {
+  getAboutPage() {
     return aboutPageContent;
   },
-  async getProductsPage() {
+  getProductsPage() {
     return productsPageContent;
   },
-  async getProducts() {
-    return getPublicProducts(products);
+  getProducts() {
+    return products;
   },
-  async getServicesPage() {
+  getServicesPage() {
     return servicesPageContent;
   },
-  async getServices() {
-    return getPublicServices(services);
+  getServices() {
+    return services;
   },
-  async getBulletinPage() {
+  getBulletinPage() {
     return bulletinPageContent;
   },
-  async getBulletins() {
-    return getPublicBulletins(bulletins);
+  getBulletins() {
+    return bulletins;
   },
-  async getContactPage() {
+  getContactPage() {
     return contactPageContent;
   },
-  async getNavigation() {
+  getNavigation() {
     return siteNavigation;
   },
 };

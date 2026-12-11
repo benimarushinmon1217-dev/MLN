@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import type { SiteNavigationItem } from "@/types/content";
-import { MemberEntryActions } from "./member-entry-actions";
 import { SiteNavigationLinks } from "./site-navigation-links";
 
 type MobileNavigationProps = {
@@ -49,7 +48,6 @@ export function MobileNavigation({ navigation }: MobileNavigationProps) {
           items={navigation}
           onNavigate={() => setIsOpen(false)}
         />
-        <MemberEntryActions compact />
       </nav>
     </div>
   );

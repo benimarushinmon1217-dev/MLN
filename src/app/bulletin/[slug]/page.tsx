@@ -8,19 +8,17 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-export const revalidate = 60;
-
 type BulletinDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-async function findEntry(slug: string) {
-  const bulletins = await getPublicContentSource().getBulletins();
+function findEntry(slug: string) {
+  const bulletins = getPublicContentSource().getBulletins();
   return bulletins.find((entry) => entry.slug === slug);
 }
 
-export async function generateStaticParams() {
-  const bulletins = await getPublicContentSource().getBulletins();
+export function generateStaticParams() {
+  const bulletins = getPublicContentSource().getBulletins();
   return bulletins.map(({ slug }) => ({ slug }));
 }
 
@@ -28,7 +26,7 @@ export async function generateMetadata({
   params,
 }: BulletinDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = await findEntry(slug);
+  const entry = findEntry(slug);
 
   return entry
     ? createPageMetadata({
@@ -43,7 +41,7 @@ export async function generateMetadata({
 
 export default async function BulletinDetailPage({ params }: BulletinDetailPageProps) {
   const { slug } = await params;
-  const entry = await findEntry(slug);
+  const entry = findEntry(slug);
 
   if (!entry) {
     notFound();
@@ -72,7 +70,6 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
                   className="bulletin-detail__image-content"
                   fill
                   sizes="(max-width: 56rem) calc(100vw - 3rem), 48rem"
-                  unoptimized={entry.image.src.startsWith("/api/media/")}
                   src={entry.image.src}
                 />
               </div>

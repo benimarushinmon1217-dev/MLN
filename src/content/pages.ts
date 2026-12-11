@@ -73,9 +73,9 @@ export const homepageContent: HomePageContent = {
     eyebrow: "Modern Life Network Incorporated",
     title: "Looking for more information?",
     description:
-      "Contact Modern Life Network Incorporated at its corporate office in Lipa City, Batangas.",
+      "Connect with Modern Life Network Incorporated through our Facebook page or visit the corporate office in Lipa City, Batangas.",
     actions: [
-      { label: "Contact Us", href: "#contact" },
+      { label: "Connect on Facebook", href: "https://www.facebook.com/profile.php?id=61597046522839" },
       { label: "Explore Products", href: "#products" },
     ],
   },
@@ -126,7 +126,7 @@ export const aboutPageContent: AboutPageContent = {
   cta: {
     eyebrow: "We make LIFE easier",
     title: "Connect with Modern Life Network",
-    description: "For product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services, visit the corporate office.",
+    description: "For product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services, visit the corporate office or connect on Facebook.",
     action: { label: "Contact Us", href: "/contact" },
   },
 };
@@ -179,7 +179,7 @@ export const contactPageContent: ContactPageContent = {
     eyebrow: "Modern Life Network",
     title: "Contact Us",
     description:
-      "Visit the Modern Life Network Incorporated corporate office for product inquiries, business partnerships, and customer assistance.",
+      "Visit the Modern Life Network Incorporated corporate office for product inquiries, business partnerships, and customer assistance, or connect with us on Facebook.",
   },
   information: {
     label: "Corporate office",
@@ -193,8 +193,10 @@ export const contactPageContent: ContactPageContent = {
       { label: "Business hours", value: "Not supplied" },
     ],
   },
-  form: {
-    label: "Customer inquiries",
-    title: "Send an inquiry",
+  facebook: {
+    label: "Connect with MLN",
+    title: "Message us on Facebook",
+    description: "Send a message through our official Facebook page for product inquiries, business partnerships, and customer assistance.",
+    url: "https://www.facebook.com/profile.php?id=61597046522839",
   },
 };

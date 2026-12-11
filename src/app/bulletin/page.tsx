@@ -5,10 +5,8 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-export const revalidate = 60;
-
-export async function generateMetadata() {
-  const content = await getPublicContentSource().getBulletinPage();
+export function generateMetadata() {
+  const content = getPublicContentSource().getBulletinPage();
 
   return createPageMetadata({
     title: content.title,
@@ -17,12 +15,10 @@ export async function generateMetadata() {
   });
 }
 
-export default async function BulletinPage() {
+export default function BulletinPage() {
   const contentSource = getPublicContentSource();
-  const [content, bulletins] = await Promise.all([
-    contentSource.getBulletinPage(),
-    contentSource.getBulletins(),
-  ]);
+  const content = contentSource.getBulletinPage();
+  const bulletins = contentSource.getBulletins();
   const showDemoNotice =
     bulletins.length > 0 && bulletins.every((entry) => entry.isDemo);
 

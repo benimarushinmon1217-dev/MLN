@@ -29,8 +29,8 @@ function emphasizeCoreValue(description: string, phrase: string) {
   );
 }
 
-export async function generateMetadata() {
-  const { hero } = await getPublicContentSource().getAboutPage();
+export function generateMetadata() {
+  const { hero } = getPublicContentSource().getAboutPage();
 
   return createPageMetadata({
     title: hero.title,
@@ -39,8 +39,8 @@ export async function generateMetadata() {
   });
 }
 
-export default async function AboutPage() {
-  const content = await getPublicContentSource().getAboutPage();
+export default function AboutPage() {
+  const content = getPublicContentSource().getAboutPage();
 
   return (
     <>
@@ -126,7 +126,7 @@ export default async function AboutPage() {
                 </figcaption>
               </figure>
             </div>
-            <p className="about-legal-note">SEC incorporation establishes the corporation’s legal existence; it does not by itself constitute product certification, an electrical installation license, or authorization for activities requiring separate permits.</p>
+            <p className="about-legal-note">SEC incorporation establishes the corporation&apos;s legal existence; it does not by itself constitute product certification, an electrical installation license, or authorization for activities requiring separate permits.</p>
           </section>
         </Container>
       </Section>

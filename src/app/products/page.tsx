@@ -6,10 +6,8 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-export const revalidate = 60;
-
-export async function generateMetadata() {
-  const content = await getPublicContentSource().getProductsPage();
+export function generateMetadata() {
+  const content = getPublicContentSource().getProductsPage();
 
   return createPageMetadata({
     title: content.hero.title,
@@ -18,12 +16,10 @@ export async function generateMetadata() {
   });
 }
 
-export default async function ProductsPage() {
+export default function ProductsPage() {
   const contentSource = getPublicContentSource();
-  const [content, products] = await Promise.all([
-    contentSource.getProductsPage(),
-    contentSource.getProducts(),
-  ]);
+  const content = contentSource.getProductsPage();
+  const products = contentSource.getProducts();
 
   return (
     <>

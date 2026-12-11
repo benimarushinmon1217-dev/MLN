@@ -1,14 +1,13 @@
 import Image from "next/image";
-import { ContactInquiryForm } from "@/components/contact/contact-inquiry-form";
 import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
 import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
-import { getApprovedInquiryPrivacyNotice, isInquiryServiceConfigured } from "@/lib/inquiries/service";
+import Link from "next/link";
 
 export async function generateMetadata() {
-  const content = await getPublicContentSource().getContactPage();
+  const content = getPublicContentSource().getContactPage();
 
   return createPageMetadata({
     title: content.hero.title,
@@ -17,10 +16,8 @@ export async function generateMetadata() {
   });
 }
 
-export default async function ContactPage() {
-  const content = await getPublicContentSource().getContactPage();
-  const privacyNotice = getApprovedInquiryPrivacyNotice();
-  const inquiryActive = Boolean(privacyNotice && isInquiryServiceConfigured());
+export default function ContactPage() {
+  const content = getPublicContentSource().getContactPage();
 
   return (
     <>
@@ -45,13 +42,26 @@ export default async function ContactPage() {
               ))}
             </dl>
             <div className="contact-information__map">
-              <Image alt="Company illustration showing the Modern Life Network office building and address in Lipa City, Batangas" fill sizes="(max-width: 56rem) 100vw, 35vw" src="/images/office-location.png" />
+              <Image
+                alt="Company illustration showing the Modern Life Network office building and address in Lipa City, Batangas"
+                fill
+                sizes="(max-width: 56rem) 100vw, 35vw"
+                src="/images/office-location.png"
+              />
             </div>
           </div>
-          <div className="contact-form-panel">
-            <p className="content-label">{content.form.label}</p>
-            <h2>{content.form.title}</h2>
-            <ContactInquiryForm active={inquiryActive} privacyNotice={privacyNotice} />
+          <div className="contact-facebook-panel">
+            <p className="content-label">{content.facebook.label}</p>
+            <h2>{content.facebook.title}</h2>
+            <p>{content.facebook.description}</p>
+            <Link
+              href={content.facebook.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button button--primary"
+            >
+              {content.facebook.title}
+            </Link>
           </div>
         </Container>
       </StaticSection>
