@@ -32,7 +32,7 @@ export const bulletins: BulletinEntry[] = [
     publicationDate: "2026-10-01",
     shortDescription:
       "Modern Life Network Incorporated has established its corporate office at 2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines.",
-    image: { src: "/images/office-location.png", alt: "MLN corporate office location" },
+    image: { src: "/images/office-location.webp", alt: "MLN corporate office location" },
     featured: false,
     isDemo: true,
     body: "Modern Life Network Incorporated has established its corporate office at 2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines.\n\nThe office serves as the primary location for product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services.\n\nVisit us or connect through our Facebook page for more information.",

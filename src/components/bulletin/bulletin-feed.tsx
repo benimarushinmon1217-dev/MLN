@@ -47,7 +47,7 @@ export function BulletinFeed({ entries }: BulletinFeedProps) {
         {allEntriesAreDemo ? "sample entries" : "entries"}
       </p>
       {visibleEntries.length > 0 ? (
-        <div className="bulletin-grid bulletin-page__grid">
+        <div className="bulletin-grid bulletin-page__grid" key={selectedCategory}>
           {visibleEntries.map((entry) => (
             <BulletinCard entry={entry} key={entry.slug} />
           ))}

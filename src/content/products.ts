@@ -7,7 +7,7 @@ export const products: Product[] = [
     shortDescription:
       "VoltShield devices are supplied in 30 µF, 60 µF, and 120 µF variants, subject to product specifications and appropriate application.",
     category: "Capacitor-based products",
-    image: { src: "/images/voltshield-products.png", alt: "VoltShield devices shown in three package sizes" },
+    image: { src: "/images/voltshield-products.webp", alt: "VoltShield devices shown in three package sizes" },
     isPlaceholder: false,
     cta: {
       label: "View product information",

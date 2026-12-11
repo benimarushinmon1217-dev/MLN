@@ -1,3 +1,32 @@
+# Static showroom performance and browser audit
+
+**December 11, 2026, Asia/Manila**
+
+Compared a copy of the preexisting out/ directory against the final production export. The interrupted source did not build, so the existing export is the runtime reference and its source revision is unknown. Both samples used the same loopback static host implementation and Lighthouse 13.8.0 mobile simulation in headless Chrome 159 on Windows. Each route ran twice at 412 × 823 with 150 ms simulated RTT, 1,638 kbps throughput, and 4× CPU slowdown. Ranges show both samples. These are lab results.
+
+| Page | Export | Performance | Accessibility | Best practices | SEO | LCP (ms) | CLS | TBT (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Home | Existing export | 67–75 | 96 | 96 | 100 | 9,763–9,768 | 0.0000 | 90–328 |
+| Home | Final | 88–92 | 100 | 100 | 100 | 3,087–3,095 | 0.0000–0.0029 | 160–283 |
+| About | Existing export | 100 | 96 | 96 | 100 | 1,209–1,210 | 0.0003 | 58–69 |
+| About | Final | 100 | 100 | 100 | 100 | 1,207–1,209 | 0.0003 | 68–77 |
+| Products | Existing export | 99–100 | 96 | 96 | 100 | 1,209–1,211 | 0.0006 | 68–70 |
+| Products | Final | 97 | 100 | 100 | 100 | 2,409–2,412 | 0.0006 | 71–75 |
+| Contact | Existing export | 100 | 96 | 96 | 100 | 1,058 | 0.0006 | 45–46 |
+| Contact | Final | 100 | 100 | 100 | 100 | 1,057–1,058 | 0.0006 | 59 |
+
+Home transfer fell from 4,807,221 to 1,125,164 bytes in the first samples, with images at 4,075,351 → 450,587 bytes and JavaScript at 502,913 → 479,639 bytes. The old homepage trace attributed LCP to the video poster while the large logo, office artwork, and product image competed for bandwidth. The final export prioritizes the poster and first product image, and avoids eager video playback. Home and Products still warrant real-device loading checks. The comparison does not establish production-network timings.
+
+The interrupted source nested multiple animation approaches, hid key content before initialization, passed millisecond-scale values into GSAP delays, and animated sticky header dimensions. The final export uses native scrolling, CSS opacity/transform transitions, and a shared reveal observer. The header stayed 112 px before and after the scroll state changed. The headless scroll-reversal sample recorded p95 frame intervals of 7.0 ms for the existing export and 7.1 ms for the final export. This single scripted comparison measures frame delivery on one machine.
+
+Chromium checked 198 page, width, and theme combinations across 11 public routes, including the five detail pages. It detected 0 horizontal-overflow cases, 0 unexpected page statuses, 0 primary-heading issues, and 0 browser or network errors. All 21 sampled internal links resolved. Missing, administrative, and inquiry API paths returned HTTP 404. Browser interactions recorded: skipLink, mobileMenu, themePersistence, reducedMotion, videoPlayback. Bulletin filter restored 3 entries. The homepage remained readable with JavaScript disabled.
+
+axe reported 0 automated violations across 22 desktop route and theme scans. Manual video-caption review and contrast over imagery remain open. The promotional MP4 includes an audio track and needs company-approved captions where required. Screen-reader, physical mobile, and cross-engine browser testing remain outstanding.
+
+Local release verification passed lint, TypeScript, eight automated tests, the production build, Git whitespace checks, and validation of 13 generated HTML indexes including error pages. Local evidence relative to the audit folder includes browser.json, Lighthouse JSON reports, two homepage traces, and desktop/mobile screenshots. The archived Sprint 3B measurements below describe the previous architecture and provide separate historical context.
+
+---
+
 # Sprint 3B Performance Audit
 
 **Date:** 2026-12-06 (Asia/Manila)

@@ -2,9 +2,10 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
+import { Reveal } from "@/components/ui/reveal";
 
-export async function FinalCtaSection() {
-  const { finalCta } = await getPublicContentSource().getHomepage();
+export function FinalCtaSection() {
+  const { finalCta } = getPublicContentSource().getHomepage();
 
   const backgroundStyle: React.CSSProperties = {
     background: "linear-gradient(145deg, var(--color-ink-light) 0%, var(--color-ink) 100%)",
@@ -58,15 +59,19 @@ export async function FinalCtaSection() {
     <StaticSection style={backgroundStyle}>
       <div style={glowStyle} aria-hidden="true" />
       <Container style={innerStyle}>
-        <div style={copyStyle}>
-          <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>{finalCta.eyebrow}</p>
-          <h2 style={titleStyle}>{finalCta.title}</h2>
-          <p style={descriptionStyle}>{finalCta.description}</p>
-        </div>
-        <div style={actionsStyle}>
-          <ButtonLink href={finalCta.actions[0].href} variant="primary" size="large">{finalCta.actions[0].label}</ButtonLink>
-          <ButtonLink href={finalCta.actions[1].href} variant="secondary" size="large">{finalCta.actions[1].label}</ButtonLink>
-        </div>
+        <Reveal direction="left">
+          <div style={copyStyle}>
+            <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>{finalCta.eyebrow}</p>
+            <h2 style={titleStyle}>{finalCta.title}</h2>
+            <p style={descriptionStyle}>{finalCta.description}</p>
+          </div>
+        </Reveal>
+        <Reveal direction="right">
+          <div style={actionsStyle}>
+            <ButtonLink href={finalCta.actions[0].href} variant="primary" size="large">{finalCta.actions[0].label}</ButtonLink>
+            <ButtonLink href={finalCta.actions[1].href} variant="secondary" size="large">{finalCta.actions[1].label}</ButtonLink>
+          </div>
+        </Reveal>
       </Container>
     </StaticSection>
   );

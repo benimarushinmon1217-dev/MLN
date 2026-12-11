@@ -1,3 +1,4 @@
+import { showroomHref } from "../src/lib/showroom-href";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { bulletins } from "../src/content/bulletins";
@@ -170,4 +171,12 @@ test("No admin routes in public navigation", () => {
     assert.ok(!item.href.startsWith("/admin"), "No admin routes in public navigation");
     assert.ok(!item.href.startsWith("/api/"), "No API routes in public navigation");
   }
+});
+test("showroom links target directory indexes and preserve fragments and external URLs", () => {
+  assert.equal(showroomHref("/products/voltshield"), "/products/voltshield/");
+  assert.equal(showroomHref("/about?ref=home#company"), "/about/?ref=home#company");
+  assert.equal(showroomHref("/contact/"), "/contact/");
+  assert.equal(showroomHref("/"), "/");
+  assert.equal(showroomHref("#main-content"), "#main-content");
+  assert.equal(showroomHref("https://example.com/path"), "https://example.com/path");
 });

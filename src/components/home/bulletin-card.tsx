@@ -9,29 +9,31 @@ type BulletinCardProps = {
 
 export function BulletinCard({ entry, isFirst = false }: BulletinCardProps) {
   return (
-    <article className="card">
+    <article className="bulletin-card">
       {entry.image ? (
-        <div style={{ position: "relative", minHeight: isFirst ? "100%" : "14rem", overflow: "hidden" }}>
-          <Image alt={entry.image.alt} src={entry.image.src} fill sizes={isFirst ? "(max-width: 56rem) calc(100vw - 3rem), 48rem" : "(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 56rem) calc(100vw - 5rem), (max-width: 72rem) calc((100vw - 5rem) / 2), 24rem"} style={{ objectFit: "cover" }} />
+        <div className="bulletin-card__image-wrapper" style={{ minHeight: isFirst ? "100%" : "14rem" }}>
+          <Image alt={entry.image.alt} src={entry.image.src} fill sizes={isFirst ? "(max-width: 56rem) calc(100vw - 3rem), 48rem" : "(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 56rem) calc(100vw - 5rem), (max-width: 72rem) calc((100vw - 5rem) / 2), 24rem"} className="bulletin-card__image" />
         </div>
       ) : (
-        <div aria-label="Bulletin image placeholder; no official image has been supplied" style={{ position: "relative", minHeight: isFirst ? "100%" : "14rem", overflow: "hidden", background: "var(--color-silver-900)", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-silver-600)", fontSize: "var(--text-sm)" }} role="img">
-          <span>Image pending</span>
+        <div className="bulletin-card__image-wrapper bulletin-card__image-wrapper--placeholder" aria-label="Bulletin image placeholder; no official image has been supplied" role="img" style={{ minHeight: isFirst ? "100%" : "14rem" }}>
+          <span>Official bulletin imagery pending</span>
         </div>
       )}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", padding: "clamp(1.25rem, 2vw, 1.75rem)" }}>
+      <div className="bulletin-card__content">
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "0.375rem 1rem", width: "100%" }}>
           <span className="eyebrow" style={{ color: "var(--color-electric)" }}>{entry.category}</span>
           <span style={{ color: "var(--color-silver-500)", fontSize: "var(--text-xs)" }}>{entry.publicationDate}</span>
         </div>
         {entry.featured ? (
-          <p style={{ margin: "0.5rem 0 0.75rem", color: "var(--color-gold)", fontSize: "var(--text-xs)", fontWeight: 700, textTransform: "uppercase" }}>Featured {entry.isDemo ? "sample" : "post"}</p>
+          <p className="bulletin-card__featured">Featured {entry.isDemo ? "sample" : "post"}</p>
         ) : null}
-        <h3 style={{ margin: "0.375rem 0 0.625rem", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: isFirst ? "clamp(1.5rem, 2.5vw, 2rem)" : "1.25rem", letterSpacing: "-0.025em", lineHeight: 1.3 }}>{entry.title}</h3>
-        <p style={{ marginTop: "0.625rem", color: "var(--color-silver-400)", fontSize: "var(--text-sm)", lineHeight: 1.7 }}>{entry.shortDescription}</p>
-        {entry.isDemo ? <span style={{ display: "inline-block", marginTop: "0.875rem", border: "1px solid var(--color-silver-700)", borderRadius: "var(--radius-full)", background: "var(--color-silver-900)", padding: "0.25rem 0.5rem", color: "var(--color-silver-500)", fontSize: "var(--text-xs)", fontWeight: 700, letterSpacing: "0.08em" }}>SAMPLE CONTENT</span> : null}
+        <h3 className="bulletin-card__title" style={{ fontSize: isFirst ? "clamp(1.5rem, 2.5vw, 2rem)" : "1.25rem" }}>{entry.title}</h3>
+        <p className="bulletin-card__description">{entry.shortDescription}</p>
+        {entry.isDemo ? (
+          <span className="bulletin-card__demo-badge">SAMPLE CONTENT</span>
+        ) : null}
         {entry.cta ? (
-          <ButtonLink href={entry.cta.href} variant="secondary" style={{ marginTop: "auto", paddingTop: "1rem" }}>{entry.cta.label}</ButtonLink>
+          <ButtonLink href={entry.cta.href} variant="secondary" className="bulletin-card__cta">{entry.cta.label}</ButtonLink>
         ) : null}
       </div>
     </article>

@@ -34,27 +34,13 @@ export function ThemeToggle() {
     }
   }
 
-  const buttonStyle: React.CSSProperties = {
-    display: "grid",
-    width: "2.5rem",
-    height: "2.5rem",
-    flex: "0 0 auto",
-    placeItems: "center",
-    border: "1px solid var(--color-silver-700)",
-    borderRadius: "var(--radius-lg)",
-    background: "var(--color-ink-light)",
-    color: "var(--color-white)",
-    cursor: "pointer",
-    transition: "background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast)",
-  };
-
   return (
     <button
+      className="theme-toggle"
       aria-label="Toggle color theme"
       onClick={toggleTheme}
       title="Toggle color theme"
       type="button"
-      style={buttonStyle}
     >
       <svg aria-hidden="true" fill="none" height="20" viewBox="0 0 24 24" width="20">
         <path

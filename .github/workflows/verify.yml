@@ -27,3 +27,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify:release
+        env:
+          NEXT_PUBLIC_SITE_URL: https://example.invalid

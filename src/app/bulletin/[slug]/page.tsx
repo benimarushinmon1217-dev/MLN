@@ -50,7 +50,6 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
   return (
     <>
       <PageHero
-        className="page-hero--bulletin-detail"
         description={entry.shortDescription}
         eyebrow={`${entry.category} · ${entry.publicationDate}`}
         title={entry.title}

@@ -1,9 +1,8 @@
-import Link, { type LinkProps } from "next/link";
+import { showroomHref } from "@/lib/showroom-href";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 
-type ButtonLinkProps = Omit<LinkProps, "href"> &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
-    href: LinkProps["href"];
+type ButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+    href: string;
     variant?: "primary" | "secondary" | "ghost" | "outline";
     size?: "small" | "default" | "large";
     children: ReactNode;
@@ -19,12 +18,12 @@ export function ButtonLink({
 }: ButtonLinkProps) {
   const sizeClass = size === "small" ? "btn--small" : size === "large" ? "btn--large" : "";
   return (
-    <Link
+    <a
       className={`btn btn--${variant} ${sizeClass} ${className}`.trim()}
-      href={href}
+      href={showroomHref(href)}
       {...props}
     >
       {children}
-    </Link>
+    </a>
   );
 }

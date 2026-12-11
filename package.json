@@ -5,12 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
+    "start": "serve out",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js"
+    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js",
+    "verify:release": "npm run lint && npm test && npm run build && tsc --noEmit && node scripts/check-static-export.mjs"
   },
   "dependencies": {
-    "motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

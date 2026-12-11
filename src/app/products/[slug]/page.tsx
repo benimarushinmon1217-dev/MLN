@@ -37,21 +37,6 @@ export async function generateMetadata({
     : {};
 }
 
-const variantData: Record<string, { capacitance: string; voltage: string; dimensions: string; weight: string }> = {
-  "electric-current-correctors": {
-    capacitance: "30 µF / 60 µF / 120 µF",
-    voltage: "250 VAC / 450 VAC",
-    dimensions: "Ø45 × 95 mm / Ø50 × 120 mm / Ø65 × 140 mm",
-    weight: "0.12 kg / 0.18 kg / 0.28 kg",
-  },
-  "capacitor-banks-power-factor-correction": {
-    capacitance: "Custom configured per application",
-    voltage: "400 VAC / 480 VAC / 600 VAC",
-    dimensions: "Per enclosure specification",
-    weight: "Per configuration",
-  },
-};
-
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
   const product = findProduct(slug);
@@ -60,7 +45,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     notFound();
   }
 
-  const variant = variantData[slug];
   const allProducts = getPublicContentSource().getProducts();
   const siblings = allProducts.filter((p) => p.slug !== slug && !p.isPlaceholder);
 
@@ -84,11 +68,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
       <Section className="content-page-section" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
         <Container>
-          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.1fr) minmax(0, 0.9fr)", gap: "clamp(2rem, 4vw, 3rem)", alignItems: "start" }}>
+          <div className="showroom-product-detail">
             <div>
               {product.image ? (
-                <div style={{ position: "relative", borderRadius: "var(--radius-2xl)", overflow: "hidden", border: "1px solid var(--color-silver-800)", boxShadow: "var(--shadow-xl)" }}>
-                  <Image alt={product.image.alt} src={product.image.src} fill sizes="(max-width: 56rem) calc(100vw - 3rem), 50vw" style={{ objectFit: "cover", aspectRatio: "4 / 3" }} />
+                <div style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: "var(--radius-2xl)", overflow: "hidden", border: "1px solid var(--color-silver-800)", boxShadow: "var(--shadow-xl)" }}>
+                  <Image alt={product.image.alt} src={product.image.src} fill sizes="(max-width: 56rem) calc(100vw - 3rem), 50vw" style={{ objectFit: "contain" }} />
                 </div>
               ) : (
                 <div aria-label="Product image placeholder; official product imagery has not been supplied" style={{ position: "relative", borderRadius: "var(--radius-2xl)", overflow: "hidden", border: "1px solid var(--color-silver-800)", background: "var(--color-silver-900)", aspectRatio: "4 / 3", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--color-silver-600)" }} role="img">
@@ -116,22 +100,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                   {product.body?.split(/\n\s*\n/).map((paragraph, index) => (
                     <p key={`${product.slug}-body-${index}`} style={{ color: "var(--color-silver-300)", lineHeight: 1.8, marginBottom: "var(--space-md)" }}>{paragraph}</p>
                   ))}
-
-                  {variant && (
-                    <div style={{ marginTop: "var(--space-xl)", border: "1px solid var(--color-silver-800)", borderRadius: "var(--radius-xl)", background: "var(--color-ink-light)", padding: "var(--space-lg)" }}>
-                      <h3 style={{ margin: "0 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "var(--text-xl)" }}>Quick Specifications</h3>
-                      <dl style={{ display: "grid", gridTemplateColumns: "max-content 1fr", gap: "var(--space-sm) var(--space-lg)" }}>
-                        <dt style={{ color: "var(--color-silver-500)", fontSize: "var(--text-sm)" }}>Capacitance</dt>
-                        <dd style={{ color: "var(--color-white)", fontSize: "var(--text-base)", fontWeight: 500 }}>{variant.capacitance}</dd>
-                        <dt style={{ color: "var(--color-silver-500)", fontSize: "var(--text-sm)" }}>Voltage Rating</dt>
-                        <dd style={{ color: "var(--color-white)", fontSize: "var(--text-base)", fontWeight: 500 }}>{variant.voltage}</dd>
-                        <dt style={{ color: "var(--color-silver-500)", fontSize: "var(--text-sm)" }}>Dimensions</dt>
-                        <dd style={{ color: "var(--color-white)", fontSize: "var(--text-base)", fontWeight: 500 }}>{variant.dimensions}</dd>
-                        <dt style={{ color: "var(--color-silver-500)", fontSize: "var(--text-sm)" }}>Weight</dt>
-                        <dd style={{ color: "var(--color-white)", fontSize: "var(--text-base)", fontWeight: 500 }}>{variant.weight}</dd>
-                      </dl>
-                    </div>
-                  )}
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-md)", marginTop: "var(--space-xl)" }}>
                     <ButtonLink href="/products" variant="secondary">Back to Products</ButtonLink>

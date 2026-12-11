@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { showroomHref } from "@/lib/showroom-href";
 import { usePathname } from "next/navigation";
 import type { SiteNavigationItem } from "@/types/content";
 
@@ -12,7 +12,7 @@ type SiteNavigationLinksProps = {
 };
 
 export function SiteNavigationLinks({
-  className = "",
+  className = "desktop-navigation__links",
   items,
   linkClassName = "",
   onNavigate,
@@ -20,48 +20,22 @@ export function SiteNavigationLinks({
   const pathname = usePathname();
 
   return (
-    <ul style={{ display: "flex", flexWrap: "nowrap", justifyContent: "center", gap: "clamp(0.5rem, 0.9vw, 1rem)", margin: 0, padding: 0, listStyle: "none", ...(className ? {} : {}) }} className={className}>
+    <ul className={className}>
       {items.map((item) => {
         const isCurrent =
-          pathname === item.href ||
+          pathname.replace(/\/$/, "") === item.href.replace(/\/$/, "") ||
           (item.href !== "/" && pathname.startsWith(`${item.href}/`));
 
         return (
-          <li key={item.href} style={{ display: "flex" }}>
-            <Link
+          <li key={item.href} style={{ flexShrink: 0 }}>
+            <a
               aria-current={isCurrent ? "page" : undefined}
-              className={linkClassName}
-              href={item.href}
+              className={linkClassName || "desktop-navigation__link"}
+              href={showroomHref(item.href)}
               onClick={onNavigate}
-              style={{
-                position: "relative",
-                display: "inline-flex",
-                alignItems: "center",
-                paddingBlock: "0.625rem",
-                color: isCurrent ? "var(--color-electric)" : "var(--color-white)",
-                fontSize: "var(--text-sm)",
-                fontWeight: 600,
-                textDecoration: "none",
-                whiteSpace: "nowrap",
-                transition: "color var(--transition-fast)",
-              }}
             >
               {item.label}
-              <span
-                style={{
-                  position: "absolute",
-                  insetInline: 0,
-                  bottom: "0.1875rem",
-                  height: "2px",
-                  transform: isCurrent ? "scaleX(1)" : "scaleX(0)",
-                  transformOrigin: "left",
-                  background: "var(--color-electric)",
-                  content: '""',
-                  transition: "transform var(--transition-fast)",
-                }}
-                aria-hidden="true"
-              />
-            </Link>
+            </a>
           </li>
         );
       })}
