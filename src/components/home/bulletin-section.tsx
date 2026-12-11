@@ -15,7 +15,7 @@ export function BulletinSection() {
   const homepageBulletins = entries.slice(0, 3);
 
   return (
-    <StaticSection id="bulletin-board" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
+    <StaticSection id="bulletin-board" className="home-bulletin-section light-section">
       <Container>
         <Reveal direction="up">
           <SectionHeading
@@ -34,8 +34,10 @@ export function BulletinSection() {
               </div>
             </Reveal>
             <Reveal direction="up">
-              <div style={{ display: "flex", justifyContent: "center", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
-                <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">{sectionContent.viewAll.label}</ButtonLink>
+              <div className="home-section-action">
+                <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">
+                  {sectionContent.viewAll.label}
+                </ButtonLink>
               </div>
             </Reveal>
           </>

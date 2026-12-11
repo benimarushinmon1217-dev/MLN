@@ -48,8 +48,8 @@ export function BulletinFeed({ entries }: BulletinFeedProps) {
       </p>
       {visibleEntries.length > 0 ? (
         <div className="bulletin-grid bulletin-page__grid" key={selectedCategory}>
-          {visibleEntries.map((entry) => (
-            <BulletinCard entry={entry} key={entry.slug} />
+          {visibleEntries.map((entry, index) => (
+            <BulletinCard entry={entry} key={entry.slug} isFirst={index === 0} />
           ))}
         </div>
       ) : (

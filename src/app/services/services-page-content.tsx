@@ -39,7 +39,7 @@ export function ServicesPageContent() {
 
           <Reveal direction="up" delay={50}>
             <Reveal stagger direction="left">
-              <div style={{ display: "flex", flexDirection: "column", gap: "clamp(1rem, 2vw, 1.5rem)", marginBottom: "var(--space-3xl)" }}>
+              <div className="showroom-process-list">
                 {processSteps.map((step) => (
                   <article key={step.number} className="showroom-process-step">
                     <span className="showroom-process-number" aria-hidden="true">{step.number}</span>
@@ -58,10 +58,10 @@ export function ServicesPageContent() {
               <p style={{ color: "var(--color-silver-400)", marginBottom: "var(--space-lg)" }}>{content.hero.description}</p>
 
               <Reveal stagger direction="up">
-                <div className="showroom-product-grid">
+                <div className="services-offering-list">
                   {services.map((service) => (
-                    <article key={service.iconLabel} style={{ ...{ background: "var(--color-ink-light)", border: "1px solid rgb(130 196 255 / 12%)", borderRadius: "var(--radius-xl)" }, padding: "var(--space-lg)", textAlign: "left" }}>
-                      <span aria-hidden="true" style={{ display: "inline-flex", width: "3rem", height: "3rem", placeItems: "center", marginBottom: "1.5rem", border: "1px solid var(--color-silver-700)", borderRadius: "var(--radius-md)", background: "var(--color-ink-light)", color: "var(--color-electric)", fontSize: "var(--text-base)", fontWeight: 700 }}>{service.iconLabel}</span>
+                    <article key={service.iconLabel} className="services-offering-row">
+                      <span aria-hidden="true" className="services-offering-row__number">{service.iconLabel}</span>
                       {service.isSample ? <p style={{ margin: "0 0 var(--space-sm)", color: "var(--color-gold)", fontSize: "var(--text-xs)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Sample content</p> : null}
                       <h3 style={{ margin: "0 0 var(--space-sm)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "var(--text-xl)" }}>{service.name}</h3>
                       <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{service.shortDescription}</p>

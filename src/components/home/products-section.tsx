@@ -13,7 +13,7 @@ export function ProductsSection() {
   const sectionContent = homepage.products;
 
   return (
-    <StaticSection id="products" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
+    <StaticSection id="products" className="home-products-section light-section">
       <Container>
         <Reveal direction="up">
           <SectionHeading
@@ -24,14 +24,16 @@ export function ProductsSection() {
         </Reveal>
         <Reveal stagger direction="up">
           <div className="showroom-home-products">
-            {products.map((product) => (
-              <ProductCard key={product.slug} product={product} />
+            {products.map((product, index) => (
+              <ProductCard key={product.slug} product={product} priority={index === 0} />
             ))}
           </div>
         </Reveal>
         <Reveal direction="up">
-          <div style={{ display: "flex", justifyContent: "center", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
-            <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">{sectionContent.viewAll.label}</ButtonLink>
+          <div className="home-section-action">
+            <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">
+              {sectionContent.viewAll.label}
+            </ButtonLink>
           </div>
         </Reveal>
       </Container>

@@ -24,19 +24,11 @@ export function ProductsPageContent() {
 
       <Section className="content-page-section" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
         <Container>
-          <Reveal direction="up">
-            <div style={{ marginBottom: "var(--space-3xl)" }}>
-              <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Product Collection</p>
-              <h2 style={{ margin: "var(--space-sm) 0 var(--space-xs)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>Products</h2>
-              <p style={{ color: "var(--color-silver-400)", marginBottom: "var(--space-lg)" }}>Explore VoltShield capacitor-based devices and power factor correction equipment supplied by Modern Life Network Incorporated.</p>
-
-              <Reveal stagger direction="up">
-                <div className="showroom-product-grid">
-                  {products.map((product, index) => (
-                    <ProductCard key={product.slug} product={product} priority={index === 0} />
-                  ))}
-                </div>
-              </Reveal>
+          <Reveal stagger direction="up">
+            <div className="showroom-product-grid">
+              {products.map((product, index) => (
+                <ProductCard key={product.slug} product={product} priority={index === 0} />
+              ))}
             </div>
           </Reveal>
 

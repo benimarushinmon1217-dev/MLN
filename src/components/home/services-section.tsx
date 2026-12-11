@@ -13,7 +13,7 @@ export function ServicesSection() {
   const sectionContent = homepage.services;
 
   return (
-    <StaticSection id="services" style={{ background: "linear-gradient(180deg, var(--color-ink-light) 0%, var(--color-ink) 100%)" }}>
+    <StaticSection id="services" className="home-services-section">
       <Container>
         <Reveal direction="up">
           <SectionHeading
@@ -23,15 +23,17 @@ export function ServicesSection() {
           />
         </Reveal>
         <Reveal stagger direction="up">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "clamp(1rem, 2vw, 1.5rem)", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
+          <div className="showroom-home-services">
             {services.map((service) => (
               <ServiceCard key={service.iconLabel} service={service} />
             ))}
           </div>
         </Reveal>
         <Reveal direction="up">
-          <div style={{ display: "flex", justifyContent: "center", marginTop: "clamp(2rem, 4vw, 3rem)" }}>
-            <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">{sectionContent.viewAll.label}</ButtonLink>
+          <div className="home-section-action">
+            <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">
+              {sectionContent.viewAll.label}
+            </ButtonLink>
           </div>
         </Reveal>
       </Container>

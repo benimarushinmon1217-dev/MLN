@@ -17,7 +17,6 @@ export function ScrollEffects() {
     headerObserver.observe(sentinel);
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observed = new WeakSet<Element>();
     const revealObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -28,20 +27,11 @@ export function ScrollEffects() {
       }
     }, { rootMargin: "0px 0px -6% 0px" });
 
-    const observeNewReveals = () => {
-      for (const node of main.querySelectorAll("[data-reveal]")) {
-        if (observed.has(node)) continue;
-        observed.add(node);
-        revealObserver.observe(node);
-      }
-    };
-
-    observeNewReveals();
-    const routeObserver = new MutationObserver(observeNewReveals);
-    routeObserver.observe(main, { childList: true, subtree: true });
+    for (const node of main.querySelectorAll("[data-reveal]")) {
+      revealObserver.observe(node);
+    }
 
     return () => {
-      routeObserver.disconnect();
       revealObserver.disconnect();
       headerObserver.disconnect();
     };

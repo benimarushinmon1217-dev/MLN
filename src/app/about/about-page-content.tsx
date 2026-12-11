@@ -28,36 +28,6 @@ function emphasizeCoreValue(description: string, phrase: string) {
   );
 }
 
-const glassCardStyle: React.CSSProperties = {
-  background: "var(--color-ink-light)",
-  border: "1px solid rgb(130 196 255 / 12%)",
-  borderRadius: "var(--radius-xl)",
-};
-
-const videoStyle: React.CSSProperties = {
-  position: "relative",
-  borderRadius: "var(--radius-2xl)",
-  overflow: "hidden",
-  border: "1px solid var(--color-silver-800)",
-  background: "var(--color-silver-900)",
-  aspectRatio: "16 / 9",
-};
-
-const overviewCardStyle: React.CSSProperties = {
-  ...glassCardStyle,
-  padding: "clamp(2rem, 4vw, 3rem)",
-};
-
-const videoWrapperStyle: React.CSSProperties = {
-  ...videoStyle,
-};
-
-const purposeCardStyle: React.CSSProperties = {
-  ...glassCardStyle,
-  padding: "clamp(1.25rem, 3vw, 2.5rem)",
-  textAlign: "center",
-};
-
 export function AboutPageContent() {
   const content = getPublicContentSource().getAboutPage();
 
@@ -75,12 +45,12 @@ export function AboutPageContent() {
         <Container>
           <Reveal direction="left">
             <div className="showroom-registration showroom-about-intro">
-              <div style={overviewCardStyle}>
+              <div className="showroom-about-overview">
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>{content.overview.label}</p>
                 <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>{content.overview.title}</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.8 }}>{content.overview.description}</p>
               </div>
-              <div style={videoWrapperStyle}>
+              <div className="showroom-about-video">
                 <video aria-label="Modern Life Network company promotional video" controls preload="none" poster="/images/office-location-poster.webp" style={{ width: "100%", height: "100%", objectFit: "cover" }}>
                   <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
                   Your browser does not support the video element.
@@ -91,17 +61,17 @@ export function AboutPageContent() {
 
           <Reveal direction="up" delay={50}>
             <div className="showroom-purpose">
-              <article style={purposeCardStyle}>
+              <article className="showroom-principle">
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Our purpose</p>
                 <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>We make LIFE easier</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{content.purpose}</p>
               </article>
-              <article style={purposeCardStyle}>
+              <article className="showroom-principle">
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Our mission</p>
                 <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Our Mission</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{content.mission}</p>
               </article>
-              <article style={purposeCardStyle}>
+              <article className="showroom-principle">
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Our vision</p>
                 <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>Our Vision</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{content.vision}</p>
@@ -116,7 +86,7 @@ export function AboutPageContent() {
                 <h2 id="values-heading" style={{ margin: "var(--space-sm) 0", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>Our core values</h2>
               </div>
               <Reveal stagger direction="up">
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "clamp(1rem, 2vw, 1.5rem)" }}>
+                <div className="showroom-values-grid">
                   {content.values.map((value) => {
                     const firstSpace = value.title.indexOf(" ");
                     const titleLead = firstSpace < 0 ? value.title : value.title.slice(0, firstSpace);
@@ -124,7 +94,7 @@ export function AboutPageContent() {
                     const phrase = coreValueEmphasis[value.title];
 
                     return (
-                      <article key={value.title} style={{ ...{ background: "var(--color-ink-light)", border: "1px solid rgb(130 196 255 / 12%)", borderRadius: "var(--radius-xl)", padding: "var(--space-lg)" } }}>
+                      <article key={value.title} className="showroom-value">
                         <h3 style={{ margin: "0 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "var(--text-xl)" }}>
                           <span style={{ color: "var(--color-electric)" }}>{titleLead}</span>{titleRest}
                         </h3>
@@ -145,10 +115,10 @@ export function AboutPageContent() {
                 <p style={{ color: "var(--color-silver-400)", maxWidth: "48rem" }}>Modern Life Network Incorporated is guided by a leadership team committed to responsible business management, quality service, and long-term relationships with customers and partners.</p>
               </div>
               <Reveal stagger direction="up">
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "clamp(1rem, 2vw, 1.5rem)", marginBottom: "var(--space-3xl)" }}>
+                <div className="showroom-leadership-grid">
                   {content.leadership.map((leader) => (
-                    <article key={leader.name} style={{ ...{ background: "var(--color-ink-light)", border: "1px solid rgb(130 196 255 / 12%)", borderRadius: "var(--radius-xl)", textAlign: "center", padding: "var(--space-lg)" } }}>
-                      <div style={{ position: "relative", borderRadius: "var(--radius-xl)", overflow: "hidden", margin: "calc(var(--space-lg) * -1) calc(var(--space-lg) * -1) var(--space-md)", aspectRatio: "1 / 1" }}>
+                    <article key={leader.name} className="showroom-leader">
+                      <div className="showroom-leader__image">
                         <Image alt={leader.image.alt} src={leader.image.src} fill sizes="(max-width: 40rem) 100vw, (max-width: 56rem) 45vw, 30vw" style={{ objectFit: "cover", objectPosition: "center top" }} />
                       </div>
                       <h3 style={{ margin: "0 0 var(--space-xs)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "var(--text-xl)" }}>{leader.name}</h3>
@@ -175,7 +145,7 @@ export function AboutPageContent() {
                     </div>
                   ))}
                 </dl>
-                <figure style={{ position: "relative", borderRadius: "var(--radius-2xl)", overflow: "hidden", border: "1px solid var(--color-silver-800)", boxShadow: "var(--shadow-xl)" }}>
+                <figure className="showroom-certificate">
                   <Image alt={content.certificate.alt} src={content.certificate.src} width={1086} height={1448} style={{ display: "block", width: "100%", height: "auto", background: "var(--color-ink-light)" }} />
                   <figcaption style={{ padding: "var(--space-md)", background: "var(--color-ink-light)", color: "var(--color-silver-400)", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>
                     Certificate of Incorporation supplied in the company profile.
@@ -190,7 +160,7 @@ export function AboutPageContent() {
         </Container>
       </Section>
 
-      <Section style={{ background: "linear-gradient(180deg, var(--color-ink-light) 0%, var(--color-ink) 100%)", borderTop: "1px solid var(--color-silver-800)" }}>
+      <Section className="showroom-about-cta">
         <Container size="narrow" style={{ textAlign: "center", maxWidth: "48rem" }}>
           <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>We make LIFE easier</p>
           <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.045em", lineHeight: 1.08 }}>Connect with Modern Life Network</h2>
