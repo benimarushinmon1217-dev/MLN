@@ -1,6 +1,7 @@
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicContentSource } from "@/lib/content-source";
 import { ContactPageContent } from "./contact-page-content";
+import { PageTransition } from "@/components/layout/page-transition";
 
 export async function generateMetadata() {
   const content = getPublicContentSource().getContactPage();
@@ -13,5 +14,5 @@ export async function generateMetadata() {
 }
 
 export default function ContactPage() {
-  return <ContactPageContent />;
+  return <PageTransition><ContactPageContent /></PageTransition>;
 }

@@ -1,15 +1,20 @@
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
+import { KineticGeometry } from "@/components/ui/kinetic-geometry";
 import { Section } from "@/components/ui/section";
-import { getPublicContentSource } from "@/lib/content-source";
+import { getProductDiscovery, getPublicContentSource, getVerifiedChannels } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
+import { CustomerContact } from "@/components/silva/customer-contact";
 
 export function ContactPageContent() {
   const content = getPublicContentSource().getContactPage();
+  const channels = getVerifiedChannels();
+  const choices = getProductDiscovery().choices.map(({ id, title, href }) => ({ id, title, href }));
 
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero apex-kinetic-section">
+        <KineticGeometry variant="convergence" intensity="low" density="sparse" placement="right" />
         <Container size="narrow" className="page-hero__inner">
           <p className="section-heading__eyebrow page-hero__eyebrow">{content.hero.eyebrow}</p>
           <h1 className="page-hero__title">{content.hero.title}</h1>
@@ -17,7 +22,7 @@ export function ContactPageContent() {
         </Container>
       </section>
 
-      <Section className="content-page-section">
+      <Section className="content-page-section" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }}>
         <Container>
           <Reveal direction="left">
             <div className="contact-grid">
@@ -33,27 +38,19 @@ export function ContactPageContent() {
                     </div>
                   ))}
                 </dl>
-                <div className="contact-information__map">
+                {content.officeImage ? <div className="contact-information__map">
                   <Image
-                    alt="Company illustration showing the Modern Life Network office building and address in Lipa City, Batangas"
+                    alt={content.officeImage.alt}
                     fill
                     sizes="(max-width: 56rem) 100vw, 35vw"
-                    src="/images/office-location.webp"
+                    src={content.officeImage.src}
                   />
-                </div>
+                </div> : null}
               </div>
-              <div className="contact-facebook-panel">
-                <p className="content-label">{content.facebook.label}</p>
-                <h2>{content.facebook.title}</h2>
-                <p>{content.facebook.description}</p>
-                <a
-                  href={content.facebook.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn--primary btn--large"
-                >
-                  {content.facebook.title}
-                </a>
+              <div className="contact-facebook-panel" id="official-channels">
+                <h2>Contact channels</h2>
+                <CustomerContact choices={choices} channels={channels} />
+                {content.links?.length ? <ul>{content.links.map((item) => <li key={item.href}><a href={item.href}>{item.label}</a></li>)}</ul> : null}
               </div>
             </div>
           </Reveal>

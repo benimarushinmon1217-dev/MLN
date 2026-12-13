@@ -4,6 +4,7 @@ import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { BulletinEmptyState } from "@/components/bulletin/bulletin-empty-state";
 import { getPublicContentSource } from "@/lib/content-source";
+import { selectFeatured } from "@/lib/atlas-content";
 import { BulletinCard } from "./bulletin-card";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -12,10 +13,10 @@ export function BulletinSection() {
   const homepage = contentSource.getHomepage();
   const entries = contentSource.getBulletins();
   const sectionContent = homepage.bulletin;
-  const homepageBulletins = entries.slice(0, 3);
+  const homepageBulletins = selectFeatured(entries, homepage.featuredBulletinIds, entries.slice(0, 3));
 
   return (
-    <StaticSection id="bulletin-board" className="home-bulletin-section light-section">
+    <StaticSection id="bulletin-board" className="home-bulletin-section light-section" kinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "right" }}>
       <Container>
         <Reveal direction="up">
           <SectionHeading

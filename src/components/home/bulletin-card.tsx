@@ -45,11 +45,9 @@ export function BulletinCard({ entry, isFirst = false }: BulletinCardProps) {
         {entry.isDemo ? (
           <span className="bulletin-card__demo-badge">Sample content</span>
         ) : null}
-        {entry.cta ? (
-          <ButtonLink href={entry.cta.href} variant="secondary" className="bulletin-card__cta">
-            {entry.cta.label}
-          </ButtonLink>
-        ) : null}
+        <ButtonLink href={`/bulletin/${entry.slug}/`} variant="secondary" className="bulletin-card__cta" aria-label={`Read ${entry.title}`}>
+          {entry.isDemo ? "View sample" : "Read announcement"}
+        </ButtonLink>
       </div>
     </article>
   );

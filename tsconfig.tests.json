@@ -8,12 +8,17 @@
     "paths": { "@/*": ["src/*"] },
     "strict": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "rootDir": ".",
     "outDir": ".test-dist",
+    "allowJs": true,
+    "checkJs": false,
     "types": ["node"]
   },
   "include": [
-    "tests/static.test.ts"
-  ]
+    "tests/static.test.ts",
+    "tests/silva.test.ts",
+    "src/lib/publication-policy.mjs"
+    ]
 }

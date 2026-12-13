@@ -1,15 +1,20 @@
 import { Container } from "@/components/ui/container";
+import { KineticGeometry, type KineticGeometryProps } from "@/components/ui/kinetic-geometry";
 
 type PageHeroProps = {
   eyebrow: string;
   title: string;
   description: string;
   className?: string;
+  kinetic?: KineticGeometryProps;
 };
 
-export function PageHero({ eyebrow, title, description, className }: PageHeroProps) {
+export function PageHero({ eyebrow, title, description, className, kinetic }: PageHeroProps) {
+  const sectionClass = ("page-hero apex-kinetic-section " + (className ?? "")).trim();
+
   return (
-    <section className={`page-hero${className ? ` ${className}` : ""}`}>
+    <section className={sectionClass}>
+      {kinetic ? <KineticGeometry {...kinetic} /> : null}
       <Container size="narrow" className="page-hero__inner">
         <p className="section-heading__eyebrow page-hero__eyebrow">{eyebrow}</p>
         <h1 className="page-hero__title">{title}</h1>

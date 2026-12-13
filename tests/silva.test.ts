@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { announcementFeed } from "../src/lib/announcement-feed";
+import { inquiryDetails } from "../src/lib/inquiry";
+import {
+  compareLimit, finderChoices, formatSpecification, missingSpecification, parseShortlist, productChoices,
+  productSelectionIds, selectionHref, specificationFields,
+} from "../src/lib/product-discovery";
+import {
+  approvedResources, approvedRules, channelHref, detailParams, publishedBulletins, publishedProducts, publishedServices,
+  safeContentLink, type PublicResource,
+} from "../src/lib/publication";
+import { filterResources, printableSections, resourceFormat, resourceHref, resourceSize } from "../src/lib/resources";
+import { buildSearchIndex, searchEntries } from "../src/lib/showroom-search";
+import { socialCardFile } from "../src/lib/social-card";
+import type { AboutPageContent, BulletinEntry, Product, Service } from "../src/types/content";
+
+const product: Product = {
+  id: "test-hardware", slug: "example-hardware", name: "Example hardware", shortDescription: "Sample fixture",
+  category: "Test hardware", categoryId: "hardware", kind: "electrical", image: null, isPlaceholder: false,
+  variants: [30, 60, 120].map((number) => ({ id: `${number}-uf`, name: `${number} µF`, specifications: { capacitance: number } })),
+};
+const service: Service = { name: "Fixture electrical review", shortDescription: "Load assessment", iconLabel: "01" };
+const bulletin: BulletinEntry = {
+  title: "Fixtures & test updates", slug: "fixture-update", category: "Fixture & verification", publicationDate: "2026-01-01",
+  shortDescription: "Published <summary> text", image: null, featured: false, isDemo: false, publication: "published",
+};
+const sheet: PublicResource = { id: "fixture-sheet", kind: "product-sheet", title: "Fixture technical sheet", description: "Readings",
+  category: "Specification sheet", publication: "published", productIds: [product.slug], revision: "v1" };
+
+test("publication and static detail inputs exclude private records, drafts, withdrawn samples and concepts", () => {
+  assert.deepEqual(publishedProducts([product, { ...product, publication: "archived" }, { ...product, isPlaceholder: true }]), [product]);
+  assert.deepEqual(publishedServices([service, { ...service, isSample: true }]), [service]);
+  assert.deepEqual(publishedBulletins([bulletin, { ...bulletin, isDemo: true }, { ...bulletin, publication: "private" }, { ...bulletin, publication: "draft" }]), [bulletin]);
+  assert.deepEqual(detailParams([]), [{ slug: "_unpublished" }]);
+});
+
+test("search indexes every public kind and ranks normalized capacitance queries", () => {
+  const index = buildSearchIndex({ products: [product], services: [service], bulletins: [bulletin], resources: [sheet],
+    company: [{ title: "Company profile", href: "/about/", description: "Identity", kind: "Company" }] });
+  assert.deepEqual(new Set(index.map(({ kind }) => kind)), new Set(["Product", "Variant", "Category", "Service", "Announcement", "Resource", "Company"]));
+  assert.equal(searchEntries(index, "60μF")[0].href, "/products/example-hardware/#variant-60-uf");
+  assert.equal(searchEntries(index, "TECHNICAL SHEET", "Resource")[0].title, sheet.title);
+  assert.deepEqual(searchEntries(index, "  --  "), []);
+  assert.deepEqual(searchEntries(index, "impossible unknown token"), []);
+});
+
+test("comparison keeps stable IDs, explicit missing readings and units", () => {
+  const choices = productChoices([product]);
+  assert.equal(choices.length, 4);
+  assert.equal(choices[2].id, "test-hardware~60-uf");
+  assert.equal(formatSpecification(choices[2], specificationFields[0]), "60 µF");
+  assert.equal(formatSpecification(choices[2], specificationFields[1]), missingSpecification);
+  assert.equal(formatSpecification(choices[2], specificationFields[5]), "Not applicable");
+  assert.equal(productChoices([{ ...product, slug: "renamed-hardware" }])[2].id, choices[2].id);
+});
+
+test("finder only matches documented attributes and validates approved guidance references", () => {
+  const choices = productChoices([product]);
+  assert.deepEqual(finderChoices(choices, new URLSearchParams("category=hardware&capacitance=120"), []).results.map(({ id }) => id), ["test-hardware~120-uf"]);
+  assert.equal(finderChoices(choices, new URLSearchParams("capacitance=6e1&guide=old"), []).adjusted, true);
+  const valid = new Set(choices.map(({ id }) => id));
+  const rule = { id: "approved-fixture", label: "Fixture rule", explanation: "Fixture criteria", publication: "published" as const, selectionIds: [choices[2].id] };
+  assert.equal(approvedRules([rule, { ...rule, publication: "draft" }], valid).length, 1);
+  assert.throws(() => approvedRules([{ ...rule, selectionIds: ["unknown"] }], valid));
+  assert.equal(finderChoices(choices, new URLSearchParams("guide=approved-fixture"), [rule]).results[0].id, choices[2].id);
+});
+
+test("shortlist storage and share URLs reject malformed and obsolete entries", () => {
+  const ids = new Set(productChoices([product]).map(({ id }) => id));
+  const saved = parseShortlist('["test-hardware","invalid",25,"test-hardware","test-hardware~120-uf"]', ids);
+  assert.deepEqual(saved, ["test-hardware", "test-hardware~120-uf"]);
+  assert.deepEqual(parseShortlist('{"wrong":true}', ids), []);
+  assert.deepEqual(parseShortlist("[invalid", ids), []);
+  const link = new URL(selectionHref("/products/shortlist/", saved), "https://example.invalid");
+  assert.deepEqual(productSelectionIds(link.searchParams, ids, compareLimit), { ids: saved, adjusted: false });
+  assert.deepEqual(productSelectionIds(new URLSearchParams("items=bad&items=test-hardware"), ids, compareLimit), { ids: [], adjusted: true });
+  assert.deepEqual(productSelectionIds(new URLSearchParams("items=bad,test-hardware"), ids, compareLimit), { ids: ["test-hardware"], adjusted: true });
+});
+
+test("resource filters and printable specifications consume shared records without invented values", () => {
+  assert.deepEqual(filterResources([sheet], "TECHNICAL", "Specification sheet"), [sheet]);
+  assert.deepEqual(filterResources([sheet], "technical", "Manual"), []);
+  assert.equal(resourceHref(sheet), "/resources/fixture-sheet/");
+  assert.equal(resourceSize(1536), "2 KB");
+  assert.equal(resourceFormat(sheet), "Printable page");
+  assert.equal(approvedResources([sheet, { ...sheet, publication: "private" }], [product]).length, 1);
+  assert.throws(() => approvedResources([{ ...sheet, productIds: ["unavailable"] }], [product]));
+  const sections = printableSections(sheet, [product], {} as AboutPageContent);
+  assert.ok(sections[0].facts?.some(({ value }) => value === missingSpecification));
+  assert.equal(sections[2].facts?.[0].value, "60 µF");
+});
+
+test("contact actions accept verified channel formats and encode published product summaries", () => {
+  const mail = { id: "test-email", label: "Test email", kind: "email" as const, value: "fixture@example.invalid", verified: true };
+  const resource = inquiryDetails(productChoices([product]).slice(1, 2), "https://example.invalid");
+  const href = new URL(channelHref(mail, resource) ?? "https://example.invalid");
+  assert.equal(href.protocol, "mailto:");
+  assert.equal(href.searchParams.get("subject"), resource.subject);
+  assert.equal(href.searchParams.get("body"), resource.body);
+  assert.equal(channelHref({ ...mail, verified: false }), undefined);
+  assert.equal(channelHref({ ...mail, kind: "social", value: "https://www.facebook.com.example.invalid/profile" }), undefined);
+  assert.equal(safeContentLink("//example.invalid"), undefined);
+  assert.equal(safeContentLink("/products/../private"), undefined);
+});
+
+test("Atom has canonical static IDs, escapes XML and omits private, sample and future posts", () => {
+  const xml = announcementFeed([bulletin, { ...bulletin, slug: "draft", publication: "draft" }, { ...bulletin, slug: "sample", isDemo: true },
+    { ...bulletin, slug: "future", publicationDate: "2027-12-31" }], new URL("https://example.invalid"), "Fixture Company", new Date("2026-12-12T00:00:00Z"));
+  assert.match(xml, /<id>https:\/\/example\.invalid\/bulletin\/fixture-update\/<\/id>/);
+  assert.match(xml, /Published &lt;summary&gt; text/);
+  assert.match(xml, /term="Fixture &amp; verification"/);
+  assert.equal(xml.match(/<entry>/g)?.length, 1);
+});
+
+test("canonical social-card destinations are deterministic and selection URLs use the fallback card", () => {
+  assert.equal(socialCardFile("/"), "company.png");
+  assert.equal(socialCardFile("/products/example-hardware/"), "products--example-hardware.png");
+  assert.equal(socialCardFile("/products/finder/"), undefined);
+  assert.equal(socialCardFile("/products/example-hardware/?utm_source=qr"), undefined);
+});

@@ -1,5 +1,6 @@
 import { BulletinFeed } from "@/components/bulletin/bulletin-feed";
 import { Container } from "@/components/ui/container";
+import { KineticGeometry } from "@/components/ui/kinetic-geometry";
 import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
@@ -13,7 +14,8 @@ export function BulletinPageContent() {
 
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero apex-kinetic-section">
+        <KineticGeometry variant="editorial" intensity="low" density="sparse" placement="right" />
         <Container size="narrow" className="page-hero__inner">
           <p className="section-heading__eyebrow page-hero__eyebrow">{content.eyebrow}</p>
           <h1 className="page-hero__title">{content.title}</h1>
@@ -21,7 +23,7 @@ export function BulletinPageContent() {
         </Container>
       </section>
 
-      <Section className="content-page-section">
+      <Section className="content-page-section" kinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "right" }}>
         <Container>
           <Reveal direction="up">
             {showDemoNotice ? (
@@ -34,6 +36,7 @@ export function BulletinPageContent() {
           <Reveal direction="up" delay={100}>
             <BulletinFeed entries={bulletins} />
           </Reveal>
+          <p className="silva-actions"><a href="/feed.xml">Announcement feed (Atom)</a></p>
         </Container>
       </Section>
     </>

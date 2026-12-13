@@ -3,17 +3,19 @@ import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
+import { selectFeatured } from "@/lib/atlas-content";
 import { ServiceCard } from "./service-card";
 import { Reveal } from "@/components/ui/reveal";
 
 export function ServicesSection() {
   const contentSource = getPublicContentSource();
   const homepage = contentSource.getHomepage();
-  const services = contentSource.getServices();
+  const available = contentSource.getServices();
+  const services = selectFeatured(available, homepage.featuredServiceIds, available);
   const sectionContent = homepage.services;
 
   return (
-    <StaticSection id="services" className="home-services-section">
+    <StaticSection id="services" className="home-services-section" kinetic={{ variant: "circuit", intensity: "medium", density: "balanced", placement: "left" }}>
       <Container>
         <Reveal direction="up">
           <SectionHeading

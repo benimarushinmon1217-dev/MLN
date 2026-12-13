@@ -1,28 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-
 type Theme = "light" | "dark";
 const THEME_STORAGE_KEY = "mln-theme";
 
 export function ThemeToggle() {
-  useEffect(() => {
-    let storedTheme: string | null = null;
-    try {
-      storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      // Keep the system preference when browser storage is unavailable.
-    }
-    const initialTheme: Theme =
-      storedTheme === "dark" || storedTheme === "light"
-        ? storedTheme
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-
-    document.documentElement.dataset.theme = initialTheme;
-  }, []);
-
   function toggleTheme() {
     const currentTheme = document.documentElement.dataset.theme;
     const nextTheme: Theme = currentTheme === "dark" ? "light" : "dark";

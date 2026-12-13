@@ -4,11 +4,24 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-static.mjs",
+    "build:preview": "node scripts/build-static.mjs preview",
+    "build:release": "node scripts/build-static.mjs release",
     "start": "serve out",
+    "start:headers": "node scripts/serve-static.mjs",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js",
-    "verify:release": "npm run lint && npm test && npm run build && tsc --noEmit && node scripts/check-static-export.mjs"
+    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js .test-dist/tests/silva.test.js tests/foundation.test.mjs && npm run test:atlas",
+    "test:atlas": "node --test tests/atlas-*.test.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "studio": "node studio/server.mjs --open",
+    "studio:setup": "node studio/workstation.mjs setup",
+    "studio:schedule": "node studio/workstation.mjs tick",
+    "studio:recovery": "node studio/recovery.mjs",
+    "validate:content": "node scripts/finalize-static-export.mjs --source-only",
+    "inspect:export": "node scripts/check-static-export.mjs",
+    "verify:http": "node scripts/smoke-release.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:release": "node scripts/verify-release.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -20,9 +33,15 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "4.11.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pdf-lib": "1.17.1",
+    "playwright-core": "1.59.1",
+    "qrcode": "1.5.4",
     "serve": "^14.2.0",
+    "serve-handler": "6.1.7",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

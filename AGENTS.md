@@ -21,10 +21,14 @@ Keep the PHP 90,000 project budget target and domain-only recurring infrastructu
 - Keep mostly static markup with small interactive client components. Keep scroll native and preserve access to all content with reduced motion or without JavaScript.
 - Keep internal links compatible with the static export's directory indexes. Verify direct navigation and missing URLs using a plain static server.
 - Run lint, type checking, automated tests, the production export, and browser checks appropriate to the work. Record measured outcomes and any limitations.
+- Use `npm run build:preview` for ordinary previews. For releases use `npm run build:release` with the owner-approved HTTPS .com origin in `NEXT_PUBLIC_SITE_URL`. Serve only a successful `out/` export.
+- Keep public media referenced by approved content or by the static asset inventory in `scripts/public-files.mjs`. Verify generated headers, crawler directives, and private-path absence with `npm run verify:http`.
 - Keep source edits focused. Preserve uncommitted work and unrelated changes. Keep secrets and generated output out of Git.
 
 ## Boundaries
 
 The active showroom has no backend runtime, database, administrative workspace, authentication, SMTP, or online inquiry collection. Historical CMS, Supabase, deployment, and acceptance documents describe superseded work. They remain available for project history.
+
+ATLAS Content Studio is a separately launched, loopback-only application in `studio/`. The public build reads only approved content. Keep drafts, uploads, credentials, operation records, and backups outside public source and export directories. Follow the local Studio guide in `docs/atlas/README.md` for publication and recovery verification.
 
 Keep the private MLN member system separate. Hosted resources, DNS, production branches, deployment, publishing official content, and purchasing services require explicit owner approval. Treat technical acceptance, company content approval, and public launch authorization as separate decisions.

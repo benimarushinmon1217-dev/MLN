@@ -1,20 +1,21 @@
-import { preload } from "react-dom";
+type PromoVideoProps = {
+  orientation: "landscape" | "portrait";
+  poster?: string;
+  src: string;
+  title: string;
+};
 
-const poster = "/images/office-location-poster.webp";
-
-export function PromoVideo() {
-  preload(poster, { as: "image", fetchPriority: "high" });
-
+export function PromoVideo({ orientation, poster, src, title }: PromoVideoProps) {
   return (
     <video
-      aria-label="Modern Life Network company promotional video"
+      aria-label={title}
+      className={"hero-video-modal__media hero-video-modal__media--" + orientation}
       controls
-      loop
       playsInline
       preload="none"
       poster={poster}
     >
-      <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
+      <source src={src} type="video/mp4" />
       Your browser does not support the video element.
     </video>
   );

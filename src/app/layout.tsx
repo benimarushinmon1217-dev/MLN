@@ -1,39 +1,60 @@
 import type { ReactNode } from "react";
-import { Inter, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ScrollEffects } from "@/components/ui/scroll-effects";
+import { isAtlasPreview } from "@/lib/atlas-content";
 import { rootMetadata } from "@/lib/metadata";
+import { validateShowroomContent } from "@/lib/content-source";
+import "./fonts/fonts.css";
 import "./globals.css";
+import "./silva.css";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
-  preload: false,
+  declarations: [{ prop: "font-family", value: "Inter" }],
 });
-
-const manrope = Manrope({
-  subsets: ["latin"],
+const manrope = localFont({
+  src: "./fonts/manrope-latin.woff2",
+  weight: "200 800",
   variable: "--font-manrope",
   display: "swap",
-  preload: false,
+  declarations: [{ prop: "font-family", value: "Manrope" }],
 });
 
 export const metadata = rootMetadata;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
+validateShowroomContent();
 
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      className={`${inter.variable} ${manrope.variable}`}
-      lang="en"
-    >
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        <script id="mln-theme-init" dangerouslySetInnerHTML={{ __html: `(() => {
+            let theme = "light";
+            try {
+              const saved = localStorage.getItem("mln-theme");
+              theme = saved === "light" || saved === "dark"
+                ? saved
+                : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            } catch {
+              theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.dataset.theme = theme;
+            try {
+              if (localStorage.getItem("mln-motion") === "paused") {
+                document.documentElement.dataset.motionPaused = "true";
+              }
+            } catch { /* Motion preferences are optional. */ }
+          })();` }} />
+      </head>
       <body>
-        {isPreviewDeployment ? (
+        {isAtlasPreview() ? (
           <aside className="preview-notice" role="note">
-            Preview site — MLN is reviewing this version; content and some features are not final.
+            Private Atlas preview. Draft content is visible in this local session.
           </aside>
         ) : null}
         <div className="scroll-progress" aria-hidden="true" />

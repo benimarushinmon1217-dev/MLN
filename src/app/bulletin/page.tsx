@@ -1,6 +1,7 @@
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicContentSource } from "@/lib/content-source";
 import { BulletinPageContent } from "./bulletin-page-content";
+import { PageTransition } from "@/components/layout/page-transition";
 
 export function generateMetadata() {
   const content = getPublicContentSource().getBulletinPage();
@@ -13,5 +14,5 @@ export function generateMetadata() {
 }
 
 export default function BulletinPage() {
-  return <BulletinPageContent />;
+  return <PageTransition><BulletinPageContent /></PageTransition>;
 }

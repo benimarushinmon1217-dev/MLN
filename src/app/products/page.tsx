@@ -1,6 +1,7 @@
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicContentSource } from "@/lib/content-source";
 import { ProductsPageContent } from "./products-page-content";
+import { PageTransition } from "@/components/layout/page-transition";
 
 export function generateMetadata() {
   const content = getPublicContentSource().getProductsPage();
@@ -13,5 +14,5 @@ export function generateMetadata() {
 }
 
 export default function ProductsPage() {
-  return <ProductsPageContent />;
+  return <PageTransition><ProductsPageContent /></PageTransition>;
 }

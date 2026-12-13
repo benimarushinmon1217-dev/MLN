@@ -1,6 +1,7 @@
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicContentSource } from "@/lib/content-source";
 import { AboutPageContent } from "./about-page-content";
+import { PageTransition } from "@/components/layout/page-transition";
 
 export function generateMetadata() {
   const { hero } = getPublicContentSource().getAboutPage();
@@ -13,5 +14,5 @@ export function generateMetadata() {
 }
 
 export default function AboutPage() {
-  return <AboutPageContent />;
+  return <PageTransition><AboutPageContent /></PageTransition>;
 }

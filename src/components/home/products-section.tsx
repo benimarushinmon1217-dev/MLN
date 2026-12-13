@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
+import { selectFeatured } from "@/lib/atlas-content";
 import { ProductCard } from "./product-card";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -10,10 +11,11 @@ export function ProductsSection() {
   const contentSource = getPublicContentSource();
   const homepage = contentSource.getHomepage();
   const products = contentSource.getProducts();
+  const listedProducts = selectFeatured(products, homepage.featuredProductIds, products.filter((product) => product.showInListings !== false));
   const sectionContent = homepage.products;
 
   return (
-    <StaticSection id="products" className="home-products-section light-section">
+    <StaticSection id="products" className="home-products-section light-section" kinetic={{ variant: "orbital", intensity: "low", density: "sparse", placement: "right" }}>
       <Container>
         <Reveal direction="up">
           <SectionHeading
@@ -24,8 +26,8 @@ export function ProductsSection() {
         </Reveal>
         <Reveal stagger direction="up">
           <div className="showroom-home-products">
-            {products.map((product, index) => (
-              <ProductCard key={product.slug} product={product} priority={index === 0} />
+            {listedProducts.map((product) => (
+              <ProductCard key={product.slug} product={product} />
             ))}
           </div>
         </Reveal>

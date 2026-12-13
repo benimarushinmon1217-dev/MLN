@@ -1,6 +1,8 @@
 import { ButtonLink } from "@/components/ui/button-link";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { KineticGeometry } from "@/components/ui/kinetic-geometry";
 import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
@@ -33,7 +35,8 @@ export function AboutPageContent() {
 
   return (
     <>
-      <section className="page-hero">
+      <section className="page-hero apex-kinetic-section">
+        <KineticGeometry variant="constellation" intensity="low" density="sparse" placement="right" />
         <Container size="narrow" className="page-hero__inner">
           <p className="section-heading__eyebrow page-hero__eyebrow">{content.hero.eyebrow}</p>
           <h1 className="page-hero__title">{content.hero.title}</h1>
@@ -41,7 +44,7 @@ export function AboutPageContent() {
         </Container>
       </section>
 
-      <Section className="content-page-section" style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
+      <Section className="content-page-section" kinetic={{ variant: "constellation", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
         <Container>
           <Reveal direction="left">
             <div className="showroom-registration showroom-about-intro">
@@ -50,12 +53,12 @@ export function AboutPageContent() {
                 <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>{content.overview.title}</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.8 }}>{content.overview.description}</p>
               </div>
-              <div className="showroom-about-video">
-                <video aria-label="Modern Life Network company promotional video" controls preload="none" poster="/images/office-location-poster.webp" style={{ width: "100%", height: "100%", objectFit: "cover" }}>
-                  <source src="/videos/mln-company-promo.mp4" type="video/mp4" />
+              {content.video ? <div className="showroom-about-video">
+                <video aria-label={content.video.label} controls preload="none" poster={content.video.poster} style={{ width: "100%", height: "100%", objectFit: "cover" }}>
+                  <source src={content.video.src} type="video/mp4" />
                   Your browser does not support the video element.
                 </video>
-              </div>
+              </div> : null}
             </div>
           </Reveal>
 
@@ -63,7 +66,7 @@ export function AboutPageContent() {
             <div className="showroom-purpose">
               <article className="showroom-principle">
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Our purpose</p>
-                <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>We make LIFE easier</h2>
+                <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.5rem, 2.5vw, 2rem)" }}>{content.tagline ?? "Our purpose"}</h2>
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{content.purpose}</p>
               </article>
               <article className="showroom-principle">
@@ -107,7 +110,7 @@ export function AboutPageContent() {
             </section>
           </Reveal>
 
-          <Reveal direction="up" delay={150}>
+          {content.leadership.length > 0 && <Reveal direction="up" delay={150}>
             <section aria-labelledby="leadership-heading" style={{ marginBottom: "var(--space-3xl)" }}>
               <div style={{ marginBottom: "var(--space-xl)" }}>
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Leadership &middot; Commitment &middot; Excellence</p>
@@ -128,9 +131,9 @@ export function AboutPageContent() {
                 </div>
               </Reveal>
             </section>
-          </Reveal>
+          </Reveal>}
 
-          <Reveal direction="up" delay={150}>
+          {content.registration.length > 0 && <Reveal direction="up" delay={150}>
             <section aria-labelledby="registration-heading" style={{ marginBottom: "var(--space-3xl)" }}>
               <div style={{ marginBottom: "var(--space-xl)" }}>
                 <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Corporate registration</p>
@@ -145,26 +148,30 @@ export function AboutPageContent() {
                     </div>
                   ))}
                 </dl>
-                <figure className="showroom-certificate">
+                {content.certificate ? <figure className="showroom-certificate">
                   <Image alt={content.certificate.alt} src={content.certificate.src} width={1086} height={1448} style={{ display: "block", width: "100%", height: "auto", background: "var(--color-ink-light)" }} />
                   <figcaption style={{ padding: "var(--space-md)", background: "var(--color-ink-light)", color: "var(--color-silver-400)", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>
                     Certificate of Incorporation supplied in the company profile.
                     Incorporation alone does not establish product certification or
                     licensing for separately regulated activities.
                   </figcaption>
-                </figure>
+                </figure> : null}
               </div>
               <p style={{ marginTop: "var(--space-lg)", color: "var(--color-silver-500)", fontSize: "var(--text-sm)", lineHeight: 1.6 }}>SEC incorporation establishes the corporation&apos;s legal existence; it does not by itself constitute product certification, an electrical installation license, or authorization for activities requiring separate permits.</p>
             </section>
-          </Reveal>
+          </Reveal>}
+          <nav className="silva-actions" aria-label="Company resources">
+            <Link href="/services/">Explore services</Link><Link href="/products/#product-categories-heading">Browse product categories</Link>
+            <Link href="/resources/">Corporate resources</Link><Link href="/contact/">Contact MLN</Link>
+          </nav>
         </Container>
       </Section>
 
-      <Section className="showroom-about-cta">
+      <Section className="showroom-about-cta" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "center" }}>
         <Container size="narrow" style={{ textAlign: "center", maxWidth: "48rem" }}>
           <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>We make LIFE easier</p>
           <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.045em", lineHeight: 1.08 }}>Connect with Modern Life Network</h2>
-          <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7, marginBottom: "var(--space-lg)" }}>For product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services, visit the corporate office or connect on Facebook.</p>
+          <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7, marginBottom: "var(--space-lg)" }}>Find corporate office information for product inquiries, business partnerships and customer assistance.</p>
           <ButtonLink href="/contact" variant="primary" size="large">Contact Us</ButtonLink>
         </Container>
       </Section>

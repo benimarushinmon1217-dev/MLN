@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { ApprovedImage } from "@/components/content/approved-image";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
@@ -10,7 +10,7 @@ export function CompanyIntroductionSection() {
   const companyIntroduction = getPublicContentSource().getCompanyIntroduction();
 
   return (
-    <StaticSection id="about" className="company-intro-section">
+    <StaticSection id="about" className="company-intro-section" kinetic={{ variant: "constellation", intensity: "low", density: "sparse", placement: "left" }}>
       <Container className="company-intro-section__grid">
         <div className="company-intro-section__copy">
           <Reveal direction="left">
@@ -31,7 +31,7 @@ export function CompanyIntroductionSection() {
         </div>
         <Reveal direction="right" delay={50}>
           <figure className="company-intro-section__image">
-            <Image
+            <ApprovedImage
               alt="Modern Life Network office location"
               src="/images/office-location.webp"
               fill

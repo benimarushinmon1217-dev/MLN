@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MLN Content Studio</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script type="module" src="/studio.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Studio workspace">
+      <a class="brand" href="#overview">
+        <img class="brand-mark" src="/api/media-file?src=%2Fimages%2Fmln-mark-transparent.webp" width="38" height="38" alt="">
+        <span><strong>Content Studio</strong><small>Modern Life Network</small></span>
+      </a>
+      <details class="rail-toggle" open>
+        <summary>Studio navigation</summary>
+        <nav id="navigation" aria-label="Studio navigation"></nav>
+      </details>
+      <p class="rail-note"><span></span> Local workstation</p>
+    </aside>
+    <div class="workspace">
+      <header class="bar">
+        <span class="location" id="location">Workspace</span>
+        <a class="top-link" href="#publishing">Publishing center <span aria-hidden="true">↗</span></a>
+      </header>
+      <main id="main" tabindex="-1" aria-busy="true">
+        <p>Opening Content Studio…</p>
+      </main>
+      <div class="notice" role="status" id="notice" hidden></div>
+    </div>
+  </div>
+</body>
+</html>

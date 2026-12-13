@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "homepage": {
+    "hero": {
+      "eyebrow": "Modern Life Network Incorporated / Philippines",
+      "tagline": "",
+      "title": "Powering",
+      "titleAccent": "modern life.",
+      "description": "Electrical power-management products and practical technical support for the places where life and business happen.",
+      "note": "",
+      "actions": [
+        {
+          "label": "Find Your Starting Point",
+          "href": "#audiences"
+        },
+        {
+          "label": "Explore Products",
+          "href": "#products"
+        }
+      ],
+      "image": {
+        "src": "/images/voltshield-front-face-hd.webp",
+        "alt": "Black VoltShield retail carton with blue-and-white branding, a silver window, and a device illustration."
+      }
+    },
+    "audiences": {
+      "eyebrow": "Start with your context",
+      "title": "What brings you to MLN?",
+      "description": "Modern Life Network serves households, commercial establishments, business owners, electrical contractors, and industrial facilities. Choose the path closest to your needs.",
+      "paths": [
+        {
+          "audience": "For homes and property owners",
+          "title": "Explore products for residential applications",
+          "description": "See the VoltShield variants and learn what information helps identify an appropriate application.",
+          "action": {
+            "label": "Explore VoltShield",
+            "href": "/products/electric-current-correctors"
+          },
+          "image": {
+            "src": "/images/home-audience.webp",
+            "alt": "A Filipino family enjoying a comfortable evening at home"
+          }
+        },
+        {
+          "audience": "For businesses and commercial sites",
+          "title": "Understand your power-management options",
+          "description": "Review power factor correction equipment and the site information considered during an initial load evaluation.",
+          "action": {
+            "label": "View services",
+            "href": "/services"
+          },
+          "image": {
+            "src": "/images/business-audience.webp",
+            "alt": "A small business owner welcoming a customer"
+          }
+        },
+        {
+          "audience": "For contractors and facility teams",
+          "title": "Find product and technical support details",
+          "description": "Explore product supply, technical presentations, installation coordination, and after-sales assistance.",
+          "action": {
+            "label": "Talk to MLN",
+            "href": "/contact"
+          },
+          "image": {
+            "src": "/images/facility-audience.webp",
+            "alt": "An electrical facilities professional reviewing a work plan"
+          }
+        }
+      ]
+    },
+    "products": {
+      "eyebrow": "Products",
+      "title": "Products from MLN",
+      "description": "Explore VoltShield power-management products and package options, along with CardioVolt food supplement as listed in the supplied product sheet.",
+      "viewAll": {
+        "label": "View All Products",
+        "href": "/products"
+      }
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "Services and technical support",
+      "description": "From product guidance and load evaluation to installation coordination and technical support, explore the services described in the company profile.",
+      "viewAll": {
+        "label": "View All Services",
+        "href": "/services"
+      }
+    },
+    "bulletin": {
+      "eyebrow": "Public Bulletin Board",
+      "title": "Updates from MLN",
+      "description": "Company announcements, events, promotions, news, launches, and service updates will appear here when approved for publication.",
+      "viewAll": {
+        "label": "View All Updates",
+        "href": "/bulletin"
+      }
+    },
+    "finalCta": {
+      "eyebrow": "Modern Life Network Incorporated",
+      "title": "Looking for more information?",
+      "description": "Connect with Modern Life Network Incorporated through our Facebook page or visit the corporate office in Lipa City, Batangas.",
+      "actions": [
+        {
+          "label": "Connect on Facebook",
+          "href": "https://www.facebook.com/profile.php?id=61597046522839"
+        },
+        {
+          "label": "Explore Products",
+          "href": "#products"
+        }
+      ]
+    }
+  },
+  "company": {
+    "statusLabel": "Power-management products and related solutions",
+    "title": "Electrical solutions, guided by practical support",
+    "description": "Modern Life Network Incorporated supplies and distributes electrical power-management products and related solutions in the Philippines.",
+    "detail": "Its portfolio focuses on capacitor banks, power factor correction equipment, and associated electrical components for appropriate residential, commercial, and industrial applications."
+  },
+  "aboutPage": {
+    "hero": {
+      "eyebrow": "About MLN",
+      "title": "About Us",
+      "description": "Learn about Modern Life Network Incorporated, its purpose, values, products, leadership, and corporate registration."
+    },
+    "overview": {
+      "label": "Who we are",
+      "title": "Modern Life Network Incorporated",
+      "description": "Modern Life Network Incorporated is a Philippine business engaged in the supply, marketing, and distribution of electrical power-management products and related solutions. The company focuses on capacitor banks, power factor correction equipment, and associated electrical components for appropriate residential, commercial, and industrial applications."
+    },
+    "purpose": "Guided by “We make LIFE easier,” the company seeks to connect customers with appropriate electrical technologies, clear product information, and dependable service.",
+    "mission": "To provide customers across the Philippines with accessible, reliable, and practical electrical power-management solutions through the responsible supply and distribution of capacitor banks, power factor correction equipment, and related technologies. The company is committed to product quality, informed customer guidance, professional technical support, and long-term relationships.",
+    "vision": "To become a trusted Philippine provider of innovative electrical power-quality and power factor correction solutions, recognized for customer service, technical competence, ethical business practices, and meaningful contributions to more efficient and dependable electrical operations.",
+    "values": [
+      {
+        "title": "Integrity and transparency",
+        "description": "Conduct business honestly, communicate product capabilities responsibly, and build relationships based on trust and accountability."
+      },
+      {
+        "title": "Quality and reliability",
+        "description": "Prioritize dependable electrical products, sound technical practices, and consistent service."
+      },
+      {
+        "title": "Customer commitment",
+        "description": "Listen to customer needs and provide practical product information, responsive assistance, and appropriate after-sales support."
+      },
+      {
+        "title": "Safety and responsibility",
+        "description": "Promote safe electrical practices, proper equipment selection, qualified installation, and compliance with applicable standards."
+      },
+      {
+        "title": "Innovation and continuous improvement",
+        "description": "Embrace useful technologies, strengthen product knowledge, and continually improve solutions, systems, and services."
+      },
+      {
+        "title": "Teamwork and professionalism",
+        "description": "Value collaboration among employees, distributors, installers, and technical partners, with respect and professionalism."
+      },
+      {
+        "title": "Sustainability and efficiency",
+        "description": "Encourage responsible energy management and informed use of power-factor correction where technically appropriate."
+      }
+    ],
+    "leadership": [
+      {
+        "name": "Vanni G. Baita",
+        "position": "Chief Executive Officer",
+        "image": {
+          "src": "/images/vanni-g-baita.jpg",
+          "alt": "Vanni G. Baita, Chief Executive Officer"
+        }
+      },
+      {
+        "name": "Jhonna Manimtim",
+        "position": "Chief Operating Officer",
+        "image": {
+          "src": "/images/jhonna-manimtim.png",
+          "alt": "Jhonna Manimtim, Chief Operating Officer"
+        }
+      },
+      {
+        "name": "Leomar Briones",
+        "position": "Executive Vice President",
+        "image": {
+          "src": "/images/leomar-briones.png",
+          "alt": "Leomar Briones, Executive Vice President"
+        }
+      }
+    ],
+    "registration": [
+      {
+        "label": "Registered corporate name",
+        "value": "Modern Life Network Incorporated"
+      },
+      {
+        "label": "SEC company registration number",
+        "value": "2026090269590-03"
+      },
+      {
+        "label": "Date of incorporation",
+        "value": "September 25, 2026"
+      },
+      {
+        "label": "Registration authority",
+        "value": "Securities and Exchange Commission, Philippines"
+      },
+      {
+        "label": "Corporate classification",
+        "value": "Stock Corporation"
+      },
+      {
+        "label": "Governing law",
+        "value": "Revised Corporation Code of the Philippines (Republic Act No. 11232)"
+      }
+    ],
+    "certificate": {
+      "src": "/images/sec-certificate.jpg",
+      "alt": "SEC Certificate of Incorporation for Modern Life Network Incorporated"
+    },
+    "cta": {
+      "eyebrow": "We make LIFE easier",
+      "title": "Connect with Modern Life Network",
+      "description": "For product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services, visit the corporate office or connect on Facebook.",
+      "action": {
+        "label": "Contact Us",
+        "href": "/contact"
+      }
+    },
+    "tagline": "We make LIFE easier",
+    "video": {
+      "src": "/videos/mln-company-promo.mp4",
+      "poster": "/images/office-location-poster.webp",
+      "label": "Modern Life Network company promotional video"
+    }
+  },
+  "productsPage": {
+    "hero": {
+      "eyebrow": "Modern Life Network",
+      "title": "Products",
+      "description": "Explore VoltShield power-management products and package options, along with CardioVolt food supplement as listed in the supplied product sheet."
+    },
+    "notice": "Prices, package names, and bill bands are transcribed from the supplied promotional artwork; confirm current prices, availability, package contents, and technical specifications with MLN. The displayed bill and kWh ranges are indicative flyer guidance, not a site-specific equipment recommendation. The CardioVolt listing includes only the pack size and price shown; ask MLN for current labeling and approved product details.",
+    "cta": {
+      "eyebrow": "Product inquiries",
+      "title": "Need more information?",
+      "description": "Ask MLN about product specifications and applications for your site.",
+      "action": {
+        "label": "Contact Us",
+        "href": "/contact"
+      }
+    },
+    "priceTableProductId": "product-voltshield",
+    "packageOptions": [
+      {
+        "name": "SilverVolt 1",
+        "price": "₱6,100",
+        "tier": "silver",
+        "label": "Silver"
+      },
+      {
+        "name": "SilverVolt 2",
+        "price": "₱8,600",
+        "tier": "silver",
+        "label": "Silver"
+      },
+      {
+        "name": "GoldVolt 1",
+        "price": "₱14,600",
+        "tier": "gold",
+        "label": "Gold"
+      },
+      {
+        "name": "GoldVolt 2",
+        "price": "₱20,600",
+        "tier": "gold",
+        "label": "Gold"
+      },
+      {
+        "name": "DiamondVolt",
+        "price": "₱35,000",
+        "tier": "diamond",
+        "label": "Diamond"
+      }
+    ]
+  },
+  "servicesPage": {
+    "hero": {
+      "eyebrow": "Modern Life Network",
+      "title": "Services",
+      "description": "Modern Life Network Incorporated provides product supply and related technical support for residential, commercial, and selected industrial applications."
+    },
+    "notice": "The supplied promotional artwork lists an installation charge of ₱3,500 with materials included. Confirm the current charge, work scope, and site requirements with MLN before scheduling. Power factor correction outcomes depend on measured electrical conditions; the artwork's bill ranges do not guarantee individual savings.",
+    "cta": {
+      "eyebrow": "Product and service inquiries",
+      "title": "Discuss your site requirements",
+      "description": "Product selection depends on measured demand, operating conditions, and system design.",
+      "action": {
+        "label": "Contact Us",
+        "href": "/contact"
+      }
+    },
+    "process": [
+      {
+        "title": "Initial Consultation",
+        "description": "We review your electrical loads, equipment usage, and site requirements to understand your power management needs."
+      },
+      {
+        "title": "Load Evaluation",
+        "description": "Our team conducts on-site measurements of demand, power factor, and harmonic distortion where applicable."
+      },
+      {
+        "title": "Solution Design",
+        "description": "We engineer a capacitor bank or VoltShield configuration matched to your measured demand and system design."
+      },
+      {
+        "title": "Installation & Commissioning",
+        "description": "Qualified personnel install, test, and commission the equipment with full documentation and handover."
+      },
+      {
+        "title": "Ongoing Support",
+        "description": "After-sales assistance includes product orientation, maintenance guidance, and technical support."
+      }
+    ]
+  },
+  "bulletinPage": {
+    "eyebrow": "Modern Life Network",
+    "title": "Company updates",
+    "description": "The public Bulletin Board is intended to share company announcements, events, promotions, news, launches, and service updates.",
+    "notice": "The entries below are layout samples only; no actual public updates were supplied for publication."
+  },
+  "contactPage": {
+    "hero": {
+      "eyebrow": "Modern Life Network",
+      "title": "Contact Us",
+      "description": "Visit the Modern Life Network Incorporated corporate office for product inquiries, business partnerships, and customer assistance, or connect with us on Facebook."
+    },
+    "information": {
+      "label": "Corporate office",
+      "title": "Visit Modern Life Network",
+      "description": "The company profile lists this office for product inquiries, business partnerships, customer assistance, and service coordination.",
+      "unavailableValue": "Not supplied",
+      "fields": [
+        {
+          "label": "Office address",
+          "value": "2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines"
+        },
+        {
+          "label": "Phone",
+          "value": "Not supplied"
+        },
+        {
+          "label": "Email",
+          "value": "Not supplied"
+        },
+        {
+          "label": "Business hours",
+          "value": "Not supplied"
+        }
+      ]
+    },
+    "facebook": {
+      "label": "Connect with MLN",
+      "title": "Message us on Facebook",
+      "description": "Send a message through our official Facebook page for product inquiries, business partnerships, and customer assistance.",
+      "url": "https://www.facebook.com/profile.php?id=61597046522839"
+    },
+    "officeImage": {
+      "src": "/images/office-location.webp",
+      "alt": "Company illustration showing the Modern Life Network office building and address in Lipa City, Batangas"
+    }
+  },
+  "navigation": [
+    {
+      "href": "/",
+      "label": "Home"
+    },
+    {
+      "href": "/about",
+      "label": "About Us"
+    },
+    {
+      "href": "/products",
+      "label": "Products"
+    },
+    {
+      "href": "/services",
+      "label": "Services"
+    },
+    {
+      "href": "/bulletin",
+      "label": "Bulletin Board"
+    },
+    {
+      "href": "/contact",
+      "label": "Contact Us"
+    }
+  ],
+  "products": [
+    {
+      "id": "product-voltshield",
+      "order": 10,
+      "name": "VoltShield capacitor-based products",
+      "slug": "electric-current-correctors",
+      "shortDescription": "VoltShield power-management devices are available in 30 µF, 60 µF, and 120 µF variants. Listed prices are transcribed from the supplied product sheet.",
+      "priceLabel": "₱6,100–₱20,600 · supplied-sheet prices",
+      "category": "Capacitor-based products",
+      "categoryId": "capacitor-based-products",
+      "kind": "electrical",
+      "image": {
+        "src": "/images/voltshield-product-cutout.webp",
+        "alt": "Illustrative VoltShield package and device cutout based on supplied MLN artwork; confirm current packaging and model with MLN."
+      },
+      "gallery": [
+        {
+          "src": "/images/voltshield-front-face-hd.webp",
+          "alt": "Front face of the VoltShield unit in supplied product artwork",
+          "caption": "Front view from supplied MLN artwork. Confirm the current model and labeling with MLN."
+        }
+      ],
+      "variants": [
+        {
+          "id": "30-uf",
+          "name": "30 µF",
+          "specifications": {
+            "capacitance": 30
+          },
+          "priceLabel": "₱6,100",
+          "flyerGuidance": "₱3,500 and below · up to 300 kWh"
+        },
+        {
+          "id": "60-uf",
+          "name": "60 µF",
+          "specifications": {
+            "capacitance": 60
+          },
+          "priceLabel": "₱8,600",
+          "flyerGuidance": "₱3,600–₱8,000 · 300–900 kWh"
+        },
+        {
+          "id": "120-uf",
+          "name": "120 µF",
+          "specifications": {
+            "capacitance": 120
+          },
+          "priceLabel": "₱20,600",
+          "flyerGuidance": "₱8,100–₱20,000 · 900–1,600 kWh"
+        }
+      ],
+      "isPlaceholder": false,
+      "spotlight": true,
+      "cta": {
+        "label": "View product information",
+        "href": "/products/electric-current-correctors"
+      },
+      "variantLabel": "VoltShield capacitance variants"
+    },
+    {
+      "id": "product-capacitor-banks",
+      "order": 20,
+      "name": "Capacitor banks and power factor correction equipment",
+      "slug": "capacitor-banks-power-factor-correction",
+      "shortDescription": "Modern Life Network supplies capacitor banks and power factor correction equipment. Selection depends on measured demand, operating conditions, and system design.",
+      "category": "Power-management equipment",
+      "categoryId": "power-management-equipment",
+      "kind": "electrical",
+      "image": {
+        "src": "/images/voltshield-product-cutout.webp",
+        "alt": "Illustrative VoltShield power-management unit based on supplied MLN artwork; model selection depends on site measurements and system design."
+      },
+      "isPlaceholder": false,
+      "showInListings": false,
+      "cta": {
+        "label": "View product information",
+        "href": "/products/capacitor-banks-power-factor-correction"
+      }
+    },
+    {
+      "id": "product-cardiovolt",
+      "order": 30,
+      "name": "CardioVolt food supplement",
+      "slug": "cardiovolt-food-supplement",
+      "shortDescription": "A food supplement in a 30-capsule pack, listed at ₱1,500 in the supplied product sheet. Confirm current labeling and availability with MLN.",
+      "priceLabel": "₱1,500 · 30 capsules",
+      "category": "Food supplement",
+      "categoryId": "food-supplement",
+      "kind": "supplement",
+      "specifications": {
+        "packCount": 30
+      },
+      "image": {
+        "src": "/images/cardiovolt-product-cutout.webp",
+        "alt": "Illustrative CardioVolt 30-capsule bottle cutout based on supplied MLN promotional artwork; confirm current packaging and label with MLN."
+      },
+      "isPlaceholder": false,
+      "body": "The supplied product sheet identifies a 30-capsule food supplement and lists it at ₱1,500. Contact MLN to confirm current packaging, approved label information, and availability.",
+      "cta": {
+        "label": "Ask MLN about CardioVolt",
+        "href": "/contact"
+      }
+    }
+  ],
+  "services": [
+    {
+      "id": "service-power-factor-correction",
+      "slug": "power-factor-correction",
+      "order": 10,
+      "name": "Power factor correction solutions",
+      "shortDescription": "Supply and guidance on capacitor banks and power factor correction equipment for eligible loads. Selection depends on measured demand, operating conditions, and system design.",
+      "iconLabel": "01",
+      "image": {
+        "src": "/images/service-power-guidance.webp",
+        "alt": "An electrical consultant and facility manager reviewing a tablet beside a closed cabinet"
+      }
+    },
+    {
+      "id": "service-assessment-and-load-evaluation",
+      "slug": "assessment-and-load-evaluation",
+      "order": 20,
+      "name": "Electrical assessment and load evaluation",
+      "shortDescription": "An initial review of electrical loads, equipment usage, existing power factor where measurable, and site requirements to help determine suitable solutions.",
+      "iconLabel": "02",
+      "image": {
+        "src": "/images/service-load-evaluation.webp",
+        "alt": "Facilities engineers reviewing an electrical installation and tablet"
+      }
+    },
+    {
+      "id": "service-installation-and-technical-support",
+      "slug": "installation-and-technical-support",
+      "order": 30,
+      "name": "Installation and technical support",
+      "shortDescription": "Coordination of qualified electrical personnel, including basic system checks, commissioning support, product orientation, and after-sales assistance.",
+      "priceLabel": "Installation charge listed as ₱3,500; materials included per supplied sheet.",
+      "iconLabel": "03",
+      "image": {
+        "src": "/images/service-install-support.webp",
+        "alt": "Two electricians coordinating work beside a closed electrical cabinet"
+      }
+    },
+    {
+      "id": "service-product-supply-and-customer-education",
+      "slug": "product-supply-and-customer-education",
+      "order": 40,
+      "name": "Product supply and customer education",
+      "shortDescription": "Product sourcing and supply, distribution, customer education, and technical product presentations for residential, commercial, and selected industrial applications.",
+      "iconLabel": "04",
+      "image": {
+        "src": "/images/service-customer-education.webp",
+        "alt": "A technical presenter sharing a simple power-system diagram with a small group"
+      }
+    }
+  ],
+  "bulletins": [
+    {
+      "id": "bulletin-mln-announces-voltshield-product-line",
+      "order": 10,
+      "title": "Modern Life Network Incorporated Announces VoltShield Product Line",
+      "slug": "mln-announces-voltshield-product-line",
+      "category": "New product launch",
+      "publicationDate": "2026-09-25",
+      "shortDescription": "Modern Life Network Incorporated introduces the VoltShield capacitor-based product line in 30 µF, 60 µF, and 120 µF variants for power factor correction applications.",
+      "image": {
+        "src": "/images/voltshield-product-line-bulletin.png",
+        "alt": "VoltShield capacitor-based products and CardioVolt displayed in the MLN product lineup."
+      },
+      "featured": true,
+      "isDemo": true,
+      "body": "Modern Life Network Incorporated is pleased to announce the availability of the VoltShield capacitor-based product line. These devices are supplied in 30 µF, 60 µF, and 120 µF variants, subject to product specifications and appropriate application.\n\nThe VoltShield line represents MLN's commitment to providing accessible, reliable electrical power-management solutions for residential, commercial, and selected industrial applications.\n\nFor product specifications and application guidance, connect with MLN through our Facebook page or visit our corporate office in Lipa City, Batangas."
+    },
+    {
+      "id": "bulletin-sec-certificate-received",
+      "order": 20,
+      "title": "SEC Certificate of Incorporation Received",
+      "slug": "sec-certificate-received",
+      "category": "Company news",
+      "publicationDate": "2026-09-25",
+      "shortDescription": "Modern Life Network Incorporated has received its Certificate of Incorporation from the Securities and Exchange Commission, Philippines.",
+      "image": {
+        "src": "/images/sec-certificate.jpg",
+        "alt": "SEC Certificate of Incorporation"
+      },
+      "featured": false,
+      "isDemo": true,
+      "body": "On September 25, 2026, Modern Life Network Incorporated received its Certificate of Incorporation (SEC Company Registration Number: 2026090269590-03) from the Securities and Exchange Commission, Philippines.\n\nThis establishes the corporation's legal existence as a Stock Corporation under the Revised Corporation Code of the Philippines (Republic Act No. 11232).\n\nIncorporation alone does not constitute product certification, an electrical installation license, or authorization for activities requiring separate permits."
+    },
+    {
+      "id": "bulletin-corporate-office-established",
+      "order": 30,
+      "title": "Corporate Office Established in Lipa City, Batangas",
+      "slug": "corporate-office-established",
+      "category": "Announcement",
+      "publicationDate": "2026-10-01",
+      "shortDescription": "Modern Life Network Incorporated has established its corporate office at 2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines.",
+      "image": {
+        "src": "/images/office-location.webp",
+        "alt": "MLN corporate office location"
+      },
+      "featured": false,
+      "isDemo": true,
+      "body": "Modern Life Network Incorporated has established its corporate office at 2nd Floor, K Point, Pilahan, Sabang, Lipa City, Batangas, Philippines.\n\nThe office serves as the primary location for product inquiries, business partnerships, customer assistance, and coordination of electrical assessment and installation services.\n\nVisit us or connect through our Facebook page for more information."
+    }
+  ],
+  "resources": [],
+  "settings": {
+    "siteName": "Modern Life Network Incorporated",
+    "defaultDescription": "Public information website for Modern Life Network Incorporated (MLN)."
+  }
+}

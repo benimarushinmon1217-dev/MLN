@@ -2,56 +2,52 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
-import { PromoVideo } from "./promo-video";
+import { HeroProductShowcase } from "./hero-product-showcase";
 
 export function HeroSection() {
-  const { hero } = getPublicContentSource().getHomepage();
-
-  const gridPatternStyle: React.CSSProperties = {
-    position: "absolute",
-    inset: 0,
-    zIndex: 0,
-    pointerEvents: "none",
-    background: "repeating-linear-gradient(0deg, transparent 0 80px, rgb(104 199 255 / 0.025) 80px), repeating-linear-gradient(90deg, transparent 0 80px, rgb(104 199 255 / 0.025) 80px)",
-    maskImage: "linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent)",
-  };
-
-  const glowStyle: React.CSSProperties = {
-    position: "absolute",
-    inset: 0,
-    zIndex: 0,
-    pointerEvents: "none",
-    background: "radial-gradient(ellipse at 50% 0%, rgb(104 199 255 / 10%), transparent 60%)",
-  };
+  const { hero, visibility } = getPublicContentSource().getHomepage();
 
   return (
-    <StaticSection id="home" className="hero-section" style={{ position: "relative", isolation: "isolate", overflow: "hidden" }}>
-      <div style={glowStyle} aria-hidden="true" />
-      <div style={gridPatternStyle} aria-hidden="true" />
+    <StaticSection id="home" className="hero-section">
+      <svg className="hero-section__circuit" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path className="hero-section__circuit-trace" pathLength="1" d="M1000 120H710c-95 0-172 77-172 172v70c0 56-45 101-101 101H100" />
+        <path className="hero-section__circuit-trace hero-section__circuit-trace--secondary" pathLength="1" d="M1000 178H752c-62 0-112 50-112 112v70c0 87-70 157-157 157H100" />
+        <path className="hero-section__circuit-trace hero-section__circuit-trace--tertiary" pathLength="1" d="M1000 762H804c-96 0-174-78-174-174v-38c0-62-50-112-112-112H390" />
+        <circle cx="100" cy="463" r="5" />
+        <circle cx="1000" cy="120" r="5" />
+      </svg>
       <Container className="hero-section__grid">
         <div className="hero-section__copy">
-          <p className="section-heading__eyebrow hero-section__eyebrow" style={{ color: "var(--color-electric)" }}>{hero.eyebrow}</p>
-          <p className="hero-section__tagline">{hero.tagline}</p>
-          <h1 className="hero-section__title">{hero.title}</h1>
+          <p className="section-heading__eyebrow hero-section__eyebrow">{hero.eyebrow}</p>
+          {hero.tagline ? <p className="hero-section__tagline">{hero.tagline}</p> : null}
+          <h1 className="hero-section__title">
+            <span className="hero-section__title-lead">{hero.title}</span>
+            {hero.titleAccent ? (
+              <>
+                {" "}
+                <span className="hero-section__title-accent">{hero.titleAccent}</span>
+              </>
+            ) : null}
+          </h1>
           <p className="hero-section__description">{hero.description}</p>
-          <p className="hero-section__note">
-            <span className="hero-section__note-dot" aria-hidden="true" />
-            {hero.note}
-          </p>
+          {hero.note ? (
+            <p className="hero-section__note">
+              <span className="hero-section__note-dot" aria-hidden="true" />
+              {hero.note}
+            </p>
+          ) : null}
           <div className="hero-section__actions">
             <ButtonLink href={hero.actions[0].href} size="large">{hero.actions[0].label}</ButtonLink>
             <ButtonLink href={hero.actions[1].href} variant="secondary" size="large">{hero.actions[1].label}</ButtonLink>
           </div>
         </div>
         <div className="hero-section__visual">
-          <div className="hero-section__video-wrapper">
-            <PromoVideo />
-          </div>
+          <HeroProductShowcase image={hero.image} />
         </div>
       </Container>
       <Container className="hero-section__signature">
         <span>Electrical power management · Philippines</span>
-        <a href="#audiences">Continue exploring <span aria-hidden="true">↓</span></a>
+        {visibility?.audiences !== false ? <a href="#audiences">Continue exploring <span aria-hidden="true">↓</span></a> : null}
       </Container>
     </StaticSection>
   );

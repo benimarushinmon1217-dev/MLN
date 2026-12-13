@@ -1,31 +1,24 @@
 import type { MetadataRoute } from "next";
-import { getPublicContentSource } from "@/lib/content-source";
-import { getPublicSiteUrl } from "@/lib/metadata";
+import approved from "@/content/approved.json";
+import { indexablePaths } from "@/content/schema.mjs";
+import { getPublicContentSource, getPublicResources } from "@/lib/content-source";
+import { getPublicSiteUrl, isPublicIndexDisabled } from "@/lib/metadata";
+import { resourceHref } from "@/lib/resources";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getPublicSiteUrl();
 
-  if (!siteUrl) {
-    throw new Error("Set NEXT_PUBLIC_SITE_URL before requesting the production sitemap.");
-  }
+  if (!siteUrl || isPublicIndexDisabled()) return [];
+  const source = getPublicContentSource();
+  const content = { ...approved, products: source.getProducts(), bulletins: source.getBulletins() };
+  const paths = new Set([
+    ...indexablePaths(content),
+    ...getPublicResources().filter((item) => !item.seo?.noIndex).map(resourceHref),
+  ]);
 
-  const contentSource = getPublicContentSource();
-  const products = contentSource.getProducts();
-  const bulletins = contentSource.getBulletins();
-  const paths = [
-    "/",
-    "/about",
-    "/products",
-    "/services",
-    "/bulletin",
-    "/contact",
-    ...products.filter((product) => !product.isPlaceholder).map((product) => `/products/${product.slug}`),
-    ...bulletins.filter((entry) => !entry.isDemo).map((entry) => `/bulletin/${entry.slug}`),
-  ];
-
-  return paths.map((pathname) => ({
+  return Array.from(paths, (pathname) => ({
     url: new URL(pathname, siteUrl).toString(),
   }));
 }
