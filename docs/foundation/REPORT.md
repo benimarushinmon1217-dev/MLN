@@ -27,10 +27,10 @@ This is a technically verified local release candidate, not a public launch. Mob
 11. **Environment configuration.** `.env.example` contains neutral configuration guidance. The ignored `.env.local` was not displayed, copied into public output, or staged; only six legacy/public variable names were inventoried.
 12. **Public security.** Generated `_headers` include a Content Security Policy, `X-Content-Type-Options`, strict `Referrer-Policy`, `Permissions-Policy` and `X-Frame-Options`. Static HTTP checks exercised the headers and range response.
 13. **Secret handling.** No secret values were copied into the report or public build. `.env.local`, `.atlas/`, `.next/`, `out/` and `node_modules/` are ignored and excluded from the commit.
-14. **Assets.** The release build contained 170 files totaling 32,446,807 bytes, with 34 approved public media entries in the source inventory. The largest exported file was a 12,375,086-byte video, below the Pages 25 MiB per-file limit. Source video originals remain preserved separately from web derivatives.
+14. **Assets.** The final release build contained 169 files totaling 32,375,271 bytes, with 33 approved public media entries in the source inventory. The unused AVIF poster thumbnail was removed; the player uses the retained WebP thumbnail. The largest exported file was a 12,375,086-byte video, below the Pages 25 MiB per-file limit. Source video originals remain preserved separately from web derivatives.
 15. **Company content.** Public content is selected through the approved-content source and publication filters. Product claims, technical specifications, prices, contact/address details, portraits, certificates, imagery, supplement statements, translations and announcements still require MLN owner review before publication.
 16. **Routes.** The release export produced 14 HTML pages, including directory-index routes, product discovery pages and a static not-found page. Public sitemap membership is narrower and intentionally excludes search, shortlist and preview-only states.
-17. **Static export.** The release rehearsal exported 170 files. Static HTTP smoke checks covered 14 direct pages, four directory indexes, 14 missing paths, 13 Next navigation payloads, redirects, security headers and byte ranges.
+17. **Static export.** The final release rehearsal exported 169 files. Static HTTP smoke checks covered 14 direct pages, four directory indexes, 14 missing paths, 13 Next navigation payloads, redirects, security headers and byte ranges.
 18. **Technical SEO.** Canonical links and metadata are generated from the configured site origin. The release validation used only the synthetic fixture origin; no company domain was asserted.
 19. **Page metadata.** Page titles, descriptions, social metadata, canonical paths and page-level structured data are generated for the static routes. Preview builds omit production canonical and sitemap signals and request no indexing.
 20. **Sitemap.** The release sitemap contains 12 canonical URLs: home, About, Products, Services, Bulletin, Contact, Compare, Finder, three product details and Resources.
@@ -69,7 +69,7 @@ This is a technically verified local release candidate, not a public launch. Mob
 | 5 | Environment configuration | PASS | Neutral example config; ignored local environment excluded. |
 | 6 | Public security | PASS | Static headers and private-path absence verified in local smoke checks. |
 | 7 | Private admin isolation | PASS | Studio is loopback-only; Studio/private routes and files absent from public output. |
-| 8 | Asset integrity | PASS | Inventory-checked assets; 170 files; largest file 12,375,086 bytes. |
+| 8 | Asset integrity | PASS | Inventory-checked assets; 169 files; largest file 12,375,086 bytes. |
 | 9 | Company content accuracy | PARTIAL | Content pipeline checked; factual and rights approval remains with MLN. |
 | 10 | Shared content architecture | PASS | Static source and publication policy drive build-time pages and feed/search output. |
 | 11 | Existing UI/UX preservation | PASS | Baseline hero comparison; APEX, ATLAS and SILVA in-progress work preserved. |
@@ -95,7 +95,7 @@ This is a technically verified local release candidate, not a public launch. Mob
 
 The final integrated command was `npm run verify:release` in the isolated, refreshed QA copy with a synthetic HTTPS fixture origin. It exited successfully. The run included lint, tests, type checking, the release export and static HTTP checks. The final browser sweep used Chromium 159 and axe; detailed screenshots, JSON results and Lighthouse traces remain in the ignored `.atlas/foundation/` working area and are not part of the commit.
 
-The local release generated 14 public HTML pages, 170 files (32,446,807 bytes), 12 sitemap URLs and the expected RSS and JSON search files. HTTP checks exercised 14 direct routes, four directory indexes, 14 expected missing routes and 13 navigation payloads. Private Studio, `.atlas`, dotenv, Supabase and admin/API paths were checked for absence. Browser coverage included 159 assertions, 252 layout combinations and 56 axe scans, with zero browser errors/assertion failures and zero axe violations.
+The final local release generated 14 public HTML pages, 169 files (32,375,271 bytes), 12 sitemap URLs and the expected RSS and JSON search files. HTTP checks exercised 14 direct routes, four directory indexes, 14 expected missing routes and 13 navigation payloads. Private Studio, `.atlas`, dotenv, Supabase and admin/API paths were checked for absence. Browser coverage included 159 assertions, 252 layout combinations and 56 axe scans, with zero browser errors/assertion failures and zero axe violations.
 
 ## Release boundary
 

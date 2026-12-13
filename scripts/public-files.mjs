@@ -35,7 +35,6 @@ const fixedUiFiles = [
   "images/business-audience-mobile.avif",
   "images/facility-audience-mobile.avif",
   "images/office-location-mobile.avif",
-  "images/office-location-poster-thumb.avif",
   "images/voltshield-product-cutout-mobile.webp",
   "images/cardiovolt-product-cutout-mobile.webp",
   "videos/mln-company-promo.mp4",
