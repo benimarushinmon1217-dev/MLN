@@ -3,13 +3,16 @@ import { readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { resolveSiteBuild } from "../src/lib/site-build.mjs";
+import { resolveSiteBuild, withLocalPreviewSamples } from "../src/lib/site-build.mjs";
 import { exportFiles, pagesAssetLimit, pagesFileLimit, planPublicFiles } from "./public-files.mjs";
 import { protectDocument } from "./security-headers.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = join(root, "out");
-const env = process.argv[2] === "--release" ? { ...process.env, MLN_BUILD_MODE: "release" } : process.env;
+const requestedMode = process.argv[2] ?? "--preview";
+assert.ok(["--preview", "--release"].includes(requestedMode), "Choose --preview or --release to inspect the matching export.");
+const modeEnv = { ...process.env, MLN_BUILD_MODE: requestedMode.slice(2) };
+const env = requestedMode === "--preview" ? withLocalPreviewSamples(modeEnv) : modeEnv;
 const { mode, origin } = resolveSiteBuild(env);
 const localOrigin = "https://example.invalid";
 const plan = planPublicFiles(root, env);

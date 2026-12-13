@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { resolveSiteBuild } from "../src/lib/site-build.mjs";
+import { resolveSiteBuild, withLocalPreviewSamples } from "../src/lib/site-build.mjs";
 import { publishedBulletins } from "../src/lib/publication-policy.mjs";
+import { planPublicFiles } from "../scripts/public-files.mjs";
 import { pagesHeaders, protectDocument } from "../scripts/security-headers.mjs";
 
 test("Only release settings emit a public canonical origin", () => {
@@ -25,6 +26,12 @@ test("Local samples and private drafts are rejected by CI, Pages and release bui
       assert.throws(() => resolveSiteBuild({ [flag]: "1", ...env }), /limited to local previews/);
     }
   }
+});
+
+test("local preview inspection includes assets from its preview-only content scope", () => {
+  const env = withLocalPreviewSamples({ MLN_BUILD_MODE: "preview" });
+  assert.equal(env.MLN_REVIEW_SAMPLES, "1");
+  assert.ok(planPublicFiles(process.cwd(), env).publish.has("images/jhonna-manimtim.png"));
 });
 
 test("Published bulletins respect the active date window and explicit status", () => {
