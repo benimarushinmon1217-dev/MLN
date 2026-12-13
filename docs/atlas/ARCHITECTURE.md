@@ -12,7 +12,7 @@ Keystatic was evaluated. Its local mode offers structured editing directly on th
 | --- | --- |
 | `src/content/approved.json` | Schema-versioned showroom copy, stable records, relationships, and approved content settings |
 | `src/content/schema.mjs` | Validation, URL rules, relationships, and expected public routes |
-| `src/content/silva-publication.json` | SILVA configuration for verified communication channels, resource types and product finder rules already supplied by the showroom |
+| `settings.silva` in `src/content/approved.json` | Validated SILVA channels, resource types, finder rules, and translations supplied by the showroom |
 | `src/lib/content-source.ts` | One adapter consumed by approved showroom templates and the shared search index |
 | `scripts/public-files.mjs` | Selects approved public files and managed media derivatives |
 | `scripts/build-static.mjs` | Selects release or preview configuration, builds, and verifies the export |
@@ -25,6 +25,8 @@ Keystatic was evaluated. Its local mode offers structured editing directly on th
 Raw drafts are stored only in the private state directory. A candidate projection starts with the last locally approved JSON and applies selected records. The private preview can render the broader draft with existing templates inside its own loopback session. It uses a temporary isolated source snapshot with dotenv credentials excluded. Normal build scripts reject private preview mode on hosted providers. Public output file selection verifies media references, removes non-approved source assets and checks app routes and metadata. JSON version 1 rejects unknown fields. Future schema changes need explicit fixture migration and validation before replacing committed data.
 
 Studio uses an expiring one-use launch grant, an HTTP-only same-site session, exact loopback Host checks, same-origin JSON mutations, a fixed static asset list and fixed command dispatch. File operations validate storage roots and identifiers. Uploaded images produce metadata-free derivatives with original files kept privately. PDFs are reconstructed as constrained static pages. Git synchronization authenticates encrypted draft capsules and refuses conflicting histories. Workstation credentials remain in Git tooling, an OS credential manager, or an injected Cloudflare read token.
+
+Job status and operation results use an in-process serialized storage queue. Reads no longer overlap atomic replacement writes, and the active result is returned as a clone. This avoids a Windows `EPERM` rename race when Studio's polling endpoint reads the same outcome file while an operation is saving it. `tests/atlas-studio.test.mjs` repeatedly polls status across adjacent operations to guard the fix.
 
 Publishing starts from a verified committed tree, runs release checks in a separate checkout, and stages approved JSON and referenced managed media. Review ties the content diff and static export hashes to a Git tree. Git promotion creates a new parented commit in the isolated workspace. Deployment checks the remote branch and performs a normal fast-forward push only when configured and confirmed. The production build and live verification have independent records. A local backup can restore previous candidate histories and private state without the provider.
 

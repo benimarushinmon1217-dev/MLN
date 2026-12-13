@@ -48,14 +48,21 @@ async function assertIsolatedWorkspace(root, work) {
   const reverse = path.relative(destination, source);
   const sharesVolume = path.parse(source).root.toLowerCase() === path.parse(destination).root.toLowerCase();
   const inside = (value) => !path.isAbsolute(value) && value !== ".." && !value.startsWith(`..${path.sep}`);
-  if (sharesVolume && (inside(relative) || inside(reverse))) {
-    throw new AtlasError("Refusing to install release dependencies outside the isolated candidate workspace.", 409);
+  if (sharesVolume && (!relative || inside(reverse))) {
+    throw new AtlasError("Refusing to install release dependencies into the source checkout or one of its parent directories.", 409);
   }
 }
 
 export async function stageInstalledDependencies(root, work, hooks = {}) {
   await assertIsolatedWorkspace(root, work);
   const source = await realpath(path.join(root, "node_modules"));
+  if (process.env.npm_config_cache) {
+    hooks.onLog?.("Installing locked dependencies from the configured offline npm cache inside the isolated workspace.\n");
+    await npm(work, ["ci", "--offline", "--ignore-scripts", "--no-audit", "--no-fund"], {
+      ...hooks, env: buildEnv("https://example.invalid"), timeout: 720_000,
+    });
+    return;
+  }
   hooks.onLog?.("Copying installed dependencies into the isolated workspace for its static build.\n");
   await cp(source, path.join(work, "node_modules"), {
     recursive: true,
@@ -220,7 +227,7 @@ export function createPublishing({ root, state, drafts, media, config }) {
       await saveJson(path.join(work, contentPath), candidate);
       const copied = await media.copyReferencedMedia(candidate, work);
       await git(work, ["add", "--", contentPath, ...copied.map((item) => `public${item}`)], hooks);
-      const commandOptions = { ...hooks, env: buildEnv(settings.siteOrigin), timeout: 360_000 };
+      const commandOptions = { ...hooks, env: buildEnv(settings.siteOrigin), timeout: 900_000 };
       await dependencies(root, work, settings.siteOrigin, hooks);
       await npm(work, ["run", "verify:release"], commandOptions);
       const health = await assertExport(path.join(work, "out"), { content: candidate, origin: settings.siteOrigin, hash: true });

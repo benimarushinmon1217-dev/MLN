@@ -49,10 +49,15 @@ try {
         const metrics = await page.evaluate(() => ({ ...window.__atlasMetrics, title: document.title,
           overflow: document.documentElement.scrollWidth - innerWidth,
           bytes: performance.getEntriesByType("resource").reduce((bytes, entry) => bytes + entry.transferSize, 0) }));
+        // Activate below-the-fold cinematic sections before contrast analysis so axe
+        // reads their rendered background instead of the initial page canvas.
+        await page.locator(".site-footer").scrollIntoViewIfNeeded();
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await page.evaluate(axe.source);
         const violations = await page.evaluate(async () => (await window.axe.run({ runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })).violations
           .map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((item) => item.target) })));
         results.push({ route, viewport: viewport.width, theme, status: response.status(), metrics, violations, errors: [...errors] });
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       }
       await context.close();
     }

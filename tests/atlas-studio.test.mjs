@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { contentPath, git, saveJson } from "../studio/core.mjs";
 import { createDraftStore, projection } from "../studio/drafts.mjs";
 import { startStudio } from "../studio/server.mjs";
 import { createSchedules } from "../studio/schedules.mjs";
 import { createSync } from "../studio/sync.mjs";
+import { inspectReferences } from "../src/content/schema.mjs";
 
 const content = JSON.parse(await readFile(new URL("../src/content/approved.json", import.meta.url), "utf8"));
+const repository = fileURLToPath(new URL("../", import.meta.url));
 
 async function fixture(t) {
   const directory = await mkdtemp(path.join(os.tmpdir(), "mln-atlas-studio-"));
@@ -18,6 +21,23 @@ async function fixture(t) {
   const root = path.join(directory, "source");
   const state = path.join(directory, "private");
   await mkdir(root);
+  await mkdir(path.join(root, "public"));
+  const media = new Set();
+  for (const { kind, target } of inspectReferences(content)) {
+    const match = kind === "asset" && /^\/media\/([a-f0-9]{64})(-sm|-thumb)?\.(webp|pdf|mp4)$/u.exec(target);
+    if (!match) continue;
+    media.add(target);
+    if (match[3] === "webp" && !match[2]) {
+      media.add(`/media/${match[1]}-sm.webp`);
+      media.add(`/media/${match[1]}-thumb.webp`);
+    }
+  }
+  for (const source of media) {
+    const relative = source.slice(1).split("/").join(path.sep);
+    const destination = path.join(root, "public", relative);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await copyFile(path.join(repository, "public", relative), destination);
+  }
   await saveJson(path.join(root, contentPath), content);
   return { root, state };
 }
@@ -76,12 +96,18 @@ test("concurrent job status polling cannot interrupt adjacent Studio operations"
   const headers = { Cookie: cookie, Origin: studio.origin, "Content-Type": "application/json" };
   let polling = true;
   let reads = 0;
+  const pollingErrors = [];
   const poller = async () => {
     while (polling) {
-      const response = await fetch(`${studio.origin}/api/jobs`, { headers: { Cookie: cookie } });
-      assert.equal(response.status, 200);
-      await response.json();
-      reads++;
+      try {
+        const response = await fetch(`${studio.origin}/api/jobs`, { headers: { Cookie: cookie } });
+        if (response.status !== 200) throw new Error(`Job polling returned HTTP ${response.status}.`);
+        await response.json();
+        reads++;
+      } catch (error) {
+        pollingErrors.push(error.message);
+        return;
+      }
     }
   };
   const pollers = Array.from({ length: 4 }, () => poller());
@@ -108,13 +134,15 @@ test("concurrent job status polling cannot interrupt adjacent Studio operations"
         await new Promise((resolve) => setTimeout(resolve, 1));
       }
       assert.ok(outcome && outcome.state !== "running", `Studio did not finish ${operation}.`);
-      assert.equal(outcome.state, "succeeded", outcome.error);
+      assert.equal(outcome.state, "succeeded", `${operation}: ${outcome.error}`);
     }
   } finally {
     polling = false;
-    await Promise.all(pollers);
+    await Promise.allSettled(pollers);
+    await studio.close();
   }
   assert.ok(reads > 0);
+  assert.deepEqual(pollingErrors, []);
 });
 
 test("schedules pin the exact revision, accept explicit offsets, enforce cancellation and execute once", async (t) => {

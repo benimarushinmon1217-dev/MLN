@@ -148,7 +148,8 @@ async function drill(workspaceBase, browserPath, commandOutput) {
     studio = await startStudio({ root: recovered, state: path.join(recovered, stateName) });
     const executablePath = await browserExecutable(browserPath);
     browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true });
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
     const ui = await page.goto(studio.loginUrl, { waitUntil: "domcontentloaded" });
     assert.equal(ui.status(), 200, "Content Studio document did not launch from the clean workspace.");
     assert.match(await page.title(), /Content Studio/iu);
@@ -176,7 +177,7 @@ async function drill(workspaceBase, browserPath, commandOutput) {
     assert.equal(link.status(), 200, await link.text());
     const { url } = await link.json();
     assert.equal((await fetch(new URL(previewPath, url))).status, 401);
-    const privatePage = await page.context().newPage();
+    const privatePage = await context.newPage();
     const displayed = await privatePage.goto(url, { waitUntil: "domcontentloaded" });
     assert.equal(displayed.status(), 200);
     assert.match(displayed.headers()["x-robots-tag"], /noindex/u);
@@ -213,7 +214,8 @@ async function drill(workspaceBase, browserPath, commandOutput) {
   } finally {
     await browser?.close();
     await studio?.close();
-    if (path.dirname(sandbox) === base && path.basename(sandbox).startsWith("atl-") && await realpath(sandbox) === sandbox) {
+    if (process.env.ATLAS_RECOVERY_KEEP_WORKSPACE !== "1" && path.dirname(sandbox) === base &&
+        path.basename(sandbox).startsWith("atl-") && await realpath(sandbox) === sandbox) {
       await rm(sandbox, { recursive: true, maxRetries: 3, retryDelay: 100 });
     }
   }

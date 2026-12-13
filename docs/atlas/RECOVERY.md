@@ -50,3 +50,11 @@ npm run verify:release
 ```
 
 For theft or loss of company account access, the owner coordinates device revocation, credential replacement, and access restoration through the existing providers. Use the backup to recover the workspace, then work through the publishing review before reconnecting a live destination. If a publication was incorrect, prepare a reviewed content rollback revision and obtain the usual deployment authorization.
+
+## Latest clean-room drill
+
+On 2026-12-13, a retained external recovery workspace passed a complete local restore rehearsal. It recovered 290 source files, six private entries, and one Git repository from an encrypted 213,130,754-byte backup. The restored Studio saved draft revision 2, validated media, served its private no-index preview with HTTP 200, and generated an independent 169-file, 14-route credential-free export. Offline installation restored 462 packages from the workstation's existing npm cache. Total measured recovery time was 278,903 ms (4:39) on this workstation; it is not a service-level guarantee.
+
+The verified archive is `atlas-backup-20261213T120131225Z-a2f65af1.atlas`, SHA-256 `83DB0168EF7BD8EBB2C5B679CBF783E04877B339AFCC148A68E8DFC385E79167`. Its separate, verified source reader is `atlas-handover-20261213T120123393Z-922bb70b.tar.gz`, SHA-256 `CAC175AE2F9E1B4365E0BC4FD692ED8F4F58D03AE2CD6D131557CEF9D6BDDA2C`. Both files and `recovery-evidence.json` are retained under `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268cb-05ee-7cc1-9f69-2a29a3438562\atlas-recovery-final-verified-20261213\atl-XWg6hB\archive`. The evidence receipt SHA-256 is `15908D07C28871823A8E0F76426F2849B17D5A3EE4CCD6235D77A5589506526`. The encrypted archive passphrase is not stored beside the archive. Use a separately held owner-approved passphrase and verify the copy before relying on it.
+
+The clean-room command used `npm ci --offline` with the workstation's existing npm cache; it did not access the package registry. The retained files are local evidence, not an independent off-site backup. An owner-approved second location and separate passphrase custody are still required for operational recovery.
