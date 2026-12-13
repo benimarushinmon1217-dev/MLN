@@ -10,7 +10,7 @@
 
 The public site is now built as a Next.js App Router static export. Its content, assets, routes, search metadata, crawler files, response headers and release checks are validated locally. An isolated release rehearsal and a separate browser/accessibility sweep passed. The existing APEX, ATLAS and SILVA work was preserved and included in the integrated result.
 
-This is a technically verified local release candidate, not a public launch. Mobile Lighthouse performance targets remain unmet, ESLint 9 is end-of-life while bundled lint plugins still cap their declared peer support at v9, and company content, canonical domain, production branch and deployment authorization remain outstanding. No push, deployment, DNS change, service purchase or official content publication was performed.
+This is a technically verified local release candidate, not a public launch. The mobile Lighthouse LCP target remains unmet on the latest focused SILVA comparison, ESLint 9 is end-of-life while bundled lint plugins still cap their declared peer support at v9, and company content, canonical domain, production branch and deployment authorization remain outstanding. No push, deployment, DNS change, service purchase or official content publication was performed.
 
 ## 43 requested work items
 
@@ -41,22 +41,22 @@ This is a technically verified local release candidate, not a public launch. Mob
 25. **UI regression.** The desktop and mobile hero screenshots were compared with the captured baseline and remained visually consistent. Existing in-progress controls (including search and motion controls) are part of the integrated branch. No claim is made that every company stakeholder has approved the design.
 26. **Responsive behavior.** Chromium covered 14 routes at nine widths (320, 375, 390, 430, 768, 1024, 1280, 1440 and 1920 px) in light and dark themes: 252 layout combinations, with no reported overflow/layout assertions.
 27. **Accessibility.** Fifty-six axe scans returned zero violations. Browser checks covered keyboard navigation, touch, focus and skip link, menu/Escape, reduced motion and core no-JavaScript content. This does not replace testing with physical assistive technology or human review.
-28. **Performance.** Three-run mobile Lighthouse medians missed the brief's score ≥90, LCP ≤2.5 s and TBT ≤200 ms targets. Home: score 60, LCP 2,878 ms, TBT 9,219 ms, CLS 0. Product detail: 73, 2,952 ms, 914 ms, CLS 0.0052. Contact: 84, 2,554 ms, 492 ms, CLS 0. Actual Chrome 159 mobile-emulation runs without Lighthouse throttling were faster (median LCP 1,412 ms home, 1,368 ms product, 808 ms contact; CLS ≤0.005), but are not physical-device measurements and do not satisfy the Lighthouse gate.
-29. **Automated tests.** The integrated release verification passed lint, type checking, production export, static checks, core/Foundation/SILVA and ATLAS suites. Core, static, SILVA and Foundation groups: 21 passed, 0 failed. ATLAS: 27 passed, 0 failed, 2 skipped (Windows directory-link limitation and optional FFmpeg case).
+28. **Performance.** The Foundation sweep (Lighthouse 13.0.3, three mobile runs per route) missed score ≥90, LCP ≤2.5 s and TBT ≤200 ms: home score 60/LCP 2,878 ms/TBT 9,219 ms/CLS 0; product detail 73/2,952 ms/914 ms/0.0052; contact 84/2,554 ms/492 ms/0. A separate focused SILVA comparison in `silva-qa\\final-v6` used Lighthouse 13.8.0 on five routes: every route met score ≥90, CLS ≤0.1 and TBT ≤200 ms, and four met LCP ≤2.5 s; home LCP was 2,648 ms (148 ms over target). These runs use different exports and Lighthouse versions, so their medians should not be combined. Actual Chrome 159 mobile emulation without Lighthouse throttling also measured median LCP 1,412 ms home, 1,368 ms product and 808 ms contact; these are not physical-device measurements.
+29. **Automated tests.** The latest integrated release verification passed lint, type checking, production export, static checks, core/Foundation/SILVA and ATLAS suites. Core, static, SILVA and Foundation groups: 21 passed, 0 failed. In this checkout ATLAS had 27 passed, 0 failed, 2 skipped (Windows directory-link limitation and optional FFmpeg case). The focused SILVA final-v6 run had FFmpeg available and reports 28 passed, 0 failed, 1 Windows directory-link skip; see [SILVA implementation report](../silva/IMPLEMENTATION_REPORT.md).
 30. **Clean install.** `npm ci` succeeded in an isolated credential-free verification copy before the final integrated release run and again against the committed lockfile after the ESLint trial was reverted. The release rehearsal used the isolated copy, not the working tree's local environment.
 31. **Documentation.** The release runbook is [RELEASE.md](RELEASE.md); this report and the execution ledger document measured verification, open gates and recovery context.
 32. **ATLAS.** Studio remains a separately launched loopback-only application. Its tests passed with the two environment-dependent skips listed above. Drafts, uploads, credentials, operation records and backups stay out of public source and export.
 33. **SILVA.** The SILVA compatibility tests passed, and SILVA content and routes were included in the static release rehearsal.
 34. **Cost assumptions.** The implementation keeps the PHP 90,000 project target and domain-only recurring infrastructure objective in view. It uses no purchased runtime service. Actual registrar renewal, maintenance labor, storage/backup costs and plan terms require owner confirmation; no cost quote or purchase was made.
 35. **Acceptance gates.** The 28-gate register below distinguishes local technical evidence from content approval, domain ownership and deployment authorization.
-36. **Technical blockers.** The unresolved technical items are the mobile Lighthouse performance targets and an ESLint 10-compatible release of the Next.js lint configuration's bundled import, JSX accessibility and React plugins. ATLAS directory-link coverage is also limited by Windows; two tests are explicitly skipped.
+36. **Technical blockers.** The remaining technical items are a unified, reproducible Lighthouse run that brings home LCP within target and an ESLint 10-compatible release of the Next.js lint configuration's bundled import, JSX accessibility and React plugins. ATLAS directory-link coverage is also limited by Windows; two tests are explicitly skipped.
 37. **Owner approvals.** MLN must approve company claims and media, contact details, canonical `.com`, Cloudflare account/project and production branch, and the launch itself. Technical acceptance does not imply these approvals.
 38. **Exact Git state.** The starting revision, branch and clean starting index are recorded above. The checkpoint contains the reviewed implementation plus preserved in-scope user work; the final local SHA is included in the completion message. No remote ref was updated.
 39. **Recovery/checkpoints.** The ignored `.atlas/foundation/baseline-08180a6/` snapshot contains a manifest of the starting state and selected working-file hashes. Treat it as local recovery evidence and restore individual files only after comparing later changes.
 40. **Preview instructions.** From a clean checkout, run `npm ci`, `npm run build:preview`, then `npm run start:headers -- 4173` and open `http://127.0.0.1:4173`. The release runbook contains the integrated verification command and local-review controls.
 41. **Production deployment checklist.** Follow the owner approval and Cloudflare setup steps in [RELEASE.md](RELEASE.md): confirm canonical origin and account, approve content and revision, configure the Pages static export build, verify output and headers, then configure domains and redirects only after explicit authorization.
 42. **Post-launch verification checklist.** The runbook lists hosted HTTPS/redirect/path checks, real response headers, crawler files, structured data, private-path absence, Google Search Console and Bing Webmaster verification, and separate evidence for crawling and indexing. These checks remain deferred until an approved deployment exists.
-43. **Recommended next action.** Have MLN review and approve public content and choose the canonical HTTPS `.com`; then resolve plugin compatibility for ESLint 10 and the Lighthouse performance follow-up before deciding whether to authorize a production launch.
+43. **Recommended next action.** Have MLN review and approve public content and choose the canonical HTTPS `.com`; then resolve plugin compatibility for ESLint 10 and bring the home LCP within target in a unified Lighthouse run before deciding whether to authorize a production launch.
 
 ## 28 acceptance gates
 
@@ -75,7 +75,7 @@ This is a technically verified local release candidate, not a public launch. Mob
 | 11 | Existing UI/UX preservation | PASS | Baseline hero comparison; APEX, ATLAS and SILVA in-progress work preserved. |
 | 12 | Responsive verification | PASS | 252 route/width/theme combinations. |
 | 13 | Accessibility | PARTIAL | Zero axe violations and interaction checks; no physical assistive-technology audit. |
-| 14 | Performance | PARTIAL | Lighthouse medians miss score/LCP/TBT targets; measurements recorded above. |
+| 14 | Performance | PARTIAL | Foundation and SILVA Lighthouse versions differ; the latest SILVA comparison meets score/CLS/TBT on five routes and LCP on four, with home 148 ms over the LCP target. |
 | 15 | Technical SEO | PASS | Fixture-origin metadata and canonical checks pass. |
 | 16 | Sitemap/robots | PASS | 12 sitemap URLs and release crawler directives verified. |
 | 17 | Structured data | PASS | Expected JSON-LD types and counts found. |
@@ -84,7 +84,7 @@ This is a technically verified local release candidate, not a public launch. Mob
 | 20 | Build reproducibility | PASS | Isolated clean install and release verification succeeded. |
 | 21 | Documentation | PASS | Report, ledger and release runbook present. |
 | 22 | Static export inspection | PASS | Direct routes, indexes, 404s, payloads, headers and byte ranges checked. |
-| 23 | ATLAS compatibility | PARTIAL | 27 passed; two environment-dependent skips. |
+| 23 | ATLAS compatibility | PARTIAL | Foundation checkout: 27 passed, two skips; focused SILVA final-v6 run: 28 passed, one Windows skip with FFmpeg available. |
 | 24 | SILVA compatibility | PASS | SILVA test group passed. |
 | 25 | Operational cost compliance | PASS | No paid runtime service introduced; recurring-cost assumptions remain subject to owner/plan confirmation. |
 | 26 | Company approval | DEFERRED | Content, specifications, claims and media approval required. |
@@ -93,7 +93,7 @@ This is a technically verified local release candidate, not a public launch. Mob
 
 ## Verification evidence
 
-The final integrated command was `npm run verify:release` in the isolated, refreshed QA copy with a synthetic HTTPS fixture origin. It exited successfully. The run included lint, tests, type checking, the release export and static HTTP checks. The final browser sweep used Chromium 159 and axe; detailed screenshots, JSON results and Lighthouse traces remain in the ignored `.atlas/foundation/` working area and are not part of the commit.
+The initial integrated release rehearsal passed in the isolated, refreshed QA copy with a synthetic HTTPS fixture origin. After the unused poster AVIF was removed from the inventory, the latest `npm run verify:release` also passed in the working checkout with that same synthetic origin explicitly set for the process. It ran lint, tests, release export, type checking and static HTTP checks. Its export contained 14 public HTML pages, 169 files and 32,375,271 bytes. The separate SILVA final-v6 preview export recorded in its implementation report has 169 files and 32,286,132 bytes; those are distinct build outputs. Full-route browser, accessibility and performance evidence is summarized in the SILVA report and in the ignored `.atlas/foundation/` results.
 
 The final local release generated 14 public HTML pages, 169 files (32,375,271 bytes), 12 sitemap URLs and the expected RSS and JSON search files. HTTP checks exercised 14 direct routes, four directory indexes, 14 expected missing routes and 13 navigation payloads. Private Studio, `.atlas`, dotenv, Supabase and admin/API paths were checked for absence. Browser coverage included 159 assertions, 252 layout combinations and 56 axe scans, with zero browser errors/assertion failures and zero axe violations.
 

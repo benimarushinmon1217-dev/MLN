@@ -7,7 +7,7 @@ Project SILVA adds a customer discovery and reference workflow to Modern Life Ne
 - Repository `D:\Ramoel\PORTFOLIO\MLN`, branch `codex/mln-premium-cinematic`, starting HEAD `08180a6`. The baseline contained 29 modified and 10 untracked files, with an empty index. The SHA-256-checked recovery copy contains every changed and untracked baseline file and the full original status.
 - The initial release command passed against `https://example.invalid` with ESLint, eight automated tests, TypeScript and 14 static HTML indexes. The preview archive has six representative baseline screenshots and nine Lighthouse runs.
 - The public `getPublicContentSource`, static directory indexes, home and product layouts, motion/theming controls, native scrolling and logo rewind were retained. Incoming ATLAS, APEX and FOUNDATION changes appeared during the task. SILVA integrated their validated content snapshot, stable IDs, static search artifact, public asset manifest and release preview policy.
-- Supplied illustrative PNG and MP4 sources remain in the checkout. WebP derivatives reduce the four image files from 6,659,141 bytes to 654,370 bytes while retaining their original dimensions. The mobile hero uses a separate 36,144-byte image and the video dock uses a 5,740-byte thumbnail. The two 720×1280 H.264/AAC web video derivatives total 21,737,127 bytes. Each is below the verified Pages asset limit. The original 34.1 MB and 29.7 MB videos are retained at their original paths and excluded from delivery.
+- Supplied illustrative PNG and MP4 sources remain in the checkout. WebP derivatives reduce the four image files from 6,659,141 bytes to 654,370 bytes while retaining their original dimensions. Seven responsive mobile artwork variants now offer AVIF first with WebP fallback. The hero image is 22,518 bytes as AVIF versus 36,144 bytes as WebP; the VoltShield and CardioVolt cutouts are 26,313 and 27,132 bytes versus 47,984 and 49,972 bytes. Original PNGs and WebPs remain. The video dock keeps its 5,740-byte WebP thumbnail and requests it at low priority. The two 720×1280 H.264/AAC web video derivatives total 21,737,127 bytes. Each is below the verified Pages asset limit. The original 34.1 MB and 29.7 MB videos are retained at their original paths and excluded from delivery.
 
 ## Priority outcomes
 
@@ -53,21 +53,25 @@ Development overlapped optional provider review, fixture setup and browser prepa
 
 ## Final verification and performance
 
-The final source passed `npm.cmd run verify:release -- --preview`: ESLint, 21 application/SILVA/FOUNDATION tests, 27 passing ATLAS tests with two environment-dependent skips, TypeScript, the Next.js 16.4.6 preview export and static HTTP smoke checks. The export has 14 public pages and 162 files (32,108,238 bytes). Its preview sitemap is empty by design. Chromium checked 13 routes at nine viewport widths and both themes (234 combinations), 14 interaction groups, and 16 axe scans; there were no overflows, interaction issues or axe violations. Content remains available without JavaScript.
+The final source passed `npm.cmd run verify:release -- --preview`: ESLint, all 21 application/SILVA/FOUNDATION tests, 28 of 29 ATLAS tests, TypeScript, the Next.js 16.4.6 preview export and static HTTP checks. FFmpeg media coverage passed using the existing user-level binary. The only skip was the isolated Windows directory-link test: this process cannot create directory links. The preview contains 14 public pages, 169 files and 32,286,132 bytes; its sitemap is empty by design. The HTTP check covered 14 direct pages, four indexes, 14 absent/private paths, 13 Next navigation segments, headers, byte ranges and redirects.
 
-Three simulated-mobile runs were measured per route with Lighthouse 13.0.3, headless Chrome and a disposable local static server that gzips HTML, CSS, JavaScript and structured-data responses while leaving images and fonts unchanged. Median results:
+Chromium 159 checked all 14 exported routes across nine widths and both themes (252 layouts), with 56 axe scans, zero violations, zero browser errors and no overflow. The focused SILVA suite passed 234 responsive checks and 14 interaction groups, including search ranking, finder filters, comparison, shortlist persistence, gallery keyboard/touch, theme persistence, AVIF selection, clipboard fallback, video controls and no-JavaScript content. The theme check waits for page load so it does not race client hydration. Fifteen representative final screenshots and both browser reports are in `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268c7-150f-7020-8fc6-052183f03204\silva-qa\final-v6`.
 
-| Route | Score | LCP | CLS | TBT | Transfer |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Home | 89 | 3.655 s | 0 | 81 ms | 484,379 B |
-| Products | 93 | 3.230 s | 0 | 81 ms | 418,566 B |
-| VoltShield detail | 92 | 3.261 s | 0.0052 | 79 ms | 402,561 B |
-| Compare | 98 | 2.288 s | 0 | 82 ms | 351,552 B |
-| Search | 95 | 2.888 s | 0 | 98 ms | 301,487 B |
+Lighthouse 13.8.0 used the same local gzip simulator on the preserved baseline and final responsive-image export. It gzips HTML, CSS, JavaScript and structured responses while leaving images and fonts as published. Five simulated-mobile trials were run for home and products; three were run for the other routes. Median baseline → final results:
 
-Against the local goals (score ≥90, LCP ≤2.5 s, CLS ≤0.1 and TBT ≤200 ms), CLS and TBT pass on all five routes, the score passes on four, and LCP passes only on compare. Performance remains PARTIAL. The same Lighthouse 13.0.3 Pages-like run before the last responsive-image/font optimization had medians of 83/4.359 s home, 88/3.735 s products, 87/3.955 s detail, 94/2.940 s compare and 93/2.953 s search. The final build reduces transfer from 783,314 to 484,379 bytes on home, 518,212 to 418,566 on products and 757,845 to 402,561 on detail. Those local values are not production-edge measurements.
+| Route | Trials | Score | LCP | CLS | TBT | Transfer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Home | 5 | 95 → 96 | 2.781 → 2.648 s (-4.8%) | 0 → 0 | 90 → 94 ms | 484,379 → 428,832 B (-11.5%) |
+| Products | 5 | 97 → 98 | 2.471 → 2.181 s (-11.7%) | 0 → 0 | 87 → 93 ms | 418,566 → 374,339 B (-10.6%) |
+| VoltShield detail | 3 | 97 → 98 | 2.479 → 2.248 s (-9.3%) | 0.0052 → 0.0052 | 89 → 87 ms | 402,561 → 358,357 B (-11.0%) |
+| Compare | 3 | 99 → 100 | 1.223 → 1.223 s (0%) | 0 → 0 | 92 → 90 ms | 351,552 → 330,134 B (-6.1%) |
+| Search | 3 | 99 → 99 | 1.225 → 1.226 s (+0.1%) | 0 → 0 | 110 → 105 ms | 301,487 → 301,667 B (+0.06%) |
 
-Cloudflare Pages documentation says it serves Gzip and Brotli when possible ([serving static files](https://developers.cloudflare.com/pages/configuration/serving-pages/)); the local model is only an approximation and does not include a Cloudflare edge, Brotli, cache state or the approved production origin. The earlier baseline used Lighthouse 13.8.0, so those baseline and final score values are not a version-matched comparison. Full final reports and screenshots are in `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268c7-150f-7020-8fc6-052183f03204\silva-qa\final-v3`.
+The route medians show no material performance regressions. Every route passes score ≥90, CLS ≤0.1 and TBT ≤200 ms. Four pass LCP ≤2.5 seconds; home remains 148 ms over its LCP goal, so performance gate 26 stays PARTIAL. Home and products had additional five-run paired measurements because three-run results varied by hundreds of milliseconds.
+
+LCP audits identify the home hero image, first product-card image, and VoltShield product image as image-led route candidates; compare and search use their page heading as LCP. The image requests are discoverable in initial HTML, eager and high priority. The final home audit reports an 8 ms document response; its sampled LCP phase breakdown records 64 ms resource delay, 30 ms image load and 205 ms element-render delay. The three render-blocking stylesheets total 31.7 KB compressed; Lighthouse estimates 259 ms potential FCP savings on home and up to 400 ms on text pages. This points to the initial CSS/render pipeline as the remaining home bottleneck rather than an undiscovered or low-priority image or slow local server response.
+
+Two CSS delivery experiments were rejected. Full CSS inlining expanded the export to about 50.8 MB and increased simulated LCP/TBT; graph grouping produced mixed results and worsened compare/search medians and search TBT. The established CSS layout remains. The local simulator is not a Cloudflare edge measurement and does not include Brotli, cache state or the approved production origin. Cloudflare documents Gzip and Brotli support ([serving static files](https://developers.cloudflare.com/pages/configuration/serving-pages/)). Lighthouse reports, browser reports and screenshots are in `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268c7-150f-7020-8fc6-052183f03204\silva-qa\final-v6`.
 
 ## Files and recovery
 
