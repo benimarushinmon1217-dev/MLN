@@ -68,6 +68,55 @@ test("Studio binds to IPv4 loopback, honors the canonical Host, authenticates on
   await studio.close();
 });
 
+test("concurrent job status polling cannot interrupt adjacent Studio operations", async (t) => {
+  const studio = await startStudio(await fixture(t));
+  t.after(() => studio.close());
+  const redeemed = await fetch(studio.loginUrl, { redirect: "manual" });
+  const cookie = redeemed.headers.get("set-cookie").split(";")[0];
+  const headers = { Cookie: cookie, Origin: studio.origin, "Content-Type": "application/json" };
+  let polling = true;
+  let reads = 0;
+  const poller = async () => {
+    while (polling) {
+      const response = await fetch(`${studio.origin}/api/jobs`, { headers: { Cookie: cookie } });
+      assert.equal(response.status, 200);
+      await response.json();
+      reads++;
+    }
+  };
+  const pollers = Array.from({ length: 4 }, () => poller());
+  try {
+    for (const operation of ["validate", "references", "validate"]) {
+      const startDeadline = Date.now() + 5_000;
+      let response;
+      let started;
+      do {
+        response = await fetch(`${studio.origin}/api/jobs`, { method: "POST", headers,
+          body: JSON.stringify({ operation }) });
+        started = await response.json();
+        if (response.status !== 409) break;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      } while (Date.now() < startDeadline);
+      assert.equal(response.status, 202, JSON.stringify(started));
+      const { id } = started;
+      const deadline = Date.now() + 10_000;
+      let outcome;
+      while (Date.now() < deadline) {
+        const list = await fetch(`${studio.origin}/api/jobs`, { headers: { Cookie: cookie } }).then((item) => item.json());
+        outcome = list.outcomes.find((item) => item.id === id) ?? (list.current?.id === id ? list.current : undefined);
+        if (outcome && outcome.state !== "running") break;
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      }
+      assert.ok(outcome && outcome.state !== "running", `Studio did not finish ${operation}.`);
+      assert.equal(outcome.state, "succeeded", outcome.error);
+    }
+  } finally {
+    polling = false;
+    await Promise.all(pollers);
+  }
+  assert.ok(reads > 0);
+});
+
 test("schedules pin the exact revision, accept explicit offsets, enforce cancellation and execute once", async (t) => {
   const { state } = await fixture(t);
   const revision = "a".repeat(40);

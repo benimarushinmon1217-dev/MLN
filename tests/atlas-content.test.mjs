@@ -38,7 +38,9 @@ test("approved content rejects publication state, unsafe fields, and impossible 
 test("relationship checks block broken links, duplicate routes and hidden anchors", () => {
   const bad = structuredClone(approved);
   bad.products[0].relatedProductIds = ["missing-model"];
-  bad.products[1].slug = bad.products[0].slug;
+  const capacitor = bad.products.find((item) => item.id === "product-capacitor-banks");
+  assert.ok(capacitor, "The retained capacitor-bank detail record is part of the approved fixture.");
+  capacitor.slug = bad.products[0].slug;
   bad.homepage.visibility = { products: false };
   const errors = validateContent(bad);
   assert.ok(errors.some((error) => error.includes("unknown product ID missing-model")));
