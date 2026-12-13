@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, readdir, realpath, rm, symlink } from "node:fs/promises";
+import { copyFile, cp, mkdir, readFile, readdir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { AtlasError, buildEnv, contentPath, digest, git, json, npm, readJson, regularFile, saveJson, secureHttps, shaPattern, time, token } from "./core.mjs";
 import { projection, summarizeChanges } from "./drafts.mjs";
@@ -29,6 +29,7 @@ async function snapshot(root, destination, signal) {
 }
 
 async function dependencies(root, work, origin, hooks) {
+  await assertIsolatedWorkspace(root, work);
   const workingLock = await readJson(path.join(work, "package-lock.json"));
   const sourceLock = await readJson(path.join(root, "package-lock.json"));
   const env = buildEnv(origin);
@@ -40,22 +41,29 @@ async function dependencies(root, work, origin, hooks) {
   await npm(work, ["ci", "--offline", "--ignore-scripts", "--no-audit", "--no-fund"], { ...hooks, env, timeout: 720_000 });
 }
 
-export async function stageInstalledDependencies(root, work, hooks = {}) {
-  const source = await realpath(path.join(root, "node_modules"));
-  const target = path.join(work, "node_modules");
-  try {
-    await symlink(source, target, process.platform === "win32" ? "junction" : "dir");
-  } catch (error) {
-    if (!["EPERM", "EACCES", "ENOTSUP", "EXDEV"].includes(error.code)) throw error;
-    if (process.env.npm_config_cache) {
-      hooks.onLog?.("Directory links are unavailable. Installing from the configured offline npm cache.\n");
-      await npm(work, ["ci", "--offline", "--ignore-scripts", "--no-audit", "--no-fund"], { ...hooks, env: buildEnv("https://example.invalid"), timeout: 720_000 });
-      return;
-    }
-    hooks.onLog?.("Directory links are unavailable. Copying the installed dependencies into the isolated workspace.\n");
-    await cp(source, target, { recursive: true, dereference: true, force: false, errorOnExist: true,
-      filter: (file) => { hooks.signal?.throwIfAborted(); return path.basename(file) !== ".cache"; } });
+async function assertIsolatedWorkspace(root, work) {
+  const source = await realpath(root);
+  const destination = await realpath(work);
+  const relative = path.relative(source, destination);
+  const reverse = path.relative(destination, source);
+  const sharesVolume = path.parse(source).root.toLowerCase() === path.parse(destination).root.toLowerCase();
+  const inside = (value) => !path.isAbsolute(value) && value !== ".." && !value.startsWith(`..${path.sep}`);
+  if (sharesVolume && (inside(relative) || inside(reverse))) {
+    throw new AtlasError("Refusing to install release dependencies outside the isolated candidate workspace.", 409);
   }
+}
+
+export async function stageInstalledDependencies(root, work, hooks = {}) {
+  await assertIsolatedWorkspace(root, work);
+  const source = await realpath(path.join(root, "node_modules"));
+  hooks.onLog?.("Copying installed dependencies into the isolated workspace for its static build.\n");
+  await cp(source, path.join(work, "node_modules"), {
+    recursive: true,
+    dereference: true,
+    force: false,
+    errorOnExist: true,
+    filter: (file) => { hooks.signal?.throwIfAborted(); return path.basename(file) !== ".cache"; },
+  });
 }
 
 function copyFingerprint(html) {
@@ -216,6 +224,7 @@ export function createPublishing({ root, state, drafts, media, config }) {
       await dependencies(root, work, settings.siteOrigin, hooks);
       await npm(work, ["run", "verify:release"], commandOptions);
       const health = await assertExport(path.join(work, "out"), { content: candidate, origin: settings.siteOrigin, hash: true });
+      await rm(path.join(work, "node_modules"), { recursive: true, force: true, maxRetries: 3 });
       const changed = (await git(work, ["diff", "--cached", "--name-only", "-z"], { ...hooks, onLog: undefined })).stdout.split("\0").filter(Boolean);
       if (!changed.includes(contentPath) || changed.some((filename) => filename !== contentPath && !managedFile.test(filename))) {
         throw new AtlasError("The proposed Git tree includes unexpected paths.", 409);

@@ -168,7 +168,7 @@ export async function command(file, args, { cwd, env, signal, timeout = 240_000,
 export function git(cwd, args, options = {}) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^git_/i.test(key)));
   Object.assign(env, { GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "Never", GIT_OPTIONAL_LOCKS: "0" });
-  return command("git", ["-c", "core.hooksPath=.git/atlas-disabled-hooks", "-c", "protocol.ext.allow=never", "-C", cwd, ...args], { ...options, cwd, env });
+  return command("git", ["-c", "core.longpaths=true", "-c", "core.hooksPath=.git/atlas-disabled-hooks", "-c", "protocol.ext.allow=never", "-C", cwd, ...args], { ...options, cwd, env });
 }
 
 export function buildEnv(origin, preview = false) {
