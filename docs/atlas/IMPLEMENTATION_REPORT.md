@@ -77,7 +77,7 @@ The final successful recovery record is `atlas-recovery-final-verified-20261213\
 
 Measured recovery time was 278,903 ms (4:39): archive creation 24,873 ms; verified restoration 10,774 ms; dependency installation 61,619 ms; Studio edit, validation, and private preview 164,391 ms; and independent export 42,117 ms. The tested archive and receipt remain under `atlas-recovery-final-verified-20261213\atl-XWg6hB\archive`; its passphrase is not retained with it. The successful clean-room workspace is deliberately retained outside the repository for inspection.
 
-Studio also created and verified the separate operator backup recorded in `atlas-operator-final-20261213-r8`. A source-only final closure checkpoint is recorded after the local Atlas commit. Keep archive and passphrase in separate owner-approved locations; no off-site destination was configured here.
+Studio also created and verified the separate operator backup recorded in `atlas-operator-final-20261213-r8`. After Atlas closure commit `2090504af4efea91d3c4f12ac70497f8313c2a81`, a source-only handover archive was verified at `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268cb-05ee-7cc1-9f69-2a29a3438562\atlas-source-checkpoint-20261213\atlas-handover-20261213T123701959Z-af46117d.tar.gz` (105,536,138 bytes; SHA-256 `A7D131AAFCEF67C34641BF44C69FB89FF0D4406E399AAAE45D4D0537D65AB704`). It contains 290 current shared-checkout source files at archive time and excludes `.git`, `.atlas`, `.env.local`, dependencies, and generated output. It includes the concurrent uncommitted public-site/APEX/SILVA edits because those remain part of the shared source snapshot. Keep archive and passphrase in separate owner-approved locations; no off-site destination was configured here.
 
 ## 8. Costs, limits, and owner decisions
 
@@ -101,4 +101,4 @@ Verify a backup with `node studio/recovery.mjs verify <archive>`, then restore t
 
 ## 10. Local Git and checkpoint
 
-The Foundation inspector fix and Atlas closure changes are committed separately. Atlas files are staged only by ownership; mixed APEX/Foundation/SILVA files remain untouched. The verified source-only checkpoint lives outside the checkout under `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268cb-05ee-7cc1-9f69-2a29a3438562`; exact final revision, status, destination, and integrity identifier are recorded in `EXECUTION_STATE.md` and the handover evidence. No remote Git operation was performed.
+The Foundation inspector fix and Atlas closure changes are committed separately. Atlas files were staged only by ownership; mixed APEX/Foundation/SILVA files remain untouched and uncommitted. The source-only checkpoint's captured revision, exact destination, size, verification result, and SHA-256 are recorded in `EXECUTION_STATE.md` and `HANDOVER.md`. It is a shared-worktree source snapshot, not an Atlas-only diff. No remote Git operation was performed.

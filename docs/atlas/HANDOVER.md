@@ -6,7 +6,7 @@ Updated: 2026-12-13 (Asia/Manila)
 
 - Checkout: `D:\Ramoel\PORTFOLIO\MLN`, branch `codex/mln-premium-cinematic`.
 - Starting revision: `041077a2e092e12cb0be9f7df5f0e65d658ba7aa`.
-- Local commits include `b04d746 fix(atlas): serialize Studio job status storage` and `2838655 fix(foundation): match preview export inspection scope`. The Atlas closure commit and final source handover receipt are listed in `EXECUTION_STATE.md` after completion.
+- Local commits include `b04d746 fix(atlas): serialize Studio job status storage`, `2838655 fix(foundation): match preview export inspection scope`, and Atlas closure commit `2090504af4efea91d3c4f12ac70497f8313c2a81`.
 - Final preview release checks passed: 53 tests, zero skips; static export inspection; direct HTTP; public, operator, and cross-project browser checks; publication simulation; and clean-room recovery. Read `IMPLEMENTATION_REPORT.md` for exact metrics and evidence locations.
 - The shared worktree contains ongoing APEX, Foundation, and SILVA changes. Their source files were preserved and left outside the Atlas-owned commit. Check `git status --short` before editing or staging anything further.
 - Public MLN is a static export. Studio is a separate authenticated loopback app. Public export does not depend on Studio, a database, or the private member system.
@@ -22,6 +22,8 @@ Keep drafts, uploaded source media, private state, archives, and diagnostic logs
 The complete acceptance matrix is `ACCEPTANCE_MATRIX.md`. The measured final local checks and their limits are in `EXECUTION_STATE.md`; operator setup and use are in `README.md`; recovery commands and retained clean-room evidence are in `RECOVERY.md`.
 
 Evidence root: `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268cb-05ee-7cc1-9f69-2a29a3438562`. It contains `atlas-operator-final-20261213-r8`, `atlas-browser-final-current-20261213-r2`, `foundation-apex-silva-browser-final-closure-20261213-r2`, both Lighthouse runs, the passing publication drill JSON, and the recovery workspace.
+
+The verified source-only handover is `atlas-source-checkpoint-20261213\atlas-handover-20261213T123701959Z-af46117d.tar.gz`, 105,536,138 bytes, SHA-256 `A7D131AAFCEF67C34641BF44C69FB89FF0D4406E399AAAE45D4D0537D65AB704`. It records 290 workspace files at the Atlas closure revision. It is a snapshot of the shared worktree and includes concurrent uncommitted site edits; it excludes Git metadata, `.atlas`, `.env.local`, dependencies, and generated output. See `EXECUTION_STATE.md` for its full path and verification result.
 
 ## Useful commands
 

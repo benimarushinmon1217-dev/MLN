@@ -6,7 +6,7 @@ Updated: 2026-12-13 (Asia/Manila). This is local technical acceptance, not launc
 
 - Checkout: `D:\Ramoel\PORTFOLIO\MLN`, branch `codex/mln-premium-cinematic`.
 - Work began at `041077a2e092e12cb0be9f7df5f0e65d658ba7aa`; the original baseline and file snapshot are retained in the external evidence folder.
-- Current local commits include `b04d746 fix(atlas): serialize Studio job status storage` and `2838655 fix(foundation): match preview export inspection scope`. The Atlas acceptance documentation and owned implementation paths are committed separately from concurrently changing APEX, Foundation, and SILVA source. See the handover for final commit IDs and worktree status.
+- Current local commits include `b04d746 fix(atlas): serialize Studio job status storage`, `2838655 fix(foundation): match preview export inspection scope`, and Atlas closure commit `2090504af4efea91d3c4f12ac70497f8313c2a81`. The Atlas acceptance documentation and owned implementation paths are committed separately from concurrently changing APEX, Foundation, and SILVA source. Those unrelated paths remain dirty in the shared worktree.
 - No remote Git operation was performed. Existing unrelated/uncommitted public-site work was preserved.
 
 ## Final local release gate
@@ -52,6 +52,13 @@ Transfer fell 59.2% on Home and 62.5% on Products. Home LCP measured 150 ms slow
 - Archive: `atlas-recovery-final-verified-20261213\atl-XWg6hB\archive\atlas-backup-20261213T120131225Z-a2f65af1.atlas`, 213,130,754 bytes, SHA-256 `83DB0168EF7BD8EBB2C5B679CBF783E04877B339AFCC148A68E8DFC385E79167`.
 - Its separate source handover: `atlas-recovery-final-verified-20261213\atl-XWg6hB\archive\atlas-handover-20261213T120123393Z-922bb70b.tar.gz`, 105,532,828 bytes, SHA-256 `CAC175AE2F9E1B4365E0BC4FD692ED8F4F58D03AE2CD6D131557CEF9D6BDDA2C`.
 - The successful workspace and archive are retained outside the repository. The encrypted archive passphrase is not stored alongside it. An initial clean-room attempt lacked a package in the sandbox cache; the passing run used the workstation's existing npm cache with `npm ci --offline` and did not access a registry.
+
+## Source-only handover checkpoint
+
+- Archive: `C:\Users\Ramoel\.codex\visualizations\2026\12\12\01a268cb-05ee-7cc1-9f69-2a29a3438562\atlas-source-checkpoint-20261213\atlas-handover-20261213T123701959Z-af46117d.tar.gz`.
+- SHA-256: `A7D131AAFCEF67C34641BF44C69FB89FF0D4406E399AAAE45D4D0537D65AB704`; size: 105,536,138 bytes.
+- Studio recovery verification passed for 290 workspace files at revision `2090504af4efea91d3c4f12ac70497f8313c2a81`; the TAR has 291 entries including its manifest. Contents were enumerated and checked for `.git`, `.atlas`, `.env.local`, `node_modules`, `.next`, `out`, and credential/private-state paths; none were present. The allowed `.env.example` template is included.
+- This source package captures the shared checkout's source files as they existed at archive time, including concurrent, uncommitted public-site/APEX/SILVA edits. It is not an Atlas-only patch or a substitute for the encrypted private-state backup. The original worktree was left intact.
 
 ## Owner gates and next authorized step
 
