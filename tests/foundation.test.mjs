@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { resolveSiteBuild, withLocalPreviewSamples } from "../src/lib/site-build.mjs";
+import approved from "../src/content/approved.json" with { type: "json" };
 import { publishedBulletins } from "../src/lib/publication-policy.mjs";
 import { planPublicFiles } from "../scripts/public-files.mjs";
 import { pagesHeaders, protectDocument } from "../scripts/security-headers.mjs";
@@ -29,9 +30,13 @@ test("Local samples and private drafts are rejected by CI, Pages and release bui
 });
 
 test("local preview inspection includes assets from its preview-only content scope", () => {
+  const leaderAsset = approved.aboutPage.leadership[0].image.src.slice(1);
+  const gatedContent = { ...approved, aboutPage: { ...approved.aboutPage, showLeadership: false } };
+  const withoutSamples = planPublicFiles(process.cwd(), { MLN_BUILD_MODE: "preview", MLN_REVIEW_SAMPLES: "0" }, gatedContent);
+  assert.equal(withoutSamples.publish.has(leaderAsset), false);
   const env = withLocalPreviewSamples({ MLN_BUILD_MODE: "preview" });
   assert.equal(env.MLN_REVIEW_SAMPLES, "1");
-  assert.ok(planPublicFiles(process.cwd(), env).publish.has("images/jhonna-manimtim-exec.webp"));
+  assert.ok(planPublicFiles(process.cwd(), env, gatedContent).publish.has(leaderAsset));
 });
 
 test("Published bulletins respect the active date window and explicit status", () => {

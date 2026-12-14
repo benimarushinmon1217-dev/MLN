@@ -21,7 +21,15 @@ const viewPresets = [
 const initialRotation: { x: number; y: number } = viewPresets[0].rotation;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export function HeroProductShowcase({ image }: { image?: ContentImage }) {
+export function HeroProductShowcase({
+  image,
+  cartonReferenceSrc = "/images/voltshield-front-face-hd.webp",
+  windowUnitSrc = "/images/voltshield-product-cutout.webp",
+}: {
+  image?: ContentImage;
+  cartonReferenceSrc?: string;
+  windowUnitSrc?: string;
+}) {
   const [rotation, setRotation] = useState(initialRotation);
   const [dragging, setDragging] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -67,7 +75,10 @@ export function HeroProductShowcase({ image }: { image?: ContentImage }) {
   }
 
   return (
-    <div className="hero-product-stage">
+    <div
+      className="hero-product-stage"
+      style={{ "--carton-reference-image": `url('${cartonReferenceSrc}')` } as CSSProperties}
+    >
       <div className="hero-product-stage__halo" aria-hidden="true" />
       <div className="hero-product-stage__orbit" aria-hidden="true" />
       <div className="hero-product-stage__zoom-shell">
@@ -96,7 +107,7 @@ export function HeroProductShowcase({ image }: { image?: ContentImage }) {
           </div>
           <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--front reference-carton__front" title={image?.alt ?? "VoltShield retail carton containing the product"}>
             <span className="reference-carton__product-window">
-              <ApprovedImage alt="" src="/images/voltshield-package-window-unit.webp" fill sizes="(max-width: 700px) 40vw, 15rem" className="reference-carton__product" loading="eager" />
+              <ApprovedImage alt="" src={windowUnitSrc} fill sizes="(max-width: 700px) 40vw, 15rem" className="reference-carton__product" loading="eager" />
               <span className="reference-carton__glazing" />
             </span>
           </div>

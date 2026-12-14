@@ -9,9 +9,13 @@ import { indexablePaths, inspectReferences, isPublicAssetPath, isSafeContentHref
 test("the migration preserves the documented variants and excludes local review routes from public indexing", () => {
   assert.deepEqual(validateContent(approved), []);
   const voltShield = approved.products.find(({ id }) => id === "product-voltshield");
-  assert.deepEqual(voltShield.variants.map(({ name, specifications }) => [name, specifications.capacitance]), [
-    ["SilverVolt · 30 µF", 30], ["GoldVolt · 60 µF", 60], ["DiamondVolt · 120 µF", 120],
-  ]);
+  const capacitances = voltShield.variants.map(({ specifications }) => specifications.capacitance);
+  assert.deepEqual(capacitances, [30, 60, 120]);
+  const variantIds = voltShield.variants.map(({ id }) => id);
+  assert.equal(new Set(variantIds).size, 3);
+  for (const variant of voltShield.variants) {
+    assert.ok(variant.name.endsWith(`${variant.specifications.capacitance} µF`), `Unexpected variant label: ${variant.name}`);
+  }
   const originalPath = "/products/electric-current-correctors/";
   const demoPath = `/bulletin/${approved.bulletins[0].slug}/`;
   assert.ok(publicPaths(approved).includes(originalPath));

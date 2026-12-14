@@ -2,11 +2,13 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
+import { resolveHeroPackshotAssets } from "@/lib/optional-owner-assets";
 import { HeroVideoDock } from "./hero-mini-player";
 import { HeroProductShowcase } from "./hero-product-showcase";
 
 export function HeroSection() {
   const { hero, visibility } = getPublicContentSource().getHomepage();
+  const { cartonReferenceSrc, windowUnitSrc } = resolveHeroPackshotAssets();
 
   return (
     <StaticSection id="home" className="hero-section">
@@ -44,7 +46,11 @@ export function HeroSection() {
           <HeroVideoDock />
         </div>
         <div className="hero-section__visual">
-          <HeroProductShowcase image={hero.image} />
+          <HeroProductShowcase
+            image={hero.image}
+            cartonReferenceSrc={cartonReferenceSrc}
+            windowUnitSrc={windowUnitSrc}
+          />
         </div>
       </Container>
       <Container className="hero-section__signature">

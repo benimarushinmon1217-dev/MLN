@@ -29,9 +29,6 @@ const fixedUiFiles = [
   "images/service-install-support.webp",
   "images/service-customer-education.webp",
   "images/voltshield-front-face-hd.webp",
-  "images/voltshield-carton-reference.png",
-  "images/voltshield-package-window-unit.webp",
-  "images/voltshield-package-hanger-tab.webp",
   "images/voltshield-front-face-mobile.webp",
   "images/voltshield-front-face-mobile.avif",
   "images/voltshield-product-cutout-mobile.avif",
@@ -42,6 +39,14 @@ const fixedUiFiles = [
   "images/office-location-mobile.avif",
   "images/voltshield-product-cutout-mobile.webp",
   "images/cardiovolt-product-cutout-mobile.webp",
+];
+
+// Pending owner-supplied concept packaging files: included in static exports when present,
+// without breaking clean committed checkouts when omitted pending owner sign-off.
+const optionalOwnerUiFiles = [
+  "images/voltshield-carton-reference.png",
+  "images/voltshield-package-window-unit.webp",
+  "images/voltshield-package-hanger-tab.webp",
 ];
 
 export function exportFiles(directory) {
@@ -98,6 +103,9 @@ export function planPublicFiles(root, env = process.env, content = approved) {
   assert.ok(originals.every((name) => !publish.has(name)),
     "Use the web derivatives for the oversized promotional videos.");
   const publicFiles = exportFiles(join(root, "public"));
+  for (const optionalFile of optionalOwnerUiFiles) {
+    if (publicFiles.has(optionalFile)) publish.add(optionalFile);
+  }
   for (const file of publish) {
     const size = publicFiles.get(file);
     assert.ok(size && size <= pagesAssetLimit, `Missing, empty, mis-cased or oversized approved asset: ${file}`);

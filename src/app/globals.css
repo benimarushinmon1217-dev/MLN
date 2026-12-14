@@ -6490,7 +6490,7 @@ body {
   padding: 0;
   border: 0;
   box-shadow: inset 0 0 0 1px #ffffff24;
-  background-image: url('/images/voltshield-carton-reference.png');
+  background-image: var(--carton-reference-image, url('/images/voltshield-front-face-hd.webp'));
   background-repeat: no-repeat;
   border-radius: 2px;
 }
@@ -6530,7 +6530,7 @@ body {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 438 108'%3E%3Cpath fill-rule='evenodd' d='M0 108V34Q0 0 34 0H404Q438 0 438 34V108ZM164 42H196C196 18 232 18 232 42H264C280 42 280 63 264 63H164C148 63 148 42 164 42Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 .reference-carton__tab--front {
-  background-image: url('/images/voltshield-carton-reference.png');
+  background-image: var(--carton-reference-image, url('/images/voltshield-front-face-hd.webp'));
   background-size: 350.69% 948.15%;
   background-position: 5.28% 5.13%;
   transform: translateZ(.5px);
