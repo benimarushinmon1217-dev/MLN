@@ -17,11 +17,13 @@
     "studio:setup": "node studio/workstation.mjs setup",
     "studio:schedule": "node studio/workstation.mjs tick",
     "studio:recovery": "node studio/recovery.mjs",
+    "studio:media-audit": "node studio/media-audit-cli.mjs",
     "validate:content": "node scripts/finalize-static-export.mjs --source-only",
     "inspect:export": "node scripts/check-static-export.mjs",
     "verify:http": "node scripts/smoke-release.mjs",
     "verify:hero-video": "node scripts/verify-hero-video.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:studio-browser": "node scripts/verify-studio-browser.mjs",
     "verify:release": "node scripts/verify-release.mjs"
   },
   "dependencies": {

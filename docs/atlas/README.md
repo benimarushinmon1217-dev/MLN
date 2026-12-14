@@ -24,7 +24,7 @@ Products, Services, and Bulletin records have a **Delete record** action. Studio
 
 Drafts autosave to the workstation. Editing any item makes its status **Private draft**. Set **Ready for review** once the edit is complete. Record IDs and category IDs are available under **Record identifiers (advanced)** when needed. A removal or archive affects the public site only after a separate update review and approval. Use **Preview website** to check your draft or the published version. The preview uses the actual showroom templates and carries a no-index directive.
 
-Use the media library to inspect references and copy a media path into the editor. Replacement creates a new immutable asset. Update the relevant records to use the new path and inspect the change in preview. Downloads need a resource record before inclusion in the public build. [Media and collateral guide](MEDIA.md)
+Use the media library to inspect references and copy a media path into the editor. Replacement creates a new immutable asset. Update the relevant records to use the new path and inspect the change in preview. Downloads need a resource record before inclusion in the public build. To audit `public/media/` usage, quarantine confirmed orphans into recoverable `.atlas/trash/` batches, or restore quarantined batches, open **Content -> Media lifecycle** (`#mediaLifecycle`). [Media and collateral guide](MEDIA.md)
 
 ## Synchronize drafts
 
@@ -45,4 +45,4 @@ To restore previous approved content, open its completed release and select **Pr
 
 Schedule a specific approved revision with the workstation’s displayed time zone. Review the UTC time and destination. Studio runs a due schedule while open. On an approved Windows workstation, IT can run `npm run studio:schedule` through Task Scheduler from the correct repository and state directory, using the authorized OS account. The runner will skip execution whenever another Studio process owns state. It only processes recorded due schedules and supports retries through Git revision detection. A powered-off workstation cannot run jobs. No remote workflow is enabled by this project.
 
-Everyday work is on the Dashboard, Content, Website, and Review links. **More tools** contains optional checks, draft transfer, marketing, reports, backups, workstation setup, and guides. Keep credentials in the operating environment or approved credential storage. Do not save passwords in documentation, Git, browser bookmarks, or alongside archives.
+Everyday work is on the Dashboard, Content, Website, and Review links. **More tools** contains optional checks, draft transfer, marketing, reports, backups, workstation setup, and guides. Outside Studio, operators can run a read-only dry-run audit anytime with `npm run studio:media-audit` (`--json` for machine-readable output). Keep credentials in the operating environment or approved credential storage. Do not save passwords in documentation, Git, browser bookmarks, or alongside archives.

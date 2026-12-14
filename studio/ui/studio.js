@@ -5,7 +5,7 @@ const notice = document.querySelector("#notice");
 const navigation = document.querySelector("#navigation");
 const groups = {
   Home: { overview: "Dashboard" },
-  Content: { products: "Products", services: "Services", bulletins: "News", resources: "Downloads", media: "Images & files" },
+  Content: { products: "Products", services: "Services", bulletins: "News", resources: "Downloads", media: "Images & files", mediaLifecycle: "Media lifecycle" },
   Website: { company: "Company details", homepage: "Homepage", settings: "Site settings" },
   Review: { preview: "Preview website", publishing: "Review changes" },
 };
@@ -16,7 +16,8 @@ const names = Object.assign({}, ...Object.values(allGroups));
 const collectionKeys = ["products", "services", "bulletins", "resources"];
 const selected = {};
 const stateLabels = { ready: "Ready for review", draft: "Private draft", withdraw: "Remove after approval", archived: "Archived after approval", published: "Published",
-  local: "Local revision recorded", "git-accepted": "Git accepted", "remote-building": "Remote build running", "remote-failed": "Remote build failed", deployed: "Deployed", "live-verified": "Live routes verified", publishing: "Interrupted approval can resume" };
+  local: "Local revision recorded", "git-accepted": "Git accepted", "remote-building": "Remote build running", "remote-failed": "Remote build failed", deployed: "Deployed", "live-verified": "Live routes verified", publishing: "Interrupted approval can resume",
+  quarantined: "Quarantined", restored: "Restored", partially_restored: "Partially restored", partial_failure: "Partial failure", rolled_back: "Rolled back", in_progress: "In progress", invalid_manifest: "Invalid manifest" };
 let model;
 let route = "overview";
 let renderId = 0;
@@ -169,7 +170,7 @@ async function poll() {
     message(ended.error || summary, ended.state === "failed");
   }
   if (["approve-release", "sync-drafts", "apply-local"].includes(previous.operation) && generation === savedGeneration) model = await api("draft");
-  if (![...collectionKeys, "company", "homepage", "settings"].includes(route)) await show(false);
+  if (![...collectionKeys, "company", "homepage", "settings", "mediaLifecycle"].includes(route)) await show(false);
 }
 
 function libraryChoices(media) {
@@ -681,8 +682,334 @@ async function media() {
     });
   } }, make("div", { class: "fields" }, field("Asset to replace", mediaId), field("File", file), field("Alternative text", alt), field("Category", category)),
     make("button", { class: "button primary section-space", type: "submit" }, "Store private media"));
-  return [heading("Media library", "Review file information and usage. Uploads stay private until a local website update uses them."), panel(make("h2", {}, "Upload or replace"), upload),
+  return [heading("Media library", "Review file information and usage. Uploads stay private until a local website update uses them.", link("Media lifecycle & cleanup audit", "#mediaLifecycle")), panel(make("h2", {}, "Upload or replace"), upload),
     make("div", { class: "section-space" }, grid(panel(make("h2", {}, "Private library"), make("p", { class: "small" }, "Files uploaded through Studio. You can delete an unused private upload here."), library.managed.length ? rows(library.managed, true) : make("p", { class: "small" }, "No managed uploads yet.")), panel(make("h2", {}, "Public source media"), make("p", { class: "small" }, "Files already in the website's public folder. Removing a private upload does not remove these copies."), rows(library.existing, false))))];
+}
+
+const lifecycleState = {
+  audit: null,
+  batches: [],
+  batchWarnings: [],
+  loading: false,
+  error: "",
+  staleError: false,
+  query: "",
+  filter: "all",
+  selectedPaths: new Set(),
+};
+
+const formatSize = (value) => {
+  if (!Number.isFinite(value)) return "Unknown";
+  if (value < 1024) return `${value} B`;
+  if (value < 1024 ** 2) return `${(value / 1024).toFixed(1)} KB`;
+  return `${(value / 1024 ** 2).toFixed(2)} MB`;
+};
+
+const lifecycleLabels = {
+  referenced: "Referenced",
+  protected: "Protected",
+  orphan: "Orphan candidate",
+  unknown: "Unknown / blocked",
+};
+
+function openQuarantineDialog(selectedItems) {
+  const expected = `PRUNE ${selectedItems.length} FILES`;
+  const totalBytes = selectedItems.reduce((sum, item) => sum + item.bytes, 0);
+  return new Promise((resolve) => {
+    const input = make("input", { autocomplete: "off", required: true });
+    const dialog = make("dialog", { class: "panel", "aria-labelledby": "quarantine-heading" });
+    const list = make("ul", { class: "text-list" }, selectedItems.slice(0, 15).map((item) =>
+      make("li", {}, make("code", {}, item.path), ` (${formatSize(item.bytes)})`)));
+    const overflow = selectedItems.length > 15 ? make("p", { class: "small" }, `…and ${selectedItems.length - 15} more file(s).`) : null;
+    const form = make("form", { method: "dialog", onsubmit: (event) => { event.preventDefault(); dialog.close(input.value); } },
+      make("h2", { id: "quarantine-heading" }, "Confirm recoverable quarantine"),
+      make("p", {}, `Move ${selectedItems.length} orphan file(s) (${formatSize(totalBytes)}) out of public/media/ into private .atlas/trash/ storage.`),
+      make("p", { class: "small" }, "Quarantined files remain intact for restoration and still occupy disk space until manually removed. Nothing is permanently deleted."),
+      list, overflow,
+      field(`Type ${expected} to confirm`, input),
+      actions(make("button", { class: "button danger", type: "submit" }, "Move to quarantine"), button("Cancel", () => dialog.close(""))));
+    dialog.append(form);
+    dialog.addEventListener("close", () => { resolve(dialog.returnValue); dialog.remove(); }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+function openRestoreDialog(batch, paths) {
+  const expected = `RESTORE ${batch.batchId}`;
+  const scopeItems = paths ? batch.files.filter((f) => paths.includes(f.originalPath)) : batch.files;
+  return new Promise((resolve) => {
+    const input = make("input", { autocomplete: "off", required: true });
+    const dialog = make("dialog", { class: "panel", "aria-labelledby": "restore-heading" });
+    const form = make("form", { method: "dialog", onsubmit: (event) => { event.preventDefault(); dialog.close(input.value); } },
+      make("h2", { id: "restore-heading" }, "Confirm media restoration"),
+      make("p", {}, `Restore ${scopeItems.length} file(s) from batch ${batch.batchId} back into public/media/.`),
+      make("p", { class: "small" }, "Collision safety: existing identical files are kept untouched; existing files with different content block restoration cleanly without overwriting."),
+      make("ul", { class: "text-list" }, scopeItems.slice(0, 12).map((item) => make("li", {}, make("code", {}, item.originalPath)))),
+      field(`Type ${expected} to confirm`, input),
+      actions(make("button", { class: "button primary", type: "submit" }, "Restore files"), button("Cancel", () => dialog.close(""))));
+    dialog.append(form);
+    dialog.addEventListener("close", () => { resolve(dialog.returnValue); dialog.remove(); }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+async function refreshLifecycleData() {
+  lifecycleState.loading = true;
+  lifecycleState.error = "";
+  lifecycleState.staleError = false;
+  try {
+    const [auditData, batchData] = await Promise.all([api("media-lifecycle/audit"), api("media-lifecycle/batches")]);
+    lifecycleState.audit = auditData;
+    lifecycleState.batches = batchData.batches ?? [];
+    lifecycleState.batchWarnings = batchData.warnings ?? [];
+    const validOrphans = new Set((auditData.items ?? []).filter((i) => i.eligibleForQuarantine).map((i) => i.path));
+    for (const selectedPath of [...lifecycleState.selectedPaths]) {
+      if (!validOrphans.has(selectedPath)) lifecycleState.selectedPaths.delete(selectedPath);
+    }
+  } catch (error) {
+    lifecycleState.error = error.message;
+  } finally {
+    lifecycleState.loading = false;
+  }
+}
+
+async function mediaLifecycle() {
+  if (!lifecycleState.audit && !lifecycleState.error) {
+    await refreshLifecycleData();
+  }
+  const container = make("div", { class: "lifecycle-root" });
+
+  function renderView(focusSelector = null) {
+    const audit = lifecycleState.audit;
+    const counts = audit?.counts ?? { total: 0, referenced: 0, protected: 0, orphan: 0, unknown: 0 };
+    const totalBytes = audit?.bytes ?? { total: 0, referenced: 0, protected: 0, orphan: 0, unknown: 0 };
+    const items = audit?.items ?? [];
+    const eligibleOrphans = items.filter((item) => item.eligibleForQuarantine);
+    const selectedItems = eligibleOrphans.filter((item) => lifecycleState.selectedPaths.has(item.path));
+    const selectedBytes = selectedItems.reduce((sum, item) => sum + item.bytes, 0);
+
+    const queryLower = lifecycleState.query.trim().toLowerCase();
+    const filteredItems = items.filter((item) => {
+      if (lifecycleState.filter !== "all" && item.classification !== lifecycleState.filter) return false;
+      if (!queryLower) return true;
+      return item.path.toLowerCase().includes(queryLower) || item.reason.toLowerCase().includes(queryLower) ||
+        item.references.some((r) => `${r.source} ${r.detail}`.toLowerCase().includes(queryLower));
+    });
+
+    const refreshButton = button(lifecycleState.loading ? "Running audit…" : "Run media audit", async () => {
+      lifecycleState.loading = true;
+      renderView();
+      await refreshLifecycleData();
+      renderView("#lifecycle-refresh");
+      if (!lifecycleState.error) message(`Media audit complete (${lifecycleState.audit.counts.orphan} orphan candidates).`);
+    }, "primary");
+    refreshButton.id = "lifecycle-refresh";
+    refreshButton.disabled = lifecycleState.loading;
+
+    const overviewPanel = panel(
+      make("h2", {}, "Media lifecycle overview"),
+      make("p", { class: "small" }, "Quarantine is recoverable local storage management in private .atlas/trash/ — quarantined files continue to occupy disk space until manually removed. Nothing is permanently deleted."),
+      make("div", { class: "grid metrics section-space" },
+        make("div", { class: "metric" }, make("strong", {}, String(counts.total)), make("span", { class: "small" }, `Total public media · ${formatSize(totalBytes.total)}`)),
+        make("div", { class: "metric" }, make("strong", {}, String(counts.referenced)), make("span", { class: "small" }, `Referenced · ${formatSize(totalBytes.referenced)}`)),
+        make("div", { class: "metric" }, make("strong", {}, String(counts.protected)), make("span", { class: "small" }, `Protected · ${formatSize(totalBytes.protected)}`)),
+        make("div", { class: "metric" }, make("strong", {}, String(counts.orphan)), make("span", { class: "small" }, `Orphan candidates · ${formatSize(totalBytes.orphan)}`)),
+        make("div", { class: "metric" }, make("strong", {}, String(counts.unknown)), make("span", { class: "small" }, `Unknown / blocked · ${formatSize(totalBytes.unknown)}`))),
+      make("p", { class: "form-note", role: "status" }, lifecycleState.loading
+        ? "Inspecting public/media/ and reference sources…"
+        : audit
+          ? `Last audit: ${dateTime(audit.auditedAt)} · Audit ID ${audit.auditId.slice(0, 12)}`
+          : "No audit data loaded yet."),
+      audit?.blockingErrors?.length ? make("div", { class: "validation-errors lifecycle-alert", role: "alert" },
+        make("strong", {}, "Fail-closed protection active — quarantine disabled:"),
+        audit.blockingErrors.map((err) => make("p", {}, `${err.source} (${err.path}): ${err.message}`))) : null,
+      audit?.warnings?.length ? make("div", { class: "hint section-space" },
+        audit.warnings.map((w) => make("p", { class: "small" }, w))) : null,
+      lifecycleState.error ? make("div", { class: "validation-errors lifecycle-alert", role: "alert" },
+        make("strong", {}, lifecycleState.staleError ? "Audit refresh required" : "Media lifecycle notice"),
+        make("p", {}, lifecycleState.error),
+        actions(button("Refresh audit", async () => {
+          lifecycleState.loading = true;
+          renderView();
+          await refreshLifecycleData();
+          renderView();
+        }, "primary"))) : null,
+    );
+
+    const searchInput = make("input", {
+      type: "search",
+      value: lifecycleState.query,
+      placeholder: "Filter by filename or reference…",
+      "aria-label": "Search media inventory",
+      oninput: (event) => {
+        lifecycleState.query = event.target.value;
+        const caret = event.target.selectionStart;
+        renderView();
+        const nextInput = container.querySelector('input[type="search"]');
+        if (nextInput) {
+          nextInput.focus();
+          if (typeof caret === "number") nextInput.setSelectionRange(caret, caret);
+        }
+      },
+    });
+    const filterSelect = make("select", {
+      "aria-label": "Filter by classification",
+      onchange: (event) => { lifecycleState.filter = event.target.value; renderView('select[aria-label="Filter by classification"]'); },
+    }, [
+      ["all", `All (${items.length})`],
+      ["orphan", `Orphan candidates (${counts.orphan})`],
+      ["referenced", `Referenced (${counts.referenced})`],
+      ["protected", `Protected (${counts.protected})`],
+      ["unknown", `Unknown / blocked (${counts.unknown})`],
+    ].map(([val, label]) => make("option", { value: val, selected: lifecycleState.filter === val }, label)));
+
+    const selectAllBtn = button("Select all eligible orphans", () => {
+      for (const item of eligibleOrphans) lifecycleState.selectedPaths.add(item.path);
+      renderView();
+    });
+    selectAllBtn.disabled = eligibleOrphans.length === 0 || Boolean(audit?.blockingErrors?.length);
+
+    const clearSelBtn = button("Clear selection", () => {
+      lifecycleState.selectedPaths.clear();
+      renderView();
+    });
+    clearSelBtn.disabled = selectedItems.length === 0;
+
+    const quarantineBtn = button("Quarantine selected", async () => {
+      const typed = await openQuarantineDialog(selectedItems);
+      if (!typed) return;
+      lifecycleState.error = "";
+      lifecycleState.staleError = false;
+      try {
+        const result = await api("media-lifecycle/quarantine", {
+          auditId: audit.auditId,
+          paths: selectedItems.map((i) => i.path),
+          confirmation: typed,
+        });
+        lifecycleState.selectedPaths.clear();
+        await refreshLifecycleData();
+        renderView();
+        message(`Moved ${result.totalFiles} orphan file(s) to recoverable quarantine batch ${result.batchId}.`);
+      } catch (error) {
+        lifecycleState.error = error.message;
+        lifecycleState.staleError = /stale|changed/i.test(error.message);
+        renderView();
+        message(error.message, true);
+      }
+    }, "danger");
+    quarantineBtn.disabled = selectedItems.length === 0 || lifecycleState.loading || Boolean(audit?.blockingErrors?.length);
+
+    const inventoryPanel = panel(
+      make("h2", {}, "Public media inventory"),
+      make("div", { class: "lifecycle-toolbar" },
+        field("Search media", searchInput),
+        field("Classification", filterSelect)),
+      make("div", { class: "lifecycle-actionbar section-space" },
+        make("span", { class: "small", role: "status" }, `${selectedItems.length} selected for quarantine (${formatSize(selectedBytes)})`),
+        actions(selectAllBtn, clearSelBtn, quarantineBtn)),
+      filteredItems.length === 0
+        ? make("p", { class: "small section-space" }, items.length === 0
+          ? "No files are currently stored in public/media/."
+          : "No media files match the current search or filter.")
+        : make("div", { class: "card-list section-space" }, filteredItems.map((item) => {
+          const checkbox = make("input", {
+            type: "checkbox",
+            checked: lifecycleState.selectedPaths.has(item.path),
+            disabled: !item.eligibleForQuarantine,
+            "aria-label": `Select ${item.path} for quarantine`,
+            onchange: (event) => {
+              if (event.target.checked) lifecycleState.selectedPaths.add(item.path);
+              else lifecycleState.selectedPaths.delete(item.path);
+              renderView();
+            },
+          });
+          return make("article", { class: "lifecycle-row" },
+            make("div", { class: "lifecycle-row-main" },
+              make("label", { class: "lifecycle-check" }, checkbox,
+                make("div", {},
+                  make("span", { class: "row-title" }, make("code", {}, item.path)),
+                  make("span", { class: "small" }, `${formatSize(item.bytes)} · ${item.mediaType} · ${item.reason}`))),
+              make("span", { class: "badge", "data-lifecycle": item.classification }, lifecycleLabels[item.classification] || item.classification)),
+            (item.references.length || item.derivatives.length)
+              ? detail(`Details (${item.references.length} refs · ${item.derivatives.length} derivatives)`,
+                item.references.length ? output(item.references.map((r) => `${r.source}: ${r.detail}`)) : null,
+                item.derivatives.length ? make("p", { class: "small" }, `Related derivatives: ${item.derivatives.join(", ")}`) : null)
+              : null);
+        })),
+    );
+
+    const historyPanel = panel(
+      make("h2", {}, "Quarantine history & restoration"),
+      lifecycleState.batchWarnings.length ? make("div", { class: "validation-errors lifecycle-alert", role: "alert" },
+        lifecycleState.batchWarnings.map((w) => make("p", {}, w))) : null,
+      lifecycleState.batches.length === 0
+        ? make("p", { class: "small" }, "No quarantine batches recorded in .atlas/trash/.")
+        : lifecycleState.batches.map((batch) => {
+          const restoreBatchBtn = button("Restore batch", async () => {
+            const typed = await openRestoreDialog(batch, undefined);
+            if (!typed) return;
+            lifecycleState.error = "";
+            try {
+              const res = await api("media-lifecycle/restore", { batchId: batch.batchId, confirmation: typed });
+              await refreshLifecycleData();
+              renderView();
+              message(`Restored ${res.restored.length} file(s) from ${batch.batchId}${res.identicalSkipped.length ? ` (${res.identicalSkipped.length} identical already present)` : ""}.`);
+            } catch (error) {
+              lifecycleState.error = error.message;
+              renderView();
+              message(error.message, true);
+            }
+          });
+          restoreBatchBtn.disabled = !batch.canRestore || lifecycleState.loading;
+
+          return make("article", { class: "list-row lifecycle-batch" },
+            make("div", {},
+              make("span", { class: "row-title" }, batch.batchId, " ", badge(batch.status)),
+              make("span", { class: "small" }, `${dateTime(batch.createdAt)} · ${batch.totalFiles} file(s) · ${formatSize(batch.totalBytes)}${batch.legacyFormat ? " · Legacy Mission 005 manifest" : ""}`),
+              batch.integrityWarnings?.length ? make("p", { class: "small" }, `Integrity warning: ${batch.integrityWarnings.join("; ")}`) : null),
+            actions(restoreBatchBtn),
+            batch.files.length ? detail(`Files in batch (${batch.files.length})`,
+              batch.files.map((file) => {
+                const restoreOneBtn = button("Restore file", async () => {
+                  const typed = await openRestoreDialog(batch, [file.originalPath]);
+                  if (!typed) return;
+                  lifecycleState.error = "";
+                  try {
+                    const res = await api("media-lifecycle/restore", {
+                      batchId: batch.batchId,
+                      paths: [file.originalPath],
+                      confirmation: typed,
+                    });
+                    await refreshLifecycleData();
+                    renderView();
+                    message(`Restored ${res.restored.length ? file.originalPath : "identical file already in public/media/"}.`);
+                  } catch (error) {
+                    lifecycleState.error = error.message;
+                    renderView();
+                    message(error.message, true);
+                  }
+                });
+                restoreOneBtn.disabled = !file.presentInTrash || file.integrityOk === false || lifecycleState.loading;
+                return make("div", { class: "list-row" },
+                  make("div", {}, make("code", {}, file.originalPath), make("span", { class: "small" }, ` · ${formatSize(file.bytes)} · ${file.fileStatus}${file.integrityOk === false ? " · Integrity warning" : ""}`)),
+                  restoreOneBtn);
+              })) : null);
+        }),
+    );
+
+    container.replaceChildren(
+      heading("Media lifecycle", "Inspect public media references, quarantine verified orphans cleanly, and restore prior batches.", refreshButton),
+      overviewPanel,
+      make("div", { class: "section-space" }, inventoryPanel),
+      make("div", { class: "section-space" }, historyPanel),
+    );
+    if (focusSelector) container.querySelector(focusSelector)?.focus();
+  }
+
+  renderView();
+  return [container];
 }
 
 async function marketing() {
@@ -738,7 +1065,7 @@ function docs() {
   return [heading("Guides", "Shortcuts to operating and recovery information."), panel(actions(...documents.map(([id, name]) => button(name, () => run(async () => { text.textContent = (await api(`docs?id=${id}`)).text; text.focus(); })))), text)];
 }
 
-const screens = { overview, preview, publishing, synchronization, diagnostics, media, marketing, reports, backup, config, docs,
+const screens = { overview, preview, publishing, synchronization, diagnostics, media, mediaLifecycle, marketing, reports, backup, config, docs,
   company: () => workspaceContent(["company", "aboutPage", "contactPage"]), homepage: () => workspaceContent(["homepage", "productsPage", "servicesPage", "bulletinPage"]),
   settings: () => workspaceContent(["settings", "navigation"]) };
 

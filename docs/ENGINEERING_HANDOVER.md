@@ -33,10 +33,11 @@
   - `src/content/approved.json` and `9` pending `public/images/*` concept/executive files (`jhonna-manimtim-exec.webp`, `leomar-briones-exec.webp`, `voltshield-carton-reference.png`, `voltshield-device-{30,60,120}-view.webp`, `voltshield-package-{front-concept,hanger-tab,window-unit}.webp`) remain uncommitted pending formal MLN sign-off.
 - **Workstream Summary:**
   - **FOUNDATION:** Operational & committed (`c764e4c`).
-  - **ATLAS:** Operational & committed (`aa76451`).
+  - **ATLAS:** Operational & committed (`aa76451`), extended in Mission 006 with Safe Media Lifecycle Management (`studio/media-lifecycle.mjs`, `studio/media-audit-cli.mjs`, `#mediaLifecycle`).
   - **SILVA:** Implemented, verified & committed (`1e6c902`).
   - **APEX & Stabilization (Missions 002–004):** Stabilized, CSS-cleaned (`7,148` lines / `38,598` B gzipped; further CSS refactoring deferred by owner), and committed (`fedb2e8`, `08cdf78`).
   - **Mission 005:** Created post-Mission-004 checkpoint (`.atlas/mission-005/checkpoint/`), executed isolated recovery rehearsal (`52/52` tracked + `19/19` untracked restored; `finalize-static-export.mjs --source-only` + `tests/foundation.test.mjs` passed), quarantined the 3 superseded `public/media/26cc4c2e5e*` files into `.atlas/trash/mission-005/`, consolidated local Git commits, and re-verified the full local suite.
+  - **Mission 006 (Current Uncommitted Engineering Work):** Implemented ATLAS Safe Media Lifecycle Management (read-only dry-run audit across 6 authoritative content sources + sibling derivative inheritance + fail-closed error handling, `npm run studio:media-audit`, Studio `#mediaLifecycle` UI + loopback/CSRF API endpoints, SHA-256-verified recoverable quarantine into `.atlas/trash/<batchId>/`, and collision-safe restoration supporting both schema v2 and legacy Mission 005 manifests). Also verified in Phase A that committed `HEAD` (`08e6e72`) alone cannot build/pass tests independently because `scripts/public-files.mjs` and `tests/atlas-content.test.mjs` depend on the 10 uncommitted owner-controlled files.
 
 > **Git Rule:** Remote pushes, force pushes, history rewriting, destructive resets, permanent deletion of quarantined files, and committing unapproved company content remain prohibited without explicit owner authorization.
 
@@ -74,12 +75,14 @@ Run all commands from `D:\Ramoel\PORTFOLIO\MLN` after building (`npm run build:p
 | --- | --- |
 | `npm run lint` | Run ESLint across workspace |
 | `npm run typecheck` | Run `next typegen && tsc --noEmit` |
-| `npm test` | Run TypeScript tests (`static`, `silva`), `foundation.test.mjs`, and `tests/atlas-*.test.mjs` (`55/55` tests; set `ATLAS_TEST_FFMPEG` first so media tests run instead of skipping) |
+| `npm test` | Run TypeScript tests (`static`, `silva`), `foundation.test.mjs`, and `tests/atlas-*.test.mjs` including `tests/atlas-media-lifecycle.test.mjs` (`60/60` tests; set `ATLAS_TEST_FFMPEG` first so media tests run instead of skipping) |
+| `npm run studio:media-audit` | Run read-only dry-run audit of `public/media/` against all authoritative Studio sources (add `-- --json` for structured output; never mutates files) |
 | `npm run build:preview` | Build static `out/` export with `noindex` preview headers/directives |
 | `npm run inspect:export -- --preview` | Verify exported HTML count, sitemap count (`0` in preview), chunk budgets, and media inventory |
 | `npm run verify:http` | Smoke-test `out/` HTTP status codes, headers, byte ranges, redirects, and absent/private paths |
 | `npm run verify:hero-video` | Standalone Playwright check: `24` hero geometry combinations (`320–1920px`, light/dark) + smooth/reduced-motion video-feed race/focus/scroll checks |
 | `npm run verify:browser` | Full browser QA suite: `288` layouts, `64` axe scans, `24` hero geometry checks, video-feed suite, kinetic geometry, theme contrast, and no-JS smoke checks |
+| `npm run verify:studio-browser` | Isolated Playwright Studio browser QA (lifecycle audit, quarantine, restore, collisions, corrupt draft & encrypted-backup fail-closed alerts, Axe WCAG 2.1 AA, responsive desktop/tablet/mobile) |
 | `npm run verify:release -- --preview` | End-to-end gate running `lint`, `test`, `build:preview`, `typecheck`, and `verify:http` |
 | `npm audit` / `npm ls --depth=0` | Check dependency security and installed versions |
 | `node scripts/atlas-lighthouse.mjs out <evidenceDir> --pages-compression / /products/ /products/electric-current-correctors/ /products/cardiovolt-food-supplement/ /search/` | 3-trial mobile Lighthouse performance benchmark using local Brotli/Gzip proxy |
@@ -93,6 +96,7 @@ All verification logs, screenshots, Lighthouse outputs, and checkpoint bundles l
 - **Mission 003 evidence:** `.atlas/mission-003/` (`logs/`, `mission-002-before/`, `mission-002-after/`, `phase-d-geometry/`, `lighthouse-repo/`, `lighthouse-4cat/`, `maintainability/`)
 - **Mission 004 checkpoint & QA:** `.atlas/mission-004/checkpoint/`, `.atlas/mission-004/css-qa/`, `.atlas/mission-004/browser/`, `.atlas/mission-004/logs/`, `.atlas/mission-004/lighthouse-repo/`, `.atlas/mission-004/lighthouse-4cat/`, `.atlas/mission-004/asset-cleanup-manifest.json`
 - **Mission 005 pre-consolidation checkpoint, rehearsal & quarantine:** `.atlas/mission-005/checkpoint/`, `.atlas/mission-005/recovery-rehearsal.json`, `.atlas/mission-005/logs/`, `.atlas/mission-005/browser/`, `.atlas/mission-005/final-head.txt`, and `.atlas/trash/mission-005/` (quarantined files + `quarantine-manifest.json`)
+- **Mission 006 checkpoint, isolated verification & QA:** `.atlas/mission-006/checkpoint/` (`HEAD.txt`, `git-status.txt`, `unstaged.patch`, `owner-hashes.json`, `owner-snapshot/`, `out-hashes-before.json`, `m005-trash-hashes.json`), `.atlas/mission-006/committed-head-verification.json`, `.atlas/mission-006/studio-browser/` (Playwright Studio QA screenshots + `results.json`), `.atlas/mission-006/browser/`, and `.atlas/mission-006/logs/`
 
 **To verify or restore the pre-consolidation checkpoint from `987f9dd36c70fca8774a3da669c705350c6332e4`:**
 See exact isolated clone instructions in `.atlas/mission-005/checkpoint/RECOVERY.md` (rehearsed in Mission 005 with `0` content mismatches).
@@ -106,13 +110,12 @@ Mission 004 safely removed `-961` confirmed-dead lines (`.hero-mini-player*` and
 - **Preserved hero candidate selectors (verify before touching):** `.hero-product-stage__front-brand-*`, `.hero-product-stage__hanger*`, `.hero-product-stage__top-slot`, and `.hero-product-stage__packshot` were left in place pending dedicated interactive/responsive audit.
 - **Structural consolidation:** Deduplicate `205` repeated selector+media blocks (`.hero-product-stage__object`, `.hero-product-stage__viewer`, `4` `:root` / `:root[data-theme="dark"]` blocks), normalize overlapping `@media` breakpoints (e.g. `max-width: 700px` vs `min-width: 700px` and `699px`/`640px`/`40rem`), and move component rules inside `@layer components` to reduce the remaining `70` `!important` flags.
 
-### 6.2 Quarantined Assets & Proposed Future ATLAS Media Garbage Collection
+### 6.2 Quarantined Assets & Implemented Safe Media Lifecycle Management (Mission 006)
 - **Quarantined Orphaned Assets (`.atlas/trash/mission-005/`):** The 3 superseded `public/media/26cc4c2e5e*.webp` files (`113,112` B total) were hash-verified and moved into `.atlas/trash/mission-005/` under owner authorization (not permanently deleted). See `.atlas/trash/mission-005/quarantine-manifest.json` for SHA-256 digests and one-line restoration commands.
-- **Proposed Future Safe GC Mechanism for `studio/media.mjs` (Recommended Mission 006):**
-  1. Never delete files automatically inside `installReferencedMedia()` during `apply-local` or `publish` (additive writes prevent breaking active rollbacks or older snapshots).
-  2. Add an explicit dry-run command (`npm run studio:media-audit`) that calls `referencesOfMany(approved, ...drafts, ...scheduledRevisions, ...recentLocalBackups)` across `public/media/` (`managedPath` regex `/^\/media\/([a-f0-9]{64})(-sm|-thumb)?\.(webp|pdf|mp4)$/`).
-  3. Report unreferenced file groups with sizes, mtimes, and zero-hit proof across `src/`, active drafts, schedules, and backup retention window.
-  4. Require explicit CLI/UI confirmation (e.g., typing `PRUNE <N> FILES`) to quarantine candidates into `.atlas/trash/<timestamp>/` first rather than irreversible deletion; purge `.atlas/trash/` only on explicit operator request.
+- **Implemented Safe Media Lifecycle Management (`studio/media-lifecycle.mjs`):**
+  1. Preserves additive writes in `installReferencedMedia()` during `apply-local` and `publish` so active rollbacks and older snapshots remain intact.
+  2. Provides read-only dry-run inspection (`npm run studio:media-audit` / `-- --json`) and Studio UI (`#mediaLifecycle`) classifying managed files across `src/content/approved.json`, `draft.json` (`content` and `base`), `draft-checkpoints/*.json`, `local-source-backups/*.json`, `releases/<id>/{private,review}.json`, and `schedules.json` (`referenced`, `protected`, `orphan`, `unknown`), inheriting protection across `mediaId` sibling variants and failing closed on corrupt/unreadable sources or uninspectable encrypted `.atlas` backup archives.
+  3. Requires stale-checked `auditId` + explicit confirmation (`PRUNE N FILES`) under in-process mutex and `.atlas/media-lifecycle.lock` / `.atlas/state.lock` contention guards to move orphans with single-read SHA-256 verification and incremental crash-safe manifests into `.atlas/trash/<batchId>/`, and supports collision-safe restoration (`RESTORE <batchId>`) with strict manifest filename + trash SHA-256 checks for both v2 manifests and legacy Mission 005 manifests without permanent deletion or auto-pruning. Note that quarantined files remain on disk consuming storage until removed intentionally.
 
 ---
 

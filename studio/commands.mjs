@@ -4,7 +4,7 @@ import { projection, summarizeChanges } from "./drafts.mjs";
 import { inspectReferences } from "../src/content/schema.mjs";
 import { assertContent, assertExport, freshness, inspectExport, sourceDiagnostics } from "./health.mjs";
 
-export function commands({ root, state, drafts, config, media, publishing, sync, backup, schedules }) {
+export function commands({ root, state, drafts, config, media, mediaLifecycle, publishing, sync, backup, schedules }) {
   async function runScript(args, hooks, siteOrigin) {
     await npm(root, args, { ...hooks, env: buildEnv(siteOrigin), timeout: 420_000 });
     return { command: `npm ${args.join(" ")}` };
@@ -33,6 +33,7 @@ export function commands({ root, state, drafts, config, media, publishing, sync,
     } },
     "export-health": { label: "Inspect the current static export", run: (args, hooks, origin) =>
       assertExport(path.join(root, "out"), { origin: origin === "https://example.invalid" ? undefined : origin }) },
+    "media-audit": { label: "Audit public media lifecycle (dry run)", run: () => mediaLifecycle.audit() },
     validate: { label: "Validate draft content and media", run: async () => {
       const candidate = projection(await drafts.get(), true);
       const result = assertContent(candidate);
@@ -106,7 +107,7 @@ export function commands({ root, state, drafts, config, media, publishing, sync,
     } },
   };
 
-  const detached = new Set(["git-status", "lint", "types", "tests", "build", "export-health", "validate", "references", "dependency-audit",
+  const detached = new Set(["git-status", "lint", "types", "tests", "build", "export-health", "media-audit", "validate", "references", "dependency-audit",
     "dependency-freshness", "browser-audit", "public-diagnostics"]);
 
   return {

@@ -11,6 +11,7 @@ import { createDraftStore } from "./drafts.mjs";
 import { freshness, inspectExport, sourceDiagnostics } from "./health.mjs";
 import { createJobs } from "./jobs.mjs";
 import { createMediaLibrary } from "./media.mjs";
+import { createMediaLifecycle } from "./media-lifecycle.mjs";
 import { createPublishing } from "./publishing.mjs";
 import { createSchedules } from "./schedules.mjs";
 import { createSync } from "./sync.mjs";
@@ -64,18 +65,19 @@ export async function createServices({ root = repository, state: configuredState
   const config = createConfig(base);
   const drafts = createDraftStore(base);
   const media = createMediaLibrary(base);
+  const mediaLifecycle = createMediaLifecycle({ ...base, drafts, media });
   const backup = createBackupService(base);
   const publishing = createPublishing({ ...base, config, drafts, media });
   const sync = createSync({ ...base, config, drafts, media });
   const schedules = createSchedules({ ...base, config, publishing });
   const jobs = createJobs(state);
-  const operations = commands({ ...base, config, drafts, media, publishing, sync, backup, schedules });
-  return { ...base, config, drafts, media, backup, publishing, sync, schedules, jobs, operations };
+  const operations = commands({ ...base, config, drafts, media, mediaLifecycle, publishing, sync, backup, schedules });
+  return { ...base, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations };
 }
 
 export async function startStudio({ port = 0, ...options } = {}) {
   const services = await createServices(options);
-  const { root, state, config, drafts, media, backup, publishing, sync, schedules, jobs, operations } = services;
+  const { root, state, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations } = services;
   const releaseLock = await lockState(state);
   const session = token();
   const cookie = `mln-studio-${session.slice(0, 10)}`;
@@ -165,6 +167,8 @@ export async function startStudio({ port = 0, ...options } = {}) {
           if (!file) throw new AtlasError("Media file is unavailable.", 404);
           return await serveFile(request, response, file.path, 200, file.type, file.type === "application/pdf" ? { "Content-Disposition": "attachment" } : {});
         }
+        if (route === "/api/media-lifecycle/audit") return send(response, 200, await mediaLifecycle.audit());
+        if (route === "/api/media-lifecycle/batches") return send(response, 200, await mediaLifecycle.listBatches());
         if (route === "/api/docs") {
           const name = documentation.get(url.searchParams.get("id"));
           if (!name) throw new AtlasError("Document not found.", 404);
@@ -194,6 +198,12 @@ export async function startStudio({ port = 0, ...options } = {}) {
           const approved = await readJson(path.join(root, contentPath));
           return media.remove(input.id, input.confirmation, workspace.content, workspace.base, approved);
         }));
+      }
+      if (route === "/api/media-lifecycle/quarantine") {
+        return send(response, 200, await mutate(() => mediaLifecycle.quarantine(input)));
+      }
+      if (route === "/api/media-lifecycle/restore") {
+        return send(response, 200, await mutate(() => mediaLifecycle.restore(input)));
       }
       if (route === "/api/campaign") return send(response, 200, { url: campaignUrl(input) });
       if (route === "/api/marketing") {
