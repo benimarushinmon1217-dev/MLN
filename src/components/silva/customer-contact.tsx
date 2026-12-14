@@ -28,6 +28,6 @@ export function CustomerContact({ choices, channels }: { choices: InquiryChoice[
           {channel.label} {newTab ? "(opens in a new tab)" : channel.kind === "email" ? "(opens your email app)" : "(opens your phone app)"}
         </a>
       </li>;
-    })}</ul> : <p>Phone, email and online messaging details are pending confirmation.</p>}
+    })}</ul> : <p>Additional phone and email details are pending confirmation.</p>}
   </div>;
 }

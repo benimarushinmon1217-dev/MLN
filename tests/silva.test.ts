@@ -7,7 +7,7 @@ import {
   productSelectionIds, selectionHref, specificationFields,
 } from "../src/lib/product-discovery";
 import {
-  approvedResources, approvedRules, channelHref, detailParams, publishedBulletins, publishedProducts, publishedServices,
+  approvedResources, approvedRules, channelHref, detailParams, orderBulletins, publishedBulletins, publishedProducts, publishedServices,
   safeContentLink, type PublicResource,
 } from "../src/lib/publication";
 import { filterResources, printableSections, resourceFormat, resourceHref, resourceSize } from "../src/lib/resources";
@@ -111,6 +111,13 @@ test("Atom has canonical static IDs, escapes XML and omits private, sample and f
   assert.match(xml, /Published &lt;summary&gt; text/);
   assert.match(xml, /term="Fixture &amp; verification"/);
   assert.equal(xml.match(/<entry>/g)?.length, 1);
+});
+
+test("bulletin positions follow Studio order within the featured group", () => {
+  const first = { ...bulletin, id: "first", slug: "first", title: "First", order: 10, featured: false, publicationDate: "2026-01-01" };
+  const second = { ...bulletin, id: "second", slug: "second", title: "Second", order: 20, featured: false, publicationDate: "2026-12-01" };
+  const featured = { ...bulletin, id: "featured", slug: "featured", title: "Featured", order: 30, featured: true };
+  assert.deepEqual(orderBulletins([second, first, featured]).map((item) => item.id), ["featured", "first", "second"]);
 });
 
 test("canonical social-card destinations are deterministic and selection URLs use the fallback card", () => {

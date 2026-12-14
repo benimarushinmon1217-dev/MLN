@@ -36,7 +36,9 @@ export default async function ResourceDetail({ params }: Props) {
   const format = resourceFormat(resource);
   const channels = resource.kind === "file" ? [] : getVerifiedChannels();
 
-  return <SilvaPage title={resource.title} description={resource.description} eyebrow={resource.category}>
+  return <SilvaPage title={resource.title} description={resource.description} eyebrow={resource.category} productTab="resources"
+    kinetic={{ variant: "constellation", intensity: "low", density: "sparse", placement: "right" }}
+    contentKinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "left" }}>
     <article className="silva-panel silva-printable">
       {sections.length > 0 && <div className="silva-print-brand">
         <Image src="/images/mln-mark-compact.webp" alt="" width={44} height={45} />

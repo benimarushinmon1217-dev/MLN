@@ -8,5 +8,9 @@ const description = "Browse public product documents, catalogs and corporate res
 export const metadata = createPageMetadata({ title, description, pathname: "/resources/" });
 
 export default function ResourcesPage() {
-  return <SilvaPage title={title} description={description}><ResourceList resources={getPublicResources()} /></SilvaPage>;
+  return <SilvaPage title={title} description={description} productTab="resources"
+    kinetic={{ variant: "editorial", intensity: "medium", density: "balanced", placement: "left" }}
+    contentKinetic={{ variant: "precision", intensity: "low", density: "sparse", placement: "right" }}>
+    <ResourceList resources={getPublicResources()} />
+  </SilvaPage>;
 }

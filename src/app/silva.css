@@ -1,7 +1,7 @@
 .silva-content, .silva-actions, .silva-gallery, .silva-search-link {
   --silva-ink: #142932;
   --silva-muted: #3d5961;
-  --silva-accent: #07566a;
+  --silva-accent: #075f9f;
   --silva-paper: #f7fbfa;
   --silva-panel: #fff;
   --silva-edge: #9fb6ba;
@@ -10,7 +10,7 @@
 [data-theme="dark"] :is(.silva-content, .silva-actions, .silva-gallery, .silva-search-link) {
   --silva-ink: #effafa;
   --silva-muted: #b8cbce;
-  --silva-accent: #8ce0e2;
+  --silva-accent: #70a8ff;
   --silva-paper: #111d22;
   --silva-panel: #17272d;
   --silva-edge: #607e85;
@@ -106,4 +106,64 @@
   .silva-compare-desktop { display: block !important; }
   .silva-compare-mobile { display: none !important; }
   .silva-print-section, .silva-compare-item, .silva-table tr { break-inside: avoid; }
+}
+
+
+.product-tools-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 0.3rem;
+  max-inline-size: 100%;
+  margin-block: 0 1.5rem;
+  padding: 0.4rem 0.45rem 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--silva-edge);
+  border-radius: 1rem 1rem 0.75rem 0.75rem;
+  background: var(--silva-paper);
+  scrollbar-width: thin;
+}
+.product-tools-tabs__link {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.72rem 0.72rem 0.35rem 0.35rem;
+  color: var(--silva-muted) !important;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.product-tools-tabs__link:hover {
+  transform: translateY(-2px);
+  border-color: var(--silva-edge);
+  background: var(--silva-panel);
+  color: var(--silva-ink) !important;
+}
+.product-tools-tabs__link[aria-current="page"] {
+  border-color: var(--silva-edge);
+  background: var(--silva-panel);
+  box-shadow: 0 0.45rem 1.3rem rgb(20 41 50 / 9%);
+  color: var(--silva-ink) !important;
+  font-weight: 750;
+}
+.product-tools-tabs__link[aria-current="page"]::after {
+  position: absolute;
+  inset-inline: 0.85rem;
+  inset-block-end: 0.25rem;
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--silva-accent);
+  content: "";
+}
+.product-tools-tabs__link--back { margin-inline-end: 0.15rem; }
+@media (prefers-reduced-motion: reduce) {
+  .product-tools-tabs__link { transition: none; }
+  .product-tools-tabs__link:hover { transform: none; }
 }

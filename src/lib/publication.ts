@@ -55,13 +55,20 @@ export type ShowroomPublication = {
 };
 
 export function isReviewOrigin(origin: string | undefined) {
-  return origin === "https://example.invalid" || origin === "http://localhost" ||
-    /^http:\/\/localhost:\d{1,5}$/.test(origin ?? "");
+  return origin === "https://example.invalid" ||
+    /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/.test(origin ?? "");
 }
 
 export function isLocalSampleBuild() {
-  if (process.env.MLN_REVIEW_SAMPLES !== "1") return false;
-  if (!isReviewOrigin(process.env.NEXT_PUBLIC_SITE_URL?.trim()) || process.env.VERCEL_ENV) {
+  const configured = process.env.MLN_REVIEW_SAMPLES;
+  const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const hosted = Boolean(process.env.CF_PAGES || process.env.VERCEL || process.env.VERCEL_ENV ||
+    process.env.CI || process.env.GITHUB_ACTIONS);
+  const localDevelopment = process.env.NODE_ENV === "development" && configured === undefined &&
+    !hosted && (!origin || isReviewOrigin(origin));
+  if (configured !== "1" && !localDevelopment) return false;
+  const allowedOrigin = isReviewOrigin(origin) || (localDevelopment && !origin);
+  if (hosted || !allowedOrigin) {
     throw new Error("MLN_REVIEW_SAMPLES requires a reserved local review origin.");
   }
   return true;
@@ -69,6 +76,7 @@ export function isLocalSampleBuild() {
 
 export function orderBulletins(entries: BulletinEntry[]) {
   return [...entries].sort((a, b) => Number(b.featured) - Number(a.featured) ||
+    (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
     b.publicationDate.localeCompare(a.publicationDate) || a.title.localeCompare(b.title));
 }
 

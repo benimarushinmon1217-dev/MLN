@@ -9,5 +9,9 @@ export const metadata = createPageMetadata({ title, description, pathname: "/pro
 
 export default function ShortlistPage() {
   const { choices } = getProductDiscovery();
-  return <SilvaPage title={title} description={description} eyebrow="Products"><ProductShortlist choices={choices} /></SilvaPage>;
+  return <SilvaPage title={title} description={description} eyebrow="Products" productTab="shortlist"
+    kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "left" }}
+    contentKinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "right" }}>
+    <ProductShortlist choices={choices} />
+  </SilvaPage>;
 }

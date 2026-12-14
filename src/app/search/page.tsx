@@ -20,7 +20,9 @@ export default function SearchPage() {
     services[0]?.name, "Company", resources[0]?.title,
   ].filter((item): item is string => Boolean(item));
 
-  return <SilvaPage title={title} description={description}>
+  return <SilvaPage title={title} description={description}
+    kinetic={{ variant: "signal", intensity: "medium", density: "balanced", placement: "left" }}
+    contentKinetic={{ variant: "constellation", intensity: "low", density: "sparse", placement: "right" }}>
     <SiteSearch entries={entries} suggestions={suggestions} />
     <nav className="silva-actions" aria-label="Browse site sections">
       <Link href="/products/" prefetch={false}>Products</Link><Link href="/services/" prefetch={false}>Services</Link><Link href="/about/" prefetch={false}>Company</Link>

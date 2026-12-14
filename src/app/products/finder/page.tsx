@@ -9,5 +9,9 @@ export const metadata = createPageMetadata({ title, description, pathname: "/pro
 
 export default function FinderPage() {
   const { choices, rules } = getProductDiscovery();
-  return <SilvaPage title={title} description={description} eyebrow="Products"><ProductFinder choices={choices} rules={rules} /></SilvaPage>;
+  return <SilvaPage title={title} description={description} eyebrow="Products" productTab="finder"
+    kinetic={{ variant: "orbital", intensity: "medium", density: "balanced", placement: "right" }}
+    contentKinetic={{ variant: "signal", intensity: "low", density: "sparse", placement: "left" }}>
+    <ProductFinder choices={choices} rules={rules} />
+  </SilvaPage>;
 }
