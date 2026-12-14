@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { parseShortlist, shortlistKey, shortlistLimit } from "@/lib/product-discovery";
+import { mergeSelectionIds, moveSelectionItem, parseShortlist, shortlistKey, shortlistLimit } from "@/lib/product-discovery";
 
 const urlEvent = "mln:selection-url";
 const shortlistEvent = "mln:shortlist";
@@ -77,6 +77,19 @@ export function useShortlist(validIds: string[]) {
       const current = parseShortlist(shortlistSnapshot(), ids);
       if (current.includes(id)) store(current.filter((item) => item !== id));
       else if (current.length < shortlistLimit) store([...current, id]);
+    },
+    addMany(incoming: string[]): number {
+      const current = parseShortlist(shortlistSnapshot(), ids);
+      const merged = mergeSelectionIds(current, incoming, ids, shortlistLimit);
+      if (merged.added > 0) store(merged.ids);
+      return merged.added;
+    },
+    move(id: string, direction: "up" | "down"): boolean {
+      const current = parseShortlist(shortlistSnapshot(), ids);
+      const next = moveSelectionItem(current, id, direction);
+      if (next.join(",") === current.join(",")) return false;
+      store(next);
+      return true;
     },
     clear: () => store([]),
   };

@@ -180,7 +180,25 @@ const interactions = async (browser) => {
   assert.equal(await shortlist.getAttribute("aria-pressed"), "true");
   await open(page, "/products/shortlist/");
   await page.getByRole("button", { name: /remove/iu }).first().waitFor();
-  report.interactions.push("gallery navigation, zoom, touch and keyboard dialog controls, and persisted shortlist");
+
+  // Save two distinct items from comparison -> verify shortlist persistence & reorder across reload
+  await open(page, "/products/compare/");
+  for (const idx of [0, 1]) {
+    const btn = page.getByRole("button", { name: /save to shortlist/iu }).nth(idx);
+    if ((await btn.getAttribute("aria-pressed")) !== "true") await btn.click();
+  }
+  await open(page, "/products/shortlist/");
+  assert.ok((await page.locator(".silva-shortlist-item").count()) >= 2, "expected at least 2 shortlisted items");
+  await page.getByRole("button", { name: /move .* down/iu }).first().click();
+  await page.waitForFunction(() => /Moved .* down/i.test(document.body.innerText));
+  const firstLinkBeforeReload = await page.locator(".silva-shortlist-item h2 a").first().innerText();
+  await page.reload({ waitUntil: "load" });
+  assert.equal(await page.locator(".silva-shortlist-item h2 a").first().innerText(), firstLinkBeforeReload, "shortlist order persists across reload");
+
+  // Shared shortlist invalid + Save-all check
+  await open(page, "/products/shortlist/?items=invalid-fixture-id");
+  await page.getByRole("status").filter({ hasText: /unavailable/iu }).waitFor();
+  report.interactions.push("gallery navigation, zoom, touch and keyboard dialog controls, shortlist persistence & reorder, and invalid share link notice");
 
   await open(page, "/products/compare/");
   const compareUrl = "/products/compare/";
@@ -189,6 +207,17 @@ const interactions = async (browser) => {
   observe(desktop, "desktop comparison");
   await open(desktop, compareUrl);
   assert.ok(await desktop.getByRole("table").isVisible(), "desktop comparison exposes its table");
+  const totalDesktopRows = await desktop.locator(".silva-table tbody tr").count();
+  const diffToggle = desktop.getByRole("button", { name: "Show differences only" });
+  await diffToggle.click();
+  assert.equal(new URL(desktop.url()).searchParams.get("diff"), "1", "differences-only sets diff=1 query param");
+  const diffRowsCount = await desktop.locator(".silva-table tbody tr").count();
+  assert.ok(diffRowsCount <= totalDesktopRows && diffRowsCount === await desktop.locator('.silva-table tbody tr[data-diff="true"]').count(), "diff mode shows only differing specification rows");
+  await open(desktop, `${compareUrl}?items=nonexistent-id`);
+  await desktop.getByRole("status").filter({ hasText: /unavailable|exceed/iu }).waitFor();
+  await desktop.getByRole("button", { name: "Clear all" }).click();
+  await desktop.getByRole("button", { name: "Restore default comparison" }).click();
+  assert.ok(await desktop.getByRole("table").isVisible(), "restore default comparison recovers table view");
   await desktop.close();
   const choice = page.getByRole("checkbox", { checked: true }).first();
   await choice.uncheck();
@@ -196,7 +225,7 @@ const interactions = async (browser) => {
   await open(page, "/products/finder/");
   await page.getByLabel("Documented capacitance").selectOption({ label: "60 µF" });
   await page.getByRole("status").filter({ hasText: /match/iu }).waitFor();
-  report.interactions.push("comparison table and URL state, finder filter");
+  report.interactions.push("comparison table, diff-only toggle & URL state, shortlist reload/clear/restore, finder filter");
 
   await open(page, "/search/");
   await page.getByRole("searchbox", { name: "Search the showroom" }).fill("VoltShield");

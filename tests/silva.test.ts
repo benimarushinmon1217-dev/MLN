@@ -3,8 +3,9 @@ import test from "node:test";
 import { announcementFeed } from "../src/lib/announcement-feed";
 import { inquiryDetails } from "../src/lib/inquiry";
 import {
-  compareLimit, finderChoices, formatSpecification, missingSpecification, parseShortlist, productChoices,
-  productSelectionIds, selectionHref, specificationFields,
+  compareLimit, compareRows, comparisonHref, comparisonSummary, finderChoices, formatSpecification,
+  mergeSelectionIds, missingSpecification, moveSelectionItem, parseShortlist, productChoices,
+  productSelectionIds, selectionHref, specificationFields, summaryFact,
 } from "../src/lib/product-discovery";
 import {
   approvedResources, approvedRules, channelHref, detailParams, orderBulletins, publishedBulletins, publishedProducts, publishedServices,
@@ -125,4 +126,29 @@ test("canonical social-card destinations are deterministic and selection URLs us
   assert.equal(socialCardFile("/products/example-hardware/"), "products--example-hardware.png");
   assert.equal(socialCardFile("/products/finder/"), undefined);
   assert.equal(socialCardFile("/products/example-hardware/?utm_source=qr"), undefined);
+});
+
+test("comparison rows, summary metrics, shortlist reordering, merging, and share URLs preserve safety bounds", () => {
+  const choices = productChoices([product]);
+  const rows = compareRows([choices[1], choices[2]]);
+  const summary = comparisonSummary(rows, 2);
+  assert.equal(summary.itemCount, 2);
+  assert.equal(rows[0].id, "capacitance");
+  assert.equal(rows[0].differs, true);
+  assert.equal(summary.differingRows, 1);
+  assert.ok(summary.pendingCells > 0);
+  assert.equal(summaryFact(choices[2]), "60 µF documented capacitance");
+  assert.equal(summaryFact({ kind: "supplement", specifications: {} }), `Specifications: ${missingSpecification}`);
+
+  assert.deepEqual(moveSelectionItem(["a", "b", "c"], "b", "up"), ["b", "a", "c"]);
+  assert.deepEqual(moveSelectionItem(["a", "b", "c"], "b", "down"), ["a", "c", "b"]);
+  assert.deepEqual(moveSelectionItem(["a", "b"], "a", "up"), ["a", "b"]);
+
+  const valid = new Set(choices.map((c) => c.id));
+  const merged = mergeSelectionIds([choices[0].id], [choices[0].id, choices[1].id, "bad", choices[2].id], valid, 2);
+  assert.deepEqual(merged, { ids: [choices[0].id, choices[1].id], added: 1 });
+
+  assert.equal(comparisonHref([choices[1].id, choices[2].id], true), "/products/compare/?items=test-hardware%7E30-uf%2Ctest-hardware%7E60-uf&diff=1");
+  assert.equal(comparisonHref([choices[1].id], true), "/products/compare/?items=test-hardware%7E30-uf");
+  assert.equal(comparisonHref([]), "/products/compare/");
 });

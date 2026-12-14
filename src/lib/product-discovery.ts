@@ -89,8 +89,96 @@ export function productSelectionIds(params: URLSearchParams, validIds: ReadonlyS
   return { ids, adjusted: supplied.length > 0 && (ids.length !== raw.length || raw.length === 0) };
 }
 
+export type CompareRow = {
+  id: string;
+  name: string;
+  values: string[];
+  differs: boolean;
+  allPending: boolean;
+};
+
+export function compareRows(compared: ProductChoice[]): CompareRow[] {
+  const fields = specificationFields.filter((field) => compared.some((item) => item.kind === field.kind));
+  const specRows: CompareRow[] = fields.map((field) => {
+    const values = compared.map((item) => formatSpecification(item, field));
+    return {
+      id: field.id,
+      name: field.name,
+      values,
+      differs: compared.length >= 2 && new Set(values).size > 1,
+      allPending: values.every((value) => value === missingSpecification || value === "Not applicable"),
+    };
+  });
+  const appValues = compared.map((item) => item.applications.join(", ") || missingSpecification);
+  specRows.push({
+    id: "applications",
+    name: "Approved applications",
+    values: appValues,
+    differs: compared.length >= 2 && new Set(appValues).size > 1,
+    allPending: appValues.every((value) => value === missingSpecification),
+  });
+  return specRows;
+}
+
+export function comparisonSummary(rows: CompareRow[], itemCount: number) {
+  return {
+    itemCount,
+    totalRows: rows.length,
+    differingRows: rows.filter((row) => row.differs).length,
+    pendingCells: rows.reduce((sum, row) => sum + row.values.filter((value) => value === missingSpecification).length, 0),
+  };
+}
+
+export function summaryFact(choice: Pick<ProductChoice, "kind" | "specifications">): string {
+  if (choice.kind === "electrical" && choice.specifications.capacitance !== undefined) {
+    return `${choice.specifications.capacitance} µF documented capacitance`;
+  }
+  if (choice.kind === "supplement" && choice.specifications.packCount !== undefined) {
+    return `${choice.specifications.packCount} capsules per pack`;
+  }
+  return `Specifications: ${missingSpecification}`;
+}
+
+export function moveSelectionItem(ids: string[], id: string, direction: "up" | "down"): string[] {
+  const index = ids.indexOf(id);
+  if (index === -1) return [...ids];
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= ids.length) return [...ids];
+  const next = [...ids];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+export function mergeSelectionIds(
+  existing: string[],
+  incoming: string[],
+  validIds: ReadonlySet<string>,
+  limit: number,
+): { ids: string[]; added: number } {
+  const base = validateSelection(existing, validIds, limit);
+  const next = [...base];
+  const seen = new Set(base);
+  let added = 0;
+  for (const id of incoming) {
+    if (next.length >= limit) break;
+    if (validIds.has(id) && !seen.has(id)) {
+      seen.add(id);
+      next.push(id);
+      added += 1;
+    }
+  }
+  return { ids: next, added };
+}
+
 export function selectionHref(path: "/products/compare/" | "/products/shortlist/" | "/contact/", ids: string[]) {
   return ids.length ? `${path}?${new URLSearchParams({ items: ids.join(",") })}` : path;
+}
+
+export function comparisonHref(ids: string[], differencesOnly = false) {
+  if (!ids.length) return "/products/compare/";
+  const params = new URLSearchParams({ items: ids.join(",") });
+  if (differencesOnly && ids.length >= 2) params.set("diff", "1");
+  return `/products/compare/?${params}`;
 }
 
 export function displayChoices<T extends { id: string }>(choices: T[], ids: string[]) {
