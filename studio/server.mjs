@@ -13,6 +13,7 @@ import { createJobs } from "./jobs.mjs";
 import { createMediaLibrary } from "./media.mjs";
 import { createMediaLifecycle } from "./media-lifecycle.mjs";
 import { createPublishing } from "./publishing.mjs";
+import { createReleaseReadiness } from "./release-readiness.mjs";
 import { createSchedules } from "./schedules.mjs";
 import { createSync } from "./sync.mjs";
 import { commands } from "./commands.mjs";
@@ -72,12 +73,22 @@ export async function createServices({ root = repository, state: configuredState
   const schedules = createSchedules({ ...base, config, publishing });
   const jobs = createJobs(state);
   const operations = commands({ ...base, config, drafts, media, mediaLifecycle, publishing, sync, backup, schedules });
-  return { ...base, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations };
+  const releaseReadiness = createReleaseReadiness({
+    ...base,
+    drafts,
+    config,
+    publishing,
+    schedules,
+    backup,
+    mediaLifecycle,
+    operations,
+  });
+  return { ...base, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations, releaseReadiness };
 }
 
 export async function startStudio({ port = 0, ...options } = {}) {
   const services = await createServices(options);
-  const { root, state, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations } = services;
+  const { root, state, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations, releaseReadiness } = services;
   const releaseLock = await lockState(state);
   const session = token();
   const cookie = `mln-studio-${session.slice(0, 10)}`;
@@ -133,6 +144,7 @@ export async function startStudio({ port = 0, ...options } = {}) {
         if (route === "/api/config") return send(response, 200, await config.read());
         if (route === "/api/releases") return send(response, 200, await publishing.list());
         if (route === "/api/release-readiness") return send(response, 200, await publishing.readiness());
+        if (route === "/api/operator-readiness") return send(response, 200, await releaseReadiness.evaluate());
         if (route === "/api/local-readiness") return send(response, 200, await operations.localReadiness());
         if (route === "/api/history") return send(response, 200, await operations.history());
         if (route === "/api/commands") return send(response, 200, operations.available);

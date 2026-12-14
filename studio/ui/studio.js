@@ -7,7 +7,7 @@ const groups = {
   Home: { overview: "Dashboard" },
   Content: { products: "Products", services: "Services", bulletins: "News", resources: "Downloads", media: "Images & files", mediaLifecycle: "Media lifecycle" },
   Website: { company: "Company details", homepage: "Homepage", settings: "Site settings" },
-  Review: { preview: "Preview website", publishing: "Review changes" },
+  Review: { preview: "Preview website", publishing: "Review changes", releaseReadiness: "Release readiness" },
 };
 const moreTools = { synchronization: "Draft sync", diagnostics: "Checks", marketing: "Marketing", reports: "Reports",
   backup: "Backups", config: "Workstation setup", docs: "Guides" };
@@ -17,7 +17,8 @@ const collectionKeys = ["products", "services", "bulletins", "resources"];
 const selected = {};
 const stateLabels = { ready: "Ready for review", draft: "Private draft", withdraw: "Remove after approval", archived: "Archived after approval", published: "Published",
   local: "Local revision recorded", "git-accepted": "Git accepted", "remote-building": "Remote build running", "remote-failed": "Remote build failed", deployed: "Deployed", "live-verified": "Live routes verified", publishing: "Interrupted approval can resume",
-  quarantined: "Quarantined", restored: "Restored", partially_restored: "Partially restored", partial_failure: "Partial failure", rolled_back: "Rolled back", in_progress: "In progress", invalid_manifest: "Invalid manifest" };
+  quarantined: "Quarantined", restored: "Restored", partially_restored: "Partially restored", partial_failure: "Partial failure", rolled_back: "Rolled back", in_progress: "In progress", invalid_manifest: "Invalid manifest",
+  ready_status: "Ready", blocked: "Blocked", attention: "Attention", manual_approval_required: "Manual approval required", pass: "Pass", warn: "Warning", block: "Blocked", manual: "Manual sign-off" };
 let model;
 let route = "overview";
 let renderId = 0;
@@ -484,7 +485,8 @@ async function overview() {
       panel(make("h2", {}, "1. Edit content"), make("p", { class: "small" }, "Update products, services, news, or downloads. Changes save privately on this workstation."),
         actions(link("Products", "#products"), link("Services", "#services"), link("News", "#bulletins"))),
       panel(make("h2", {}, "2. Preview the website"), make("p", { class: "small" }, "Check how your draft looks before anyone approves it."), link("Open preview", "#preview")),
-      panel(make("h2", {}, "3. Review changes"), make("p", { class: "small" }, `${countText}. Editing alone never changes the public website.`), link("Review changes", "#publishing"))),
+      panel(make("h2", {}, "3. Review changes"), make("p", { class: "small" }, `${countText}. Editing alone never changes the public website.`),
+        actions(link("Review changes", "#publishing"), link("Release readiness", "#releaseReadiness")))),
     make("details", { class: "disclosure section-space" }, make("summary", {}, "Show content counts and recent activity"),
       make("div", { class: "grid columns section-space" },
         panel(make("h2", {}, "Content counts"), make("div", { class: "grid metrics" }, collectionKeys.map((key) => make("div", { class: "metric" },
@@ -1065,7 +1067,92 @@ function docs() {
   return [heading("Guides", "Shortcuts to operating and recovery information."), panel(actions(...documents.map(([id, name]) => button(name, () => run(async () => { text.textContent = (await api(`docs?id=${id}`)).text; text.focus(); })))), text)];
 }
 
-const screens = { overview, preview, publishing, synchronization, diagnostics, media, mediaLifecycle, marketing, reports, backup, config, docs,
+async function releaseReadiness() {
+  const container = make("div", { class: "readiness-root" });
+  let report = await api("operator-readiness");
+
+  const statusText = {
+    ready: "Ready",
+    blocked: "Blocked",
+    attention: "Needs attention",
+    manual_approval_required: "Manual approval required",
+  };
+  const checkBadge = { pass: "Pass", warn: "Warning", block: "Blocked", manual: "Manual sign-off" };
+  const scopeLabel = { both: "Preview & Production", preview: "Preview", production: "Production" };
+
+  function render(focusRefresh = false) {
+    const { previewReadiness, productionReadiness, summary, configuration, checks } = report;
+    const refreshBtn = button("Refresh readiness", async () => {
+      refreshBtn.disabled = true;
+      try {
+        report = await api("operator-readiness");
+        render(true);
+        message("Release readiness refreshed.");
+      } catch (error) {
+        message(error.message, true);
+        refreshBtn.disabled = false;
+      }
+    }, "primary");
+    refreshBtn.id = "readiness-refresh";
+
+    const gateCards = grid(
+      panel(
+        make("h2", {}, "Preview readiness ", make("span", { class: "badge", "data-readiness": previewReadiness.status }, statusText[previewReadiness.status] || previewReadiness.status)),
+        make("p", { class: "small" }, "Local preview builds use preview/noindex settings and never publish online."),
+        make("p", { class: "small" }, `${previewReadiness.passCount} passed · ${previewReadiness.warningCount} warning(s) · ${previewReadiness.blockingCount} blocking`),
+        actions(link("Preview website", "#preview")),
+      ),
+      panel(
+        make("h2", {}, "Production readiness ", make("span", { class: "badge", "data-readiness": productionReadiness.status }, statusText[productionReadiness.status] || productionReadiness.status)),
+        make("p", { class: "small" }, "Public releases require all technical checks to pass plus manual MLN owner authorization."),
+        make("p", { class: "small" }, `${productionReadiness.passCount} passed · ${productionReadiness.warningCount} warning(s) · ${productionReadiness.blockingCount} blocking · ${productionReadiness.manualCount} manual`),
+        actions(link("Review changes", "#publishing")),
+      ),
+    );
+
+    const metricsPanel = panel(
+      make("h2", {}, "Operator snapshot"),
+      make("p", { class: "small" }, `Evaluated ${dateTime(report.evaluatedAt)} · Read-only diagnostics (never triggers automatic approvals, quarantine, or deployment).`),
+      make("div", { class: "grid metrics section-space" },
+        make("div", { class: "metric" }, make("strong", {}, String(summary.readyForReviewCount)), make("span", { class: "small" }, "Ready for review")),
+        make("div", { class: "metric" }, make("strong", {}, String(summary.missingMediaCount)), make("span", { class: "small" }, "Missing media refs")),
+        make("div", { class: "metric" }, make("strong", {}, String(summary.orphanMediaCount)), make("span", { class: "small" }, "Orphan media files")),
+        make("div", { class: "metric" }, make("strong", {}, String(summary.pendingScheduleCount)), make("span", { class: "small" }, "Pending schedules")),
+        make("div", { class: "metric" }, make("strong", {}, String(summary.backupArchiveCount)), make("span", { class: "small" }, "Backup archives"))),
+      configuration
+        ? make("p", { class: "small section-space" }, `Configuration: mode ${configuration.deploymentMode} · branch ${configuration.productionBranch} · origin ${configuration.originReady ? "configured" : "placeholder"} · Cloudflare ${configuration.cloudflareConfigured ? "configured" : "not configured"}`)
+        : null,
+    );
+
+    const checksPanel = panel(
+      make("h2", {}, "Readiness checks"),
+      make("div", { class: "card-list" }, checks.map((check) =>
+        make("article", { class: "list-row readiness-row" },
+          make("div", {},
+            make("div", { class: "readiness-title" },
+              make("strong", {}, check.title),
+              " ",
+              make("span", { class: "badge", "data-readiness": check.status }, checkBadge[check.status] || check.status),
+              " ",
+              make("span", { class: "badge" }, scopeLabel[check.scope] || check.scope)),
+            make("p", { class: "small" }, `${check.category}: ${check.explanation}`)),
+          check.actionRoute ? link("Open", check.actionRoute) : null))),
+    );
+
+    container.replaceChildren(
+      heading("Release readiness", "Centralized preview vs production readiness across content, media, schedules, backups, and configuration.", refreshBtn),
+      gateCards,
+      make("div", { class: "section-space" }, metricsPanel),
+      make("div", { class: "section-space" }, checksPanel),
+    );
+    if (focusRefresh) container.querySelector("#readiness-refresh")?.focus();
+  }
+
+  render(false);
+  return [container];
+}
+
+const screens = { overview, preview, publishing, releaseReadiness, synchronization, diagnostics, media, mediaLifecycle, marketing, reports, backup, config, docs,
   company: () => workspaceContent(["company", "aboutPage", "contactPage"]), homepage: () => workspaceContent(["homepage", "productsPage", "servicesPage", "bulletinPage"]),
   settings: () => workspaceContent(["settings", "navigation"]) };
 

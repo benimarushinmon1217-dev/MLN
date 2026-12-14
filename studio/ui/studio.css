@@ -218,6 +218,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; border-r
 @container (max-width: 580px) { .product-edit-fields > .fields { grid-template-columns: 1fr; } }
 .media-item { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .media-item > div { min-width: 0; overflow-wrap: anywhere; }
+[data-readiness="ready"], [data-readiness="pass"] { background: #e8f5ef; color: #0f5a38; }
+[data-readiness="attention"], [data-readiness="warn"] { background: #fff3df; color: #7a4500; }
+[data-readiness="blocked"], [data-readiness="block"] { background: #fdecee; color: #9c1b29; }
+[data-readiness="manual_approval_required"], [data-readiness="manual"] { background: #e7f0fb; color: #164b8a; }
+.readiness-root :is(.readiness-title, .small) { overflow-wrap: anywhere; word-break: break-word; }
+.readiness-row { align-items: flex-start; gap: 12px; }
 .text-list { margin: 8px 0 0; padding-left: 21px; }
 .text-list li { margin: 6px 0; }
 .form-note { min-height: 1.3rem; margin: 12px 0 0; color: var(--muted); }

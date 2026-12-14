@@ -226,6 +226,27 @@ try {
   assert.ok(focusedTag && focusedTag !== "BODY", "Keyboard focus moves cleanly off refresh button");
   checks.push("Verified desktop/tablet/mobile layouts, zero horizontal overflow, Axe 0 violations, and keyboard Tab navigation");
 
+  // 11. Operator Release Readiness dashboard (#releaseReadiness) across desktop, tablet, and mobile
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('a[href="#releaseReadiness"]').click();
+  await page.waitForSelector(".readiness-root");
+  await page.waitForSelector(".readiness-row");
+  await assertNoOverflow(page, "readiness-desktop");
+  axeResults.push(await runAxe(page, "readiness-desktop"));
+  await page.locator("#readiness-refresh").click();
+  await page.waitForFunction(() => document.body.innerText.includes("Release readiness refreshed."));
+  await page.screenshot({ path: path.join(evidence, "studio-readiness-desktop.png") });
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await assertNoOverflow(page, "readiness-tablet");
+  axeResults.push(await runAxe(page, "readiness-tablet"));
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await assertNoOverflow(page, "readiness-mobile");
+  axeResults.push(await runAxe(page, "readiness-mobile"));
+  await page.screenshot({ path: path.join(evidence, "studio-readiness-mobile.png") });
+  checks.push("Verified Release readiness dashboard across desktop, tablet, mobile with Axe 0 violations and 0 overflow");
+
   assert.equal(pageErrors.length, 0, `Page errors: ${pageErrors.join("; ")}`);
   assert.equal(consoleErrors.length, 0, `Console errors: ${consoleErrors.join("; ")}`);
 

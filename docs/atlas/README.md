@@ -32,6 +32,7 @@ Draft transfer is an optional advanced workflow. Under **More tools → Draft sy
 
 ## Review and approve a release
 
+0. Open **Review → Release readiness** (`#releaseReadiness`) for a centralized read-only overview of preview vs production readiness across content validation, freshness, missing media, lifecycle blocks, schedules, backups, configuration, and manual owner sign-off.
 1. Preview the intended content and media, then mark each completed item **Ready for review**.
 2. Under **More tools → Workstation setup**, an authorized operator selects the approved local Git base. It must contain the reviewed templates and approved content, and must start from a committed source revision.
 3. Open **Review changes** and choose **Prepare changes for review**. Read the exact content changes, media, checks, and export summary. Confirm any changed public links. A placeholder or preview address cannot produce an indexable release.
