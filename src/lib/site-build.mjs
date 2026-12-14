@@ -1,5 +1,17 @@
 const placeholderNames = new Set(["example.com", "domain.com", "yourdomain.com", "your-domain.com"]);
 
+export function withLocalPreviewSamples(env = process.env) {
+  const candidateOrigin = env.NEXT_PUBLIC_SITE_URL?.trim();
+  const localOrigin = !candidateOrigin || candidateOrigin === "https://example.invalid" ||
+    /^http:\/\/localhost(?::\d{1,5})?$/.test(candidateOrigin);
+  const hosted = Boolean(env.CF_PAGES || env.VERCEL || env.VERCEL_ENV || env.CI || env.GITHUB_ACTIONS);
+  if (env.MLN_BUILD_MODE === "preview" && localOrigin && !hosted &&
+      env.MLN_REVIEW_SAMPLES === undefined && env.MLN_ATLAS_PREVIEW !== "1") {
+    return { ...env, MLN_REVIEW_SAMPLES: "1" };
+  }
+  return env;
+}
+
 export function resolveSiteBuild(env = process.env) {
   const mode = env.MLN_BUILD_MODE ?? "preview";
   if (mode !== "release" && mode !== "preview") {

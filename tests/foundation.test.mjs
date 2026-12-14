@@ -31,7 +31,7 @@ test("Local samples and private drafts are rejected by CI, Pages and release bui
 test("local preview inspection includes assets from its preview-only content scope", () => {
   const env = withLocalPreviewSamples({ MLN_BUILD_MODE: "preview" });
   assert.equal(env.MLN_REVIEW_SAMPLES, "1");
-  assert.ok(planPublicFiles(process.cwd(), env).publish.has("images/jhonna-manimtim.png"));
+  assert.ok(planPublicFiles(process.cwd(), env).publish.has("images/jhonna-manimtim-exec.webp"));
 });
 
 test("Published bulletins respect the active date window and explicit status", () => {
