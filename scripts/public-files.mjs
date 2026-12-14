@@ -6,6 +6,8 @@ import { publishedBulletins, publishedProducts, publishedServices } from "../src
 import { resolveSiteBuild } from "../src/lib/site-build.mjs";
 import approved from "../src/content/approved.json" with { type: "json" };
 
+import videoCollection from "../src/content/video-collection.json" with { type: "json" };
+
 export const pagesFileLimit = 20_000;
 export const pagesAssetLimit = 25 * 1024 * 1024;
 const fixedUiFiles = [
@@ -27,6 +29,9 @@ const fixedUiFiles = [
   "images/service-install-support.webp",
   "images/service-customer-education.webp",
   "images/voltshield-front-face-hd.webp",
+  "images/voltshield-carton-reference.png",
+  "images/voltshield-package-window-unit.webp",
+  "images/voltshield-package-hanger-tab.webp",
   "images/voltshield-front-face-mobile.webp",
   "images/voltshield-front-face-mobile.avif",
   "images/voltshield-product-cutout-mobile.avif",
@@ -37,9 +42,6 @@ const fixedUiFiles = [
   "images/office-location-mobile.avif",
   "images/voltshield-product-cutout-mobile.webp",
   "images/cardiovolt-product-cutout-mobile.webp",
-  "videos/mln-company-promo.mp4",
-  "videos/mln-video-01-web.mp4",
-  "videos/mln-video-02-web.mp4",
 ];
 
 export function exportFiles(directory) {
@@ -73,6 +75,19 @@ export function planPublicFiles(root, env = process.env, content = approved) {
   };
   const downloads = new Set(content.resources.map((item) => item.file.slice(1)));
   const publish = new Set(fixedUiFiles);
+  assert.ok(Array.isArray(videoCollection) && videoCollection.length > 0, "Video catalog must contain at least one clip");
+  const videoIds = new Set();
+  for (const clip of videoCollection) {
+    assert.ok(clip.id && !videoIds.has(clip.id), "Video ids must be nonempty and unique");
+    videoIds.add(clip.id);
+    assert.ok(clip.title && ["portrait", "landscape"].includes(clip.orientation), "Invalid video metadata: " + clip.id);
+    assert.ok(isPublicAssetPath(clip.src) && clip.src.startsWith("/videos/") && clip.src.endsWith(".mp4"), "Invalid video path: " + clip.src);
+    publish.add(clip.src.slice(1));
+    if (clip.poster) {
+      assert.ok(isPublicAssetPath(clip.poster), "Invalid video poster: " + clip.poster);
+      publish.add(clip.poster.slice(1));
+    }
+  }
   for (const { kind, target } of inspectReferences(approvedPublic)) {
     if (kind !== "asset") continue;
     assert.ok(isPublicAssetPath(target), `Invalid approved local asset path: ${target}`);

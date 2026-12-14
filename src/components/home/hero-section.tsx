@@ -2,6 +2,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
+import { HeroVideoDock } from "./hero-mini-player";
 import { HeroProductShowcase } from "./hero-product-showcase";
 
 export function HeroSection() {
@@ -40,6 +41,7 @@ export function HeroSection() {
             <ButtonLink href={hero.actions[0].href} size="large">{hero.actions[0].label}</ButtonLink>
             <ButtonLink href={hero.actions[1].href} variant="secondary" size="large">{hero.actions[1].label}</ButtonLink>
           </div>
+          <HeroVideoDock />
         </div>
         <div className="hero-section__visual">
           <HeroProductShowcase image={hero.image} />

@@ -33,6 +33,7 @@ export function AudienceSection() {
                     sizes="(max-width: 699px) calc(100vw - 2.5rem), (max-width: 1100px) 45vw, 27vw"
                   />
                 </div> : null}
+                <div className="audience-editorial__content">
                 <p className="audience-editorial__label">
                   <span aria-hidden="true">0{index + 1}</span>
                   {path.audience}
@@ -42,6 +43,7 @@ export function AudienceSection() {
                 <ButtonLink href={path.action.href} variant="secondary">
                   {path.action.label}
                 </ButtonLink>
+                </div>
               </article>
             </Reveal>
           ))}

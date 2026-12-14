@@ -11,7 +11,10 @@ export function ProductsSection() {
   const contentSource = getPublicContentSource();
   const homepage = contentSource.getHomepage();
   const products = contentSource.getProducts();
-  const listedProducts = selectFeatured(products, homepage.featuredProductIds, products.filter((product) => product.showInListings !== false));
+  const selectedProducts = selectFeatured(products, homepage.featuredProductIds, products.filter((product) => product.showInListings !== false));
+  const spotlightProducts = products.filter((product) => product.spotlight && product.showInListings !== false);
+  const spotlightIds = new Set(spotlightProducts.map((product) => product.id));
+  const listedProducts = [...spotlightProducts, ...selectedProducts.filter((product) => !spotlightIds.has(product.id))];
   const sectionContent = homepage.products;
 
   return (

@@ -23,13 +23,13 @@ export function ServicesPageContent() {
         </Container>
       </section>
 
-      <Section className="content-page-section" kinetic={{ variant: "circuit", intensity: "medium", density: "balanced", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
+      <Section className="content-page-section services-page-section" kinetic={{ variant: "circuit", intensity: "medium", density: "balanced", placement: "right" }} style={{ background: "var(--apex-visual-canvas)" }}>
         <Container>
           {processSteps.length ? <Reveal direction="up">
-            <div style={{ marginBottom: "var(--space-xl)" }}>
-              <p className="section-heading__eyebrow" style={{ color: "var(--color-gold)" }}>Our Process</p>
-              <h2 style={{ margin: "var(--space-sm) 0 var(--space-xs)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>How We Deliver Results</h2>
-              <p style={{ color: "var(--color-silver-400)", maxWidth: "48rem" }}>A structured approach from initial assessment through ongoing support ensures your power management solution performs as intended.</p>
+            <div className="services-section-heading">
+              <p className="section-heading__eyebrow">Our Process</p>
+              <h2 className="section-heading__title">How We Deliver Results</h2>
+              <p className="section-heading__description">A structured approach from initial assessment through ongoing support ensures your power management solution performs as intended.</p>
             </div>
           </Reveal> : null}
 
@@ -39,8 +39,10 @@ export function ServicesPageContent() {
                 {processSteps.map((step, index) => (
                   <article key={index} className="showroom-process-step">
                     <span className="showroom-process-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                    <h3 style={{ margin: "0 0 var(--space-sm)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(1.25rem, 1.8vw, 1.5rem)" }}>{step.title}</h3>
-                    <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{step.description}</p>
+                    <div className="showroom-process-step__content">
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </div>
                   </article>
                 ))}
               </div>
@@ -49,21 +51,25 @@ export function ServicesPageContent() {
 
           <Reveal direction="up" delay={100}>
             <div style={{ marginTop: "var(--space-3xl)" }}>
-              <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Service Offerings</p>
-              <h2 style={{ margin: "var(--space-sm) 0 var(--space-xs)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.03em" }}>{content.hero.title}</h2>
-              <p style={{ color: "var(--color-silver-400)", marginBottom: "var(--space-lg)" }}>{content.hero.description}</p>
+              <div className="services-section-heading">
+                <p className="section-heading__eyebrow">Service Offerings</p>
+                <h2 className="section-heading__title">{content.hero.title}</h2>
+                <p className="section-heading__description">{content.hero.description}</p>
+              </div>
 
               <Reveal stagger direction="up">
                 <div className="services-offering-list">
                   {services.map((service) => (
                     <article key={service.iconLabel} id={serviceAnchor(service)} className="services-offering-row">
                       <span aria-hidden="true" className="services-offering-row__number">{service.iconLabel}</span>
-                      {service.isSample ? <p style={{ margin: "0 0 var(--space-sm)", color: "var(--color-gold)", fontSize: "var(--text-xs)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>Sample content</p> : null}
-                      <h3 style={{ margin: "0 0 var(--space-sm)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "var(--text-xl)" }}>{service.name}</h3>
-                      {service.category ? <p>{service.category}</p> : null}
-                      <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7 }}>{service.shortDescription}</p>
-                      {service.priceLabel ? <p className="services-offering-row__price">{service.priceLabel}</p> : null}
-                      {service.process?.length ? <ol>{service.process.map((step, index) => <li key={index}><strong>{step.title}</strong> {step.description}</li>)}</ol> : null}
+                      <div className="services-offering-row__content">
+                        {service.isSample ? <p className="services-offering-row__sample">Sample content</p> : null}
+                        <h3>{service.name}</h3>
+                        {service.category ? <p className="services-offering-row__category">{service.category}</p> : null}
+                        <p className="services-offering-row__description">{service.shortDescription}</p>
+                        {service.priceLabel ? <p className="services-offering-row__price">{service.priceLabel}</p> : null}
+                        {service.process?.length ? <ol>{service.process.map((step, index) => <li key={index}><strong>{step.title}</strong> {step.description}</li>)}</ol> : null}
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -74,11 +80,11 @@ export function ServicesPageContent() {
         </Container>
       </Section>
 
-      <Section kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "center" }} style={{ background: "linear-gradient(180deg, var(--color-ink-light) 0%, var(--color-ink) 100%)", borderTop: "1px solid var(--color-silver-800)" }}>
+      <Section className="services-page-cta" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "center" }} style={{ background: "var(--apex-visual-raised)", borderTop: "1px solid var(--apex-visual-line)" }}>
         <Container size="narrow" style={{ textAlign: "center" }}>
-          <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>{content.cta.eyebrow}</p>
-          <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.045em", lineHeight: 1.08 }}>{content.cta.title}</h2>
-          <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7, marginBottom: "var(--space-lg)" }}>{content.cta.description}</p>
+          <p className="section-heading__eyebrow">{content.cta.eyebrow}</p>
+          <h2 className="services-page-cta__title">{content.cta.title}</h2>
+          <p className="services-page-cta__description">{content.cta.description}</p>
           <ButtonLink href={content.cta.action.href} variant="primary" size="large">{content.cta.action.label}</ButtonLink>
         </Container>
       </Section>

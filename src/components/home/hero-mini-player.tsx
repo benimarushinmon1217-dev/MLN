@@ -1,50 +1,56 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import promoClips from "@/content/video-collection.json";
 import { PromoVideo } from "./promo-video";
-
-const promoClips = [
-  {
-    id: "overview",
-    title: "Company overview",
-    detail: "Modern Life Network Incorporated · Philippines",
-    meta: "Company overview",
-    src: "/videos/mln-company-promo.mp4",
-    poster: "/images/office-location-poster.webp",
-    orientation: "landscape",
-  },
-  {
-    id: "feature-01",
-    title: "MLN Video 01",
-    detail: "Portrait video · 51 sec",
-    meta: "Portrait · 51 sec",
-    src: "/videos/mln-video-01-web.mp4",
-    orientation: "portrait",
-  },
-  {
-    id: "feature-02",
-    title: "MLN Video 02",
-    detail: "Portrait video · 32 sec",
-    meta: "Portrait · 32 sec",
-    src: "/videos/mln-video-02-web.mp4",
-    orientation: "portrait",
-  },
-] as const;
-
-type PromoClipId = (typeof promoClips)[number]["id"];
 
 export function HeroVideoDock() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedClipId, setSelectedClipId] = useState<PromoClipId>("overview");
-  const selectedClip = promoClips.find((clip) => clip.id === selectedClipId) ?? promoClips[0];
+  const feedRef = useRef<HTMLDivElement>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedClip = promoClips[selectedIndex] ?? promoClips[0];
+
+  useEffect(() => {
+    if (!isOpen || !feedRef.current) return;
+    const feed = feedRef.current;
+    feed.scrollTop = 0;
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.find(entry => entry.isIntersecting && entry.intersectionRatio >= .65);
+      if (visible) setSelectedIndex(Number((visible.target as HTMLElement).dataset.clipIndex));
+    }, { root: feed, threshold: [.65] });
+    feed.querySelectorAll("[data-clip-index]").forEach(item => observer.observe(item));
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  function goToClip(index: number) {
+    const feed = feedRef.current;
+    if (!feed) return;
+    const next = Math.max(0, Math.min(promoClips.length - 1, index));
+    setSelectedIndex(next);
+    feed.scrollTo({ top: next * feed.clientHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
+  function handleFeedKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target instanceof HTMLVideoElement) return;
+    if (event.key === "ArrowDown" || event.key === "PageDown") goToClip(selectedIndex + 1);
+    else if (event.key === "ArrowUp" || event.key === "PageUp") goToClip(selectedIndex - 1);
+    else return;
+    event.preventDefault();
+  }
 
   function openPlayer() {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
 
+    setSelectedIndex(0);
     setIsOpen(true);
     dialog.showModal();
   }
@@ -91,7 +97,7 @@ export function HeroVideoDock() {
           </span>
           <span className="hero-video-dock__copy">
             <span className="hero-video-dock__eyebrow">MLN video collection</span>
-            <span className="hero-video-dock__title">3 videos to explore</span>
+            <span className="hero-video-dock__title">{promoClips.length} videos to explore</span>
           </span>
           <span aria-hidden="true" className="hero-video-dock__launch">↗</span>
         </button>
@@ -99,7 +105,7 @@ export function HeroVideoDock() {
 
       <dialog
         aria-labelledby="hero-company-video-title"
-        className="hero-video-modal"
+        className="hero-video-modal hero-video-modal--feed"
         id="hero-company-video-dialog"
         onClick={closeOnBackdrop}
         onClose={handleDialogClose}
@@ -122,38 +128,32 @@ export function HeroVideoDock() {
               </svg>
             </button>
           </header>
-          <div className={"hero-video-modal__video" + (selectedClip.orientation === "portrait" ? " hero-video-modal__video--portrait" : "")}>
-            {isOpen ? (
-              <PromoVideo
-                key={selectedClip.id}
-                orientation={selectedClip.orientation}
-                poster={"poster" in selectedClip ? selectedClip.poster : undefined}
-                src={selectedClip.src}
-                title={selectedClip.title}
-              />
-            ) : null}
+          <div className="mln-video-feed" ref={feedRef} tabIndex={0} role="region" aria-label="MLN videos. Swipe up or down, or use arrow keys to browse." onKeyDown={handleFeedKey}>
+            {isOpen ? promoClips.map((clip, index) => (
+              <article className="mln-video-feed__item" key={clip.id} data-clip-index={index} aria-label={clip.title}>
+                <div className="mln-video-feed__screen">
+                  {Math.abs(index - selectedIndex) <= 1 ? <PromoVideo
+                    active={index === selectedIndex}
+                    orientation={clip.orientation === "portrait" ? "portrait" : "landscape"}
+                    poster={"poster" in clip ? clip.poster : undefined}
+                    src={clip.src}
+                    title={clip.title}
+                  /> : <span className="mln-video-feed__placeholder" aria-hidden="true">MLN</span>}
+                </div>
+                <div className="mln-video-feed__caption">
+                  <span>MODERN LIFE NETWORK</span>
+                  <h3>{clip.title}</h3>
+                  <p>{clip.detail}</p>
+                  <small>{index === promoClips.length - 1 ? "You’re all caught up · More videos coming soon" : "Swipe or scroll for the next video ↓"}</small>
+                </div>
+              </article>
+            )) : null}
           </div>
-          <p className="hero-video-modal__caption">{selectedClip.detail}</p>
-          <div aria-label="Choose a video" className="hero-video-modal__playlist" role="group">
-            {promoClips.map((clip, index) => (
-              <button
-                aria-pressed={clip.id === selectedClip.id}
-                className="hero-video-modal__clip"
-                key={clip.id}
-                onClick={() => setSelectedClipId(clip.id)}
-                type="button"
-              >
-                <span aria-hidden="true" className="hero-video-modal__clip-number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="hero-video-modal__clip-copy">
-                  <span className="hero-video-modal__clip-title">{clip.title}</span>
-                  <span className="hero-video-modal__clip-meta">{clip.meta}</span>
-                </span>
-                <span aria-hidden="true" className="hero-video-modal__clip-play">▶</span>
-              </button>
-            ))}
-          </div>
+          <nav className="mln-video-feed__navigation" aria-label="Video navigation">
+            <button type="button" aria-label="Previous video" disabled={selectedIndex === 0} onClick={() => goToClip(selectedIndex - 1)}>↑</button>
+            <output aria-live="polite" aria-label="Video position">{selectedIndex + 1} / {promoClips.length}</output>
+            <button type="button" aria-label="Next video" disabled={selectedIndex === promoClips.length - 1} onClick={() => goToClip(selectedIndex + 1)}>↓</button>
+          </nav>
         </section>
       </dialog>
     </>

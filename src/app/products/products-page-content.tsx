@@ -1,5 +1,6 @@
-import Link from "next/link";
+
 import { ProductCard } from "@/components/home/product-card";
+import { ProductToolsNav } from "@/components/silva/product-tools-nav";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { KineticGeometry } from "@/components/ui/kinetic-geometry";
@@ -28,16 +29,13 @@ export function ProductsPageContent() {
         </Container>
       </section>
 
-      <Section className="content-page-section" kinetic={{ variant: "orbital", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--color-ink) 0%, var(--color-ink-light) 100%)" }}>
+      <Section className="content-page-section products-page-section" kinetic={{ variant: "orbital", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--apex-visual-canvas) 0%, var(--apex-visual-raised) 100%)" }}>
         <Container>
-          <nav className="silva-actions silva-showroom-tools" aria-label="Product discovery">
-            <Link href="/products/finder/">Product finder</Link><Link href="/products/compare/">Compare products</Link>
-            <Link href="/products/shortlist/">Your shortlist</Link><Link href="/resources/">Product resources</Link>
-          </nav>
+          <ProductToolsNav active="products" />
           <Reveal stagger direction="up">
             <div className="showroom-product-grid">
               {listedProducts.map((product, index) => (
-                <ProductCard key={product.slug} product={product} priority={index === 0} />
+                <ProductCard key={product.slug} product={product} priority={index === 0} headingLevel="h2" />
               ))}
             </div>
           </Reveal>
@@ -92,20 +90,20 @@ export function ProductsPageContent() {
           </div>
           <section className="silva-product-categories silva-content" aria-labelledby="product-categories-heading">
             <h2 id="product-categories-heading">Browse by category</h2>
-            <ul className="silva-list">{productCategories(products).map((category) => <li key={category.id} id={`category-${category.id}`}>
+            <ul className="silva-list">{productCategories(listedProducts).map((category) => <li key={category.id} id={`category-${category.id}`}>
               <h3>{category.label}</h3>
-              <div className="silva-actions">{products.filter((product) => product.categoryId === category.id).map((product) =>
+              <div className="silva-actions">{listedProducts.filter((product) => product.categoryId === category.id).map((product) =>
                 <a key={product.slug} href={productHref(product.slug)}>{product.name}</a>)}</div>
             </li>)}</ul>
           </section>
         </Container>
       </Section>
 
-      <Section kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--color-ink-light) 0%, var(--color-ink) 100%)", borderTop: "1px solid var(--color-silver-800)" }}>
+      <Section className="products-page-cta" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--apex-visual-raised) 0%, var(--apex-visual-canvas) 100%)", borderTop: "1px solid var(--apex-visual-line)" }}>
         <Container size="narrow" style={{ textAlign: "center" }}>
-          <p className="section-heading__eyebrow" style={{ color: "var(--color-electric)" }}>Product inquiries</p>
-          <h2 style={{ margin: "var(--space-sm) 0 var(--space-md)", color: "var(--color-white)", fontFamily: "var(--font-display)", fontSize: "clamp(2rem, 3.5vw, 3rem)", letterSpacing: "-0.045em", lineHeight: 1.08 }}>Need more information?</h2>
-          <p style={{ color: "var(--color-silver-300)", lineHeight: 1.7, marginBottom: "var(--space-lg)" }}>Ask MLN to confirm current prices, package contents, product availability, and the specifications that fit your site.</p>
+          <p className="section-heading__eyebrow">Product inquiries</p>
+          <h2 className="products-page-cta__title">Need more information?</h2>
+          <p className="products-page-cta__description">Ask MLN to confirm current prices, package contents, product availability, and the specifications that fit your site.</p>
           <ButtonLink href="/contact" variant="secondary" size="large">Contact Us</ButtonLink>
         </Container>
       </Section>

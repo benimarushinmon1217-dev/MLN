@@ -7,7 +7,6 @@ import { CompanyIntroductionSection } from "@/components/home/company-introducti
 import { BulletinSection } from "@/components/home/bulletin-section";
 import { FinalCtaSection } from "@/components/home/final-cta-section";
 import { HeroSection } from "@/components/home/hero-section";
-import { HeroVideoDock } from "@/components/home/hero-mini-player";
 import { ProductsSection } from "@/components/home/products-section";
 import { ServicesSection } from "@/components/home/services-section";
 import { PageTransition } from "@/components/layout/page-transition";
@@ -50,7 +49,6 @@ export default function Home() {
         {visibility?.finalCta !== false ? <FinalCtaSection /> : null}
       </div>
       </PageTransition>
-      <HeroVideoDock />
     </>
   );
 }

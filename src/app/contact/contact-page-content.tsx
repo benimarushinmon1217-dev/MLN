@@ -48,7 +48,23 @@ export function ContactPageContent() {
                 </div> : null}
               </div>
               <div className="contact-facebook-panel" id="official-channels">
-                <h2>Contact channels</h2>
+                <p className="content-label">{content.facebook.label}</p>
+                <h2>{content.facebook.title}</h2>
+                <p>{content.facebook.description}</p>
+                <a
+                  aria-label={content.facebook.title + " (opens in a new tab)"}
+                  className="contact-facebook-panel__action"
+                  href={content.facebook.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <svg aria-hidden="true" className="contact-facebook-panel__icon" focusable="false" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="12" fill="#1877f2" />
+                    <path d="M13.3 21v-8.2H16l.4-3.2h-3.1V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.4-.2-2.6-.2-2.6 0-4.4 1.6-4.4 4.5v2.3H7v3.2h2.6V21h3.7Z" fill="#fff" />
+                  </svg>
+                  <span>{content.facebook.title}</span>
+                  <span aria-hidden="true" className="contact-facebook-panel__arrow">↗</span>
+                </a>
                 <CustomerContact choices={choices} channels={channels} />
                 {content.links?.length ? <ul>{content.links.map((item) => <li key={item.href}><a href={item.href}>{item.label}</a></li>)}</ul> : null}
               </div>

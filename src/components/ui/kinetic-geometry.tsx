@@ -1,4 +1,4 @@
-export type GeometryVariant = "orbital" | "precision" | "circuit" | "constellation" | "convergence" | "editorial";
+export type GeometryVariant = "orbital" | "precision" | "circuit" | "constellation" | "convergence" | "editorial" | "signal";
 export type GeometryIntensity = "low" | "medium" | "high";
 export type GeometryDensity = "sparse" | "balanced";
 export type GeometryPlacement = "left" | "center" | "right";
@@ -77,7 +77,41 @@ function GeometryArt({ variant }: { variant: GeometryVariant }) {
         <circle className="apex-kinetic__node apex-kinetic__node--two" cx="356" cy="616" r="3.5" />
         <circle className="apex-kinetic__node apex-kinetic__detail" cx="1010" cy="616" r="3" />
       </g>;
+    case "signal":
+      return <g>
+        <circle className="apex-kinetic__orbit apex-kinetic__orbit--primary" cx="650" cy="405" r="174" pathLength="1" />
+        <circle className="apex-kinetic__orbit apex-kinetic__orbit--secondary apex-kinetic__detail" cx="650" cy="405" r="278" pathLength="1" />
+        <ellipse className="apex-kinetic__orbit apex-kinetic__detail" cx="650" cy="405" rx="360" ry="112" transform="rotate(-24 650 405)" pathLength="1" />
+        <path className="apex-kinetic__trace apex-kinetic__trace--strong" d="M72 405h210l58-58h118m384 0h132l64-64h110M650 82v148m0 350v138" pathLength="1" />
+        <path className="apex-kinetic__trace apex-kinetic__trace--secondary apex-kinetic__detail" d="M152 650h176l74-74h122m252-342h114l56 56v124" pathLength="1" />
+        <circle className="apex-kinetic__node-halo" cx="650" cy="405" r="10" />
+        <circle className="apex-kinetic__node apex-kinetic__node--one" cx="650" cy="405" r="4" />
+        <circle className="apex-kinetic__node apex-kinetic__detail" cx="360" cy="347" r="3" />
+        <circle className="apex-kinetic__node apex-kinetic__detail" cx="1006" cy="283" r="3" />
+        <path className="apex-kinetic__marker apex-kinetic__detail" d="M636 119h28m-14-14v28M932 610h28m-14-14v28" />
+      </g>;
   }
+}
+
+const particlePaths: Record<GeometryVariant, readonly [string, string]> = {
+  orbital: ["M440 548c118-88 222-180 386-197s275 61 374 4", "M512 636c98-144 234-218 391-213s216 72 298 94"],
+  precision: ["M96 544H252V388H432", "M744 184H930V340h174"],
+  circuit: ["M-40 210h260l58 58h220l54-54h132l46 46h160l72-72h320", "M-30 540h170l64-64h230l54 54h180l72-72h175l54 54h300"],
+  constellation: ["M102 560 260 404 428 468 586 292 780 348 944 194 1102 266", "m260 404 38-198 288 86 194 56 22 258-352-176 272-88 188-146"],
+  convergence: ["M-40 105c218 0 280 120 412 206s252 154 444 154h430", "M-40 648c216 0 294-126 418-196s230-94 420-94h444"],
+  editorial: ["M72 184H356V616H72", "M356 184c192 0 324 68 398 216s188 216 374 216"],
+  signal: ["M476 405a174 174 0 1 1 348 0a174 174 0 1 1-348 0", "M72 405h210l58-58h118"],
+};
+
+function GeometryParticles({ variant }: { variant: GeometryVariant }) {
+  return <g className="apex-kinetic__particles" aria-hidden="true">
+    {particlePaths[variant].map((path, index) => <path
+      className={"apex-kinetic__particle apex-kinetic__particle--" + (index === 0 ? "one" : "two")}
+      d={path}
+      key={variant + "-" + index}
+      pathLength="1"
+    />)}
+  </g>;
 }
 
 const preserveByPlacement: Record<GeometryPlacement, string> = {
@@ -90,10 +124,13 @@ export function KineticGeometry({ variant, intensity = "medium", density = "bala
   const className = ["apex-kinetic", "apex-kinetic--" + variant, "apex-kinetic--" + intensity, "apex-kinetic--" + density].join(" ");
 
   return (
-    <div aria-hidden="true" className="apex-kinetic-host" data-kinetic-host="">
+    <div aria-hidden="true" className={"apex-kinetic-host apex-kinetic-host--" + variant} data-kinetic-host="" data-kinetic-variant={variant} data-kinetic-placement={placement}>
       <span className="apex-kinetic__pointer-light" />
       <svg aria-hidden="true" className={className} data-kinetic-geometry="" focusable="false" preserveAspectRatio={preserveByPlacement[placement]} viewBox="0 0 1200 800">
-        <GeometryArt variant={variant} />
+        <g className="apex-kinetic__scroll-layer">
+          <GeometryArt variant={variant} />
+          <GeometryParticles variant={variant} />
+        </g>
       </svg>
     </div>
   );

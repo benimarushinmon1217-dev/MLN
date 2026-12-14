@@ -1,7 +1,7 @@
 "use client";
 
 import { ApprovedImage } from "@/components/content/approved-image";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { ContentImage } from "@/types/content";
 
 type DragState = {
@@ -12,14 +12,20 @@ type DragState = {
   rotationY: number;
 };
 
-const initialRotation = { x: -10, y: -18 };
+const zoomLevels = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5];
+const viewPresets = [
+  { label: "Angled", name: "Angled view", rotation: { x: 5.5, y: -29.2 } },
+  { label: "Front", name: "Front view", rotation: { x: 0, y: 0 } },
+  { label: "Back", name: "Back view", rotation: { x: 0, y: 180 } },
+] as const;
+const initialRotation: { x: number; y: number } = viewPresets[0].rotation;
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 export function HeroProductShowcase({ image }: { image?: ContentImage }) {
   const [rotation, setRotation] = useState(initialRotation);
   const [dragging, setDragging] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const dragState = useRef<DragState | null>(null);
-  const frontImage = image?.src ?? "/images/voltshield-front-face-hd.webp";
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -55,7 +61,7 @@ export function HeroProductShowcase({ image }: { image?: ContentImage }) {
     else if (event.key === "ArrowRight") setRotation((current) => ({ ...current, y: current.y + rotationStep }));
     else if (event.key === "ArrowUp") setRotation((current) => ({ ...current, x: clamp(current.x - rotationStep, -65, 65) }));
     else if (event.key === "ArrowDown") setRotation((current) => ({ ...current, x: clamp(current.x + rotationStep, -65, 65) }));
-    else if (event.key === "Home") setRotation(initialRotation);
+    else if (event.key === "Home") { setRotation(initialRotation); setZoom(1); }
     else return;
     event.preventDefault();
   }
@@ -64,11 +70,13 @@ export function HeroProductShowcase({ image }: { image?: ContentImage }) {
     <div className="hero-product-stage">
       <div className="hero-product-stage__halo" aria-hidden="true" />
       <div className="hero-product-stage__orbit" aria-hidden="true" />
+      <div className="hero-product-stage__zoom-shell">
       <div
         aria-describedby="hero-product-viewer-help"
-        aria-label="Interactive six-sided VoltShield product package. Drag or use the arrow keys to inspect each face."
+        aria-label="Interactive VoltShield package model. Drag or use the arrow keys to inspect the front, back, sides, and hanger."
         className="hero-product-stage__viewer"
         data-dragging={dragging ? "true" : "false"}
+        style={{ "--package-zoom": zoom } as CSSProperties}
         onKeyDown={handleKeyboard}
         onPointerCancel={endDrag}
         onPointerDown={beginDrag}
@@ -77,49 +85,55 @@ export function HeroProductShowcase({ image }: { image?: ContentImage }) {
         role="group"
         tabIndex={0}
       >
+        <div className="hero-product-stage__zoom-canvas">
         <div
           className="hero-product-stage__object"
           style={{ transform: "rotateX(" + rotation.x + "deg) rotateY(" + rotation.y + "deg)" }}
         >
-          <div className="hero-product-stage__face hero-product-stage__face--front">
-              <ApprovedImage
-                alt={image?.alt ?? "Black VoltShield retail carton with blue-and-white branding, a silver window, and a device illustration."}
-                className="hero-product-stage__image"
-                fill
-                loading="eager"
-                fetchPriority="high"
-                src={frontImage}
-              />
+          <div aria-hidden="true" className="reference-carton__hanger">
+            <span className="reference-carton__tab reference-carton__tab--front" />
+            <span className="reference-carton__tab reference-carton__tab--back" />
           </div>
-          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--side hero-product-stage__face--left">
-            <span className="hero-product-stage__vertical-mark">MODERN LIFE NETWORK</span>
-            <span className="hero-product-stage__side-mark">V·S</span>
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--front reference-carton__front" title={image?.alt ?? "VoltShield retail carton containing the product"}>
+            <span className="reference-carton__product-window">
+              <ApprovedImage alt="" src="/images/voltshield-package-window-unit.webp" fill sizes="(max-width: 700px) 40vw, 15rem" className="reference-carton__product" loading="eager" />
+              <span className="reference-carton__glazing" />
+            </span>
           </div>
-          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--side hero-product-stage__face--right">
-            <span className="hero-product-stage__vertical-mark">V O L T S H I E L D</span>
-            <span className="hero-product-stage__side-mark">MLN</span>
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--back reference-carton__back">
+            <span className="reference-carton__model"><b>30 µF</b><small>SILVERVOLT</small></span>
           </div>
-          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--back">
-            <span className="hero-product-stage__back-brand">MODERN LIFE NETWORK</span>
-            <strong>VoltShield</strong>
-            <span className="hero-product-stage__back-rule" />
-            <span className="hero-product-stage__back-description">Power-management product concept</span>
-            <span className="hero-product-stage__back-note">Model details and official packaging artwork pending confirmation.</span>
-            <span className="hero-product-stage__back-stamp">PROVISIONAL DESIGN</span>
-          </div>
-          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--horizontal hero-product-stage__face--top">
-            <span>MLN · VOLTSHIELD</span>
-          </div>
-          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--horizontal hero-product-stage__face--bottom">
-            <span>CONCEPT PACKAGING · NOT FINAL</span>
-          </div>
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--side hero-product-stage__face--left reference-carton__side" />
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--side hero-product-stage__face--right reference-carton__side" />
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--horizontal hero-product-stage__face--top reference-carton__closure" />
+          <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--horizontal hero-product-stage__face--bottom reference-carton__closure" />
         </div>
+        </div>
+      </div>
+      <div className="hero-product-stage__view-controls" role="group" aria-label="Product view presets">
+        {viewPresets.map(preset => (
+          <button
+            key={preset.label}
+            type="button"
+            aria-label={preset.name}
+            aria-pressed={rotation.x === preset.rotation.x && ((rotation.y - preset.rotation.y) % 360) === 0}
+            onClick={() => setRotation({ ...preset.rotation })}
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+      <div className="hero-product-stage__zoom-controls" role="group" aria-label="Product zoom">
+        <button type="button" aria-label="Zoom out" disabled={zoom <= zoomLevels[0]} onClick={() => setZoom(current => [...zoomLevels].reverse().find(level => level < current) ?? current)}>−</button>
+        <button type="button" aria-label="Reset product zoom" onClick={() => setZoom(1)}><output aria-live="polite">{Math.round(zoom * 100)}%</output></button>
+        <button type="button" aria-label="Zoom in" disabled={zoom >= zoomLevels[zoomLevels.length - 1]} onClick={() => setZoom(current => zoomLevels.find(level => level > current) ?? current)}>+</button>
+      </div>
       </div>
       <div className="hero-product-stage__caption">
         <span className="hero-product-stage__eyebrow">Featured product · VoltShield</span>
-        <span className="hero-product-stage__descriptor">Drag to rotate · arrow keys rotate · Home resets</span>
+        <span className="hero-product-stage__descriptor">Drag to rotate · use + / − to zoom · Home resets</span>
         <span className="hero-product-stage__note" id="hero-product-viewer-help">
-          Six-sided concept model. Side and back artwork is provisional until MLN supplies the official package design.
+          Rotatable package visualization based on MLN-supplied VoltShield product and packaging references.
         </span>
       </div>
     </div>

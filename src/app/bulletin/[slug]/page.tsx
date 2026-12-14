@@ -87,13 +87,17 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
           ) : null}
           <div className="bulletin-detail__layout">
             {entry.image ? (
-              <div className="bulletin-detail__image">
+              <div
+                className="bulletin-detail__image"
+                style={{ position: "relative", width: "100%", aspectRatio: "16 / 10", maxHeight: "42rem", overflow: "hidden" }}
+              >
                 <Image
                   alt={entry.image.alt}
                   className="bulletin-detail__image-content"
                   fill
                   sizes="(max-width: 56rem) calc(100vw - 3rem), 48rem"
                   src={entry.image.src}
+                  style={{ objectFit: "contain" }}
                 />
               </div>
             ) : (
