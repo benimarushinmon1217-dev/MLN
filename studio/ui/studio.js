@@ -4,15 +4,18 @@ const main = document.querySelector("main");
 const notice = document.querySelector("#notice");
 const navigation = document.querySelector("#navigation");
 const groups = {
-  Workspace: { overview: "Overview", products: "Products", services: "Services", bulletins: "Bulletin", company: "Company", homepage: "Homepage", media: "Media library", resources: "Resource library", settings: "SEO and navigation" },
-  Operations: { preview: "Website preview", publishing: "Publishing", synchronization: "Synchronization" },
-  Tools: { diagnostics: "Command center", marketing: "Marketing", reports: "Reports" },
-  System: { backup: "Backup and recovery", config: "Configuration", docs: "Documentation" },
+  Home: { overview: "Dashboard" },
+  Content: { products: "Products", services: "Services", bulletins: "News", resources: "Downloads", media: "Images & files" },
+  Website: { company: "Company details", homepage: "Homepage", settings: "Site settings" },
+  Review: { preview: "Preview website", publishing: "Review changes" },
 };
-const names = Object.assign({}, ...Object.values(groups));
+const moreTools = { synchronization: "Draft sync", diagnostics: "Checks", marketing: "Marketing", reports: "Reports",
+  backup: "Backups", config: "Workstation setup", docs: "Guides" };
+const allGroups = { ...groups, "More tools": moreTools };
+const names = Object.assign({}, ...Object.values(allGroups));
 const collectionKeys = ["products", "services", "bulletins", "resources"];
 const selected = {};
-const stateLabels = { ready: "Ready to publish", draft: "Saved privately", withdraw: "Pending withdrawal", archived: "Archived", published: "Published source",
+const stateLabels = { ready: "Ready for review", draft: "Private draft", withdraw: "Remove after approval", archived: "Archived after approval", published: "Published",
   local: "Local revision recorded", "git-accepted": "Git accepted", "remote-building": "Remote build running", "remote-failed": "Remote build failed", deployed: "Deployed", "live-verified": "Live routes verified", publishing: "Interrupted approval can resume" };
 let model;
 let route = "overview";
@@ -36,12 +39,25 @@ const grid = (...items) => make("div", { class: "grid columns" }, items);
 const link = (name, target, style = "") => make("a", { class: `button ${style}`, href: target }, name);
 const detail = (title, ...children) => make("details", { class: "disclosure" }, make("summary", {}, title), ...children);
 const output = (value) => make("pre", {}, typeof value === "string" ? value : JSON.stringify(value, null, 2));
-const jobState = () => make("p", { role: "status", class: "form-note", "data-job-state": true }, currentJob ? `${currentJob.operation} is running.` : "");
+const jobLabel = (operation) => ({ "draft-preview": "Building your local draft preview", "approved-preview": "Building your local approved-content preview" })[operation] || `${operation.replaceAll("-", " ")} is running`;
+const jobState = () => make("p", { role: "status", class: "form-note", "data-job-state": true }, currentJob ? `${jobLabel(currentJob.operation)}…` : "");
 const human = (key) => key.replace(/([A-Z])/g, " $1").toLowerCase().replace(/^./, (letter) => letter.toUpperCase());
+const orderedRecords = (section) => model.content[section].map((item, index) => ({ item, index }))
+  .sort((left, right) => (section === "bulletins" ? Number(Boolean(right.item.featured)) - Number(Boolean(left.item.featured)) : 0) ||
+    Number(left.item.order ?? 0) - Number(right.item.order ?? 0) || left.index - right.index)
+  .map(({ item }) => item);
 
 async function api(path, data, file = false) {
   const response = await fetch(`/api/${path}${file ? "?download=ticket" : ""}`, data === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-  if (!response.ok) throw new Error((await response.json()).error);
+  if (!response.ok) {
+    const result = await response.json().catch(() => ({}));
+    const error = new Error(result.error || `Studio request failed (${response.status}).`);
+    if (response.status === 404 && result.error === "That Studio address is unavailable.") {
+      error.code = "STUDIO_SERVER_MISMATCH";
+      error.message = "This Studio tab is newer than its running server. Stop the old Studio terminal, relaunch Studio from the MLN folder, and open the new tab from the launcher.";
+    }
+    throw error;
+  }
   if (!file) return response.json();
   const { download } = await response.json();
   const anchor = make("a", { href: download, download: true });
@@ -62,13 +78,13 @@ async function run(callback) {
   try { return await callback(); } catch (error) { message(error.message, true); return undefined; }
 }
 
-function confirmText(expected) {
+function confirmText(expected, description = `Enter ${expected} to continue.`) {
   return new Promise((resolve) => {
     const input = make("input", { autocomplete: "off", required: true });
     const dialog = make("dialog", { class: "panel", "aria-labelledby": "confirm-heading" });
     const form = make("form", { method: "dialog", onsubmit: (event) => { event.preventDefault(); dialog.close(input.value); } },
       make("h2", { id: "confirm-heading" }, "Confirm this operation"),
-      make("p", {}, `Enter ${expected} to continue.`), field("Confirmation", input),
+      make("p", {}, description), field("Confirmation", input),
       actions(make("button", { class: "button primary", type: "submit" }, "Confirm"), button("Cancel", () => dialog.close(""))));
     dialog.append(form);
     dialog.addEventListener("close", () => { resolve(dialog.returnValue === expected ? expected : null); dialog.remove(); }, { once: true });
@@ -82,13 +98,18 @@ function refreshSaveNote(text) {
 }
 
 function changed(key) {
-  if (key && model.decisions[key] === "ready") {
+  const remainsReady = Boolean(key && model.decisions[key] === "ready");
+  if (key && !["draft", "ready"].includes(model.decisions[key])) {
     model.decisions[key] = "draft";
     const selector = document.getElementById("publication-choice");
     if (selector) selector.value = "draft";
+    if (key.includes("/")) {
+      const label = document.querySelector('.record-button[aria-current="true"] .small');
+      if (label) label.textContent = stateLabels.draft;
+    }
   }
   generation++;
-  refreshSaveNote("Unsaved changes");
+  refreshSaveNote(remainsReady ? "Unsaved edits · still Ready for review" : "Unsaved changes");
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => run(save), 900);
 }
@@ -117,7 +138,7 @@ async function start(operation, args = {}) {
   await save();
   currentJob = await api("jobs", { operation, args });
   updateJobStatus();
-  message(`${operation.replaceAll("-", " ")} started.`);
+  message(["draft-preview", "approved-preview"].includes(operation) ? "Building the local preview. Wait for the website to appear below." : `${operation.replaceAll("-", " ")} started.`);
   setTimeout(poll, 350);
 }
 
@@ -125,9 +146,9 @@ function updateJobStatus() {
   for (const element of document.querySelectorAll("[data-job-state]")) {
     element.replaceChildren();
     if (!currentJob) continue;
-    element.append(`${currentJob.operation.replaceAll("-", " ")} is running. `);
+    element.append(`${jobLabel(currentJob.operation)}… `);
     if (currentJob.log) element.append(currentJob.log.trim().split("\n").at(-1), " ");
-    if (currentJob.cancelable) element.append(button("Cancel operation", () => run(() => api("jobs/cancel", { id: currentJob.id }))));
+    if (currentJob.cancelable) element.append(button(["draft-preview", "approved-preview"].includes(currentJob.operation) ? "Cancel preview build" : "Cancel operation", () => run(() => api("jobs/cancel", { id: currentJob.id }))));
   }
 }
 
@@ -140,8 +161,14 @@ async function poll() {
   if (currentJob) { setTimeout(poll, 900); return; }
   if (!previous) return;
   const ended = result.outcomes.find((item) => item.id === previous.id);
-  if (ended) message(ended.error || `${ended.operation.replaceAll("-", " ")} ${ended.state}.`, ended.state === "failed");
-  if (["approve-release", "sync-drafts"].includes(previous.operation) && generation === savedGeneration) model = await api("draft");
+  if (ended) {
+    const summary = ended.operation === "apply-local" && ended.state === "succeeded"
+      ? `Applied ${ended.result?.applied ?? 0} ready change(s) to src/content/approved.json. Refresh localhost:3000 to see them.`
+      : ended.state === "succeeded" && ["draft-preview", "approved-preview"].includes(ended.operation)
+        ? "Your local preview is ready below." : `${ended.operation.replaceAll("-", " ")} ${ended.state}.`;
+    message(ended.error || summary, ended.state === "failed");
+  }
+  if (["approve-release", "sync-drafts", "apply-local"].includes(previous.operation) && generation === savedGeneration) model = await api("draft");
   if (![...collectionKeys, "company", "homepage", "settings"].includes(route)) await show(false);
 }
 
@@ -151,9 +178,140 @@ function libraryChoices(media) {
   return lists;
 }
 
-function engine(key, value, schema, title) {
-  const status = model.decisions[key] || (key.includes("/") && !model.base[key.split("/")[0]].some((item) => item.id === key.split("/")[1]) ? "draft" : "published");
-  const options = ["published", "draft", "ready", ...(key.includes("/") ? ["withdraw", "archived"] : [])];
+function productPreview(product, media) {
+  let view = "card";
+  let selectedGallery = 0;
+  const surface = make("div", { class: "live-product-surface" });
+  const destination = make("div", { class: "live-preview-behavior" });
+  const cardTab = button("Product card", () => { view = "card"; render(); });
+  const pageTab = button("Product page", () => { view = "page"; render(); });
+  cardTab.setAttribute("aria-pressed", "true");
+  pageTab.setAttribute("aria-pressed", "false");
+
+  function imageUrl(src) {
+    if (!src) return undefined;
+    const item = media.find((asset) => asset.src === src || asset.id === src ||
+      Object.values(asset.variants ?? {}).some((variant) => variant.src === src));
+    return item?.visibility === "private"
+      ? `/api/media-file?id=${encodeURIComponent(item.id)}&variant=small`
+      : `/api/media-file?src=${encodeURIComponent(src)}`;
+  }
+
+  function image(src, alt, className) {
+    const url = imageUrl(src);
+    return url ? make("img", { class: className, src: url, alt: alt || "", loading: "lazy" })
+      : make("div", { class: `${className} live-product-image-empty` }, "Product image preview");
+  }
+
+  function card() {
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const content = make("div", { class: "live-product-card" },
+      image(product.image?.src, product.image?.alt, "live-product-card-image"),
+      make("div", { class: "live-product-card-copy" },
+        product.spotlight ? make("span", { class: "live-product-badge" }, "Spotlight product") : null,
+        make("p", { class: "live-product-eyebrow" }, product.category || "Product category"),
+        make("h3", {}, product.name || "Product name"),
+        make("p", { class: "live-product-description" }, product.shortDescription || "Product description"),
+        product.priceLabel ? make("p", { class: "live-product-price" }, product.priceLabel) : null,
+        variants.length ? make("ul", { class: "live-product-variants" }, variants.map((item) => make("li", {}, item.name || "Product variant"))) : null,
+        make("span", { class: "live-product-action" }, "View product information")));
+    return content;
+  }
+
+  function page() {
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const gallery = [product.image, ...(Array.isArray(product.gallery) ? product.gallery : [])].filter((item) => item?.src);
+    if (selectedGallery >= gallery.length) selectedGallery = 0;
+    const specLabels = { capacitance: ["Capacitance", "µF"], ratedVoltage: ["Rated voltage", "V"], frequency: ["Frequency", "Hz"],
+      tolerance: ["Capacitance tolerance", "%"], phase: ["Phase", ""], packCount: ["Pack size", "capsules"] };
+    const facts = [
+      ...Object.entries(product.specifications ?? {}).filter(([, value]) => value !== "" && value !== undefined)
+        .map(([key, value]) => [specLabels[key]?.[0] || key, `${value}${specLabels[key]?.[1] ? ` ${specLabels[key][1]}` : ""}`]),
+      ...(Array.isArray(product.additionalSpecifications) ? product.additionalSpecifications.map((item) => [item.label, item.value]) : []),
+      ["Approved applications", product.applications?.join(", ") || "Awaiting MLN confirmation"],
+    ];
+    const linkedResources = (product.resourceIds ?? []).map((id) => model.content.resources.find((item) => item.id === id)?.title || id);
+    const activeImage = gallery[selectedGallery];
+    const thumbnails = gallery.length > 1 ? make("div", { class: "live-product-gallery-thumbs" }, gallery.map((item, index) =>
+      make("button", { type: "button", "aria-pressed": String(index === selectedGallery), "aria-label": `Show product image ${index + 1}`,
+        onclick: () => { selectedGallery = index; render(); } }, image(item.src, item.alt, "live-product-gallery-thumb")))) : null;
+    return make("div", { class: "live-product-page" },
+      make("header", { class: "live-product-page-hero" },
+        make("p", { class: "live-product-eyebrow" }, product.isPlaceholder ? "Product information placeholder" : product.category || "Product category"),
+        make("h3", {}, product.name || "Product name"),
+        make("p", {}, product.shortDescription || "Product description")),
+      make("div", { class: "live-product-page-main" },
+        make("div", { class: "live-product-gallery" },
+          activeImage ? image(activeImage.src, activeImage.alt, "live-product-gallery-image") : image(undefined, "", "live-product-gallery-image"), thumbnails),
+        make("div", { class: "live-product-detail-copy" },
+          make("p", { class: "live-product-eyebrow" }, product.category || "Product category"),
+          make("h4", {}, product.name || "Product name"),
+          make("p", {}, product.shortDescription || "Product description"),
+          product.priceLabel ? make("p", { class: "live-product-price" }, product.priceLabel) : null,
+          variants.length ? make("section", {}, make("h5", {}, product.variantLabel || "Product variants"),
+            variants.map((item) => make("article", { class: "live-product-variant-card" }, make("strong", {}, item.name || "Product variant"),
+              Object.entries(item.specifications ?? {}).filter(([, value]) => value !== "" && value !== undefined).map(([key, value]) =>
+                make("span", {}, `${specLabels[key]?.[0] || key}: ${value}${specLabels[key]?.[1] ? ` ${specLabels[key][1]}` : ""}`)),
+              make("span", { class: "live-product-variant-action" }, "Ask about this variant")))) : null,
+          product.isPlaceholder ? make("p", { class: "live-product-pending" }, "Product details pending approval.") :
+            (product.body || "Product details will appear here.").split(/\n\s*\n/).map((paragraph) => make("p", {}, paragraph)),
+          make("div", { class: "live-product-page-actions" },
+            make("span", { class: "live-product-action secondary" }, "Back to Products"),
+            make("span", { class: "live-product-action" }, "Ask about this product")))),
+      make("section", { class: "live-product-facts" }, make("h4", {}, "Documented specifications"),
+        facts.map(([label, value]) => make("div", { class: "live-product-fact" }, make("strong", {}, label || "Specification"), make("span", {}, String(value))))),
+      make("section", { class: "live-product-resources" }, make("h4", {}, "Product resources"),
+        linkedResources.length ? make("ul", {}, linkedResources.map((name) => make("li", {}, name))) :
+          make("p", {}, "Approved documents for this product are pending.")));
+  }
+
+  function render() {
+    cardTab.setAttribute("aria-pressed", String(view === "card"));
+    pageTab.setAttribute("aria-pressed", String(view === "page"));
+    surface.replaceChildren(view === "card" ? card() : page());
+    const productPath = `/products/${product.slug || "product-address"}/`;
+    destination.replaceChildren(...(view === "card"
+      ? [make("strong", {}, "Fixed product button"), make("span", {}, "View product information"),
+        make("span", {}, "Opens"), make("code", {}, productPath),
+        make("p", { class: "small" }, "This route note is for Studio only; the website card shows the button.")]
+      : [make("strong", {}, "Fixed product page buttons"),
+        make("span", {}, "Back to Products → /products/"),
+        make("span", {}, "Ask about this product → /contact/")]));
+  }
+
+  render();
+  const logoPath = imageUrl("/images/mln-mark-transparent.webp");
+  const element = make("aside", { class: "panel product-live-preview", "aria-label": "Private website preview" },
+    make("div", { class: "product-live-preview-heading" },
+      make("div", {}, make("h3", {}, "Website preview"),
+        make("p", { class: "small" }, "Your current edits, shown in MLN’s public website style.")),
+      make("span", { class: "live-preview-private" }, "Private draft")),
+    make("p", { class: "live-preview-explainer" }, "Updates as you type. This preview does not change the public website."),
+    make("div", { class: "live-preview-tabs", role: "group", "aria-label": "Website preview" }, cardTab, pageTab),
+    make("div", { class: "live-website-frame", "data-theme": "dark" },
+      make("header", { class: "live-website-header" },
+        logoPath ? make("img", { class: "live-website-mark", src: logoPath, alt: "", loading: "lazy" }) :
+          make("span", { class: "live-website-mark live-website-mark-fallback", "aria-hidden": "true" }, "M"),
+        make("span", { class: "live-website-name" }, "Modern Life Network Incorporated"),
+        make("span", { class: "live-website-current" }, "Products")),
+      make("div", { class: "live-website-context" },
+        make("span", {}, "MODERN LIFE NETWORK"),
+        make("strong", {}, "Products")),
+      surface),
+    destination);
+  return { element, update: render };
+}
+
+function engine(key, value, schema, title, deleteAction, media = []) {
+  const section = key.includes("/") ? key.split("/")[0] : undefined;
+  const id = key.includes("/") ? key.split("/")[1] : undefined;
+  const hasPublicVersion = Boolean(section && model.base[section].some((item) => item.id === id));
+  const status = model.decisions[key] || (section && !hasPublicVersion ? "draft" : "published");
+  const options = section
+    ? hasPublicVersion ? ["published", "draft", "ready", "withdraw", "archived"] : ["draft", "ready"]
+    : ["published", "draft", "ready"];
+  const choiceLabels = { published: "Keep current website version", draft: "Keep as private draft", ready: "Ready for review",
+    withdraw: "Remove from website after approval", archived: "Archive after approval" };
   const choice = make("select", { id: "publication-choice", onchange: (event) => run(async () => {
     const next = event.target.value;
     if (["withdraw", "archived"].includes(next) && !(await confirmText(next === "withdraw" ? "WITHDRAW" : "ARCHIVE"))) { event.target.value = status; return; }
@@ -161,20 +319,86 @@ function engine(key, value, schema, title) {
     else model.decisions[key] = next;
     changed();
     await save();
-  }) }, options.map((option) => make("option", { value: option, selected: option === status }, stateLabels[option])));
-  return panel(make("h2", {}, title), field("Publication choice", choice), make("div", { class: "section-space" }, editor(value, schema, { change: () => changed(key) })),
-    make("p", { class: "form-note", role: "status", "data-save-state": true }, model.savedAt ? `Saved locally ${dateTime(model.savedAt)}` : "Edits autosave to this workstation."),
-    actions(button("Save draft", () => run(async () => { await save(); message("Draft saved locally."); }), "primary"), link("Preview workspace", "#preview")));
+  }) }, options.map((option) => make("option", { value: option, selected: option === status }, choiceLabels[option])));
+  const live = schema === "products" ? productPreview(value, media) : null;
+  const placement = collectionKeys.includes(schema) ? recordPlacement(value, schema, key, () => live?.update()) : null;
+  const contentEditor = editor(value, schema, { change: () => { changed(key); live?.update(); }, media,
+    categories: collectionKeys.includes(schema) ? [...new Set(model.content[schema].map((item) => item.category).filter(Boolean))] : [],
+    existingSlugs: collectionKeys.includes(schema) ? model.content[schema].filter((item) => item.id !== value.id).map((item) => item.slug) : [] });
+  const saveNote = make("p", { class: "form-note", role: "status", "data-save-state": true }, model.savedAt ? `Saved locally ${dateTime(model.savedAt)}` : "Edits autosave to this workstation.");
+  const saveActions = actions(button("Save draft", () => run(async () => { await save(); message("Draft saved locally."); }), "primary"), link("Preview website", "#preview"),
+    deleteAction ? button("Delete record", () => run(deleteAction), "danger") : null);
+  const guidance = make("p", { class: "hint" }, schema === "products"
+    ? "Product buttons always say “View product information” and open that product’s detail page. These settings are fixed."
+    : "Only records marked Ready for review are included when you apply an update to localhost:3000. Public publishing has a separate approval step.");
+  return panel(make("h2", {}, title), field("Review status", choice),
+    make("p", { class: "small review-status-help" }, "Edits autosave on this workstation. New records start private; choose Ready for review when complete. An item already marked Ready stays ready as you edit."), placement,
+    live ? make("div", { class: "product-edit-layout" }, make("div", { class: "product-edit-fields" }, guidance,
+      make("div", { class: "section-space" }, contentEditor), saveNote, saveActions), live.element) :
+      [guidance, make("div", { class: "section-space" }, contentEditor), saveNote, saveActions]);
+}
+
+async function moveRecord(section, id, direction) {
+  const records = orderedRecords(section);
+  const index = records.findIndex((item) => item.id === id);
+  const targetIndex = index + direction;
+  if (index < 0 || targetIndex < 0 || targetIndex >= records.length) return;
+  if (section === "bulletins" && Boolean(records[index].featured) !== Boolean(records[targetIndex].featured)) return;
+
+  [records[index], records[targetIndex]] = [records[targetIndex], records[index]];
+  for (const [position, item] of records.entries()) {
+    const nextOrder = (position + 1) * 10;
+    if (item.order !== nextOrder) {
+      item.order = nextOrder;
+      changed(`${section}/${item.id}`);
+    }
+  }
+  model.content[section] = records;
+  await save();
+  await show(false);
+  const item = records.find((record) => record.id === id);
+  message(`Moved “${item.name || item.id}” ${direction < 0 ? "up" : "down"}. The affected order is saved privately.`);
+}
+
+function recordPlacement(record, section, key, updatePreview) {
+  const records = orderedRecords(section);
+  const index = records.findIndex((item) => item.id === record.id);
+  const moveUp = make("button", { class: "button", type: "button", disabled: index <= 0 ||
+    (section === "bulletins" && Boolean(records[index - 1].featured) !== Boolean(record.featured)),
+    "aria-label": `Move ${record.title || record.name || "record"} up in the ${displayNames[section]} list`,
+    onclick: () => run(() => moveRecord(section, record.id, -1)) }, "↑ Move up");
+  const moveDown = make("button", { class: "button", type: "button", disabled: index < 0 || index >= records.length - 1 ||
+    (section === "bulletins" && Boolean(records[index + 1].featured) !== Boolean(record.featured)),
+    "aria-label": `Move ${record.title || record.name || "record"} down in the ${displayNames[section]} list`,
+    onclick: () => run(() => moveRecord(section, record.id, 1)) }, "↓ Move down");
+  const spotlight = make("input", { type: "checkbox", checked: Boolean(record.spotlight),
+    "aria-label": "Pin this product to the homepage showcase",
+    onchange: (event) => run(async () => {
+      record.spotlight = event.target.checked;
+      changed(key);
+      updatePreview?.();
+      await save();
+      message(record.spotlight ? "Pinned to the homepage showcase. Saved privately." :
+        "Unpinned from the homepage showcase. Its Products page order is unchanged.");
+    }) });
+  return make("section", { class: "product-placement", "aria-label": `${displayNames[section]} list position` },
+    make("div", {}, make("strong", {}, `Position in ${displayNames[section]}`),
+      make("p", { class: "small" }, `Item ${index + 1} of ${records.length}. Move it up or down in the list.`),
+      make("p", { class: "small" }, section === "bulletins" ? "Featured news stays first; use Move up or Move down within its group." : "This changes the list order after you apply the update.")),
+    make("div", { class: "product-placement-controls" },
+      actions(moveUp, moveDown),
+      section === "products" ? make("label", { class: "field toggle product-spotlight-pin" }, spotlight, "Pin to homepage showcase") : null));
 }
 
 async function workspaceContent(sections) {
   const key = selected[route] || sections[0];
   const library = await api("library");
-  return [heading(names[route], "Edit structured copy and choose when each section is ready for review."), libraryChoices([...library.managed, ...library.existing]),
+  const media = [...library.managed, ...library.existing];
+  return [heading(names[route], "Update your website details. Changes stay private until they are reviewed."), libraryChoices(media),
     make("div", { class: "editor-grid" }, panel(make("h2", {}, "Sections"), sections.map((section) => make("button", {
       class: "record-button", type: "button", "aria-current": section === key ? "true" : undefined,
       onclick: () => run(async () => { await save(); selected[route] = section; await show(false); }),
-    }, displayNames[section]))), engine(key, model.content[key], key, displayNames[key]))];
+    }, displayNames[section]))), engine(key, model.content[key], key, displayNames[key], undefined, media))];
 }
 
 function newId(section, prefix) {
@@ -185,14 +409,19 @@ function newId(section, prefix) {
 }
 
 async function collection(section) {
-  const records = model.content[section];
+  const records = orderedRecords(section);
   const title = displayNames[section];
   const record = records.find((item) => item.id === selected[section]) || records[0];
   const library = await api("library");
+  const media = [...library.managed, ...library.existing];
   async function add(copy) {
     await save();
     const id = newId(section, copy?.id ? `${copy.id.slice(0, 60)}-copy` : `new-${section.slice(0, -1)}`);
     const item = copy ? { ...structuredClone(copy), id, slug: id } : createRow(section, id);
+    if (section === "products") {
+      item.cta = { label: "View product information", href: `/products/${item.slug}` };
+    }
+    item.order = Math.max(0, ...model.content[section].map((record) => Number(record.order ?? 0))) + 10;
     model.content[section].push(item);
     model.decisions[`${section}/${id}`] = "draft";
     selected[section] = id;
@@ -200,59 +429,163 @@ async function collection(section) {
     await save();
     await show(false);
     main.querySelector("[name=name], [name=title]")?.focus();
+    message("New record saved privately. Fill in its details, then choose Ready for review when it is complete.");
   }
-  return [heading(title, "Choose a record to edit. Publication requires a separate release review.", button("New record", () => run(() => add()), "primary"),
+  async function remove() {
+    await save();
+    const label = record.title || record.name || record.id;
+    const key = `${section}/${record.id}`;
+    const publicRecord = model.base[section].some((item) => item.id === record.id);
+    const description = publicRecord
+      ? `Remove “${label}” from the draft? It will be marked for withdrawal; the live website changes only after a separate reviewed release is published.`
+      : `Remove “${label}” from this workstation’s private draft? Any uploaded media remains in the Media library.`;
+    if (await confirmText("DELETE", description) !== "DELETE") return;
+
+    const rows = model.content[section];
+    const originalIndex = rows.findIndex((item) => item.id === record.id);
+    const previousDecision = model.decisions[key];
+    model.content[section] = rows.filter((item) => item.id !== record.id);
+    if (publicRecord) model.decisions[key] = "withdraw";
+    else delete model.decisions[key];
+    selected[section] = model.content[section][0]?.id;
+    changed();
+    try {
+      await save();
+    } catch (error) {
+      model.content[section].splice(originalIndex, 0, record);
+      if (previousDecision === undefined) delete model.decisions[key];
+      else model.decisions[key] = previousDecision;
+      selected[section] = record.id;
+      changed();
+      await show(false);
+      throw error;
+    }
+    await show(false);
+    message(publicRecord
+      ? `“${label}” is marked for withdrawal. Public removal requires release approval.`
+      : `“${label}” was removed from the private draft. Uploaded media was kept.`);
+  }
+  return [heading(title, "Choose a record or create one. Changes stay private until reviewed.", button("New record", () => run(() => add()), "primary"),
     record ? button("Duplicate record", () => run(() => add(record))) : null), libraryChoices([...library.managed, ...library.existing]),
     make("div", { class: "editor-grid" }, panel(make("h2", {}, "Records"), records.length ? records.map((item) => make("button", { class: "record-button", type: "button",
       "aria-current": item === record ? "true" : undefined, onclick: () => run(async () => { await save(); selected[section] = item.id; await show(false); }) },
     item.title || item.name || item.id, make("span", { class: "small" }, stateLabels[model.decisions[`${section}/${item.id}`] || "published"]))) : make("p", { class: "small" }, "No records yet.")),
-    record ? engine(`${section}/${record.id}`, record, section, record.title || record.name || record.id) : panel(make("h2", {}, "No selection"), "Create a record to start editing."))];
+    record ? engine(`${section}/${record.id}`, record, section, record.title || record.name || record.id,
+      ["products", "services", "bulletins"].includes(section) ? remove : undefined, media) : panel(make("h2", {}, "No selection"), "Create a record to start editing."))];
 }
 
 async function overview() {
   const [{ outcomes }, releases] = await Promise.all([api("jobs"), api("releases")]);
-  return [heading("Workspace overview", "Manage MLN showroom content and review operational work from this workstation.", link("Open draft preview", "#preview", "primary")),
-    make("div", { class: "grid metrics" }, collectionKeys.map((key) => make("div", { class: "panel metric" }, make("strong", {}, String(model.content[key].length)), make("a", { href: `#${key}` }, names[key])))),
-    make("div", { class: "section-space" }, grid(panel(make("h2", {}, "Draft workflow"),
-      make("p", {}, `${Object.values(model.decisions).filter((choice) => choice === "ready" || choice === "withdraw" || choice === "archived").length} changes selected for review.`),
-      make("p", { class: "small" }, model.savedAt ? `Last saved ${dateTime(model.savedAt)}` : "No local draft changes have been saved."), link("Review publication", "#publishing")),
-    panel(make("h2", {}, "Latest activity"), releases[0] ? make("p", {}, "Release ", badge(releases[0].state)) : make("p", { class: "small" }, "No release has been prepared."),
-      outcomes[0] ? make("p", { class: "small" }, `${outcomes[0].operation.replaceAll("-", " ")} · ${outcomes[0].state}`) : make("p", { class: "small" }, "Completed operations will appear here."))))];
+  const reviewCount = Object.values(model.decisions).filter((choice) => ["ready", "withdraw", "archived"].includes(choice)).length;
+  const countText = `${reviewCount} ${reviewCount === 1 ? "item" : "items"} marked for review`;
+  return [heading("Dashboard", "A simple routine: edit your content, preview the website, then review your changes.", link("Preview website", "#preview", "primary")),
+    make("div", { class: "grid steps" },
+      panel(make("h2", {}, "1. Edit content"), make("p", { class: "small" }, "Update products, services, news, or downloads. Changes save privately on this workstation."),
+        actions(link("Products", "#products"), link("Services", "#services"), link("News", "#bulletins"))),
+      panel(make("h2", {}, "2. Preview the website"), make("p", { class: "small" }, "Check how your draft looks before anyone approves it."), link("Open preview", "#preview")),
+      panel(make("h2", {}, "3. Review changes"), make("p", { class: "small" }, `${countText}. Editing alone never changes the public website.`), link("Review changes", "#publishing"))),
+    make("details", { class: "disclosure section-space" }, make("summary", {}, "Show content counts and recent activity"),
+      make("div", { class: "grid columns section-space" },
+        panel(make("h2", {}, "Content counts"), make("div", { class: "grid metrics" }, collectionKeys.map((key) => make("div", { class: "metric" },
+          make("strong", {}, String(model.content[key].length)), make("a", { href: `#${key}` }, names[key]))))),
+        panel(make("h2", {}, "Recent activity"), releases[0] ? make("p", {}, "Latest update: ", badge(releases[0].state)) : make("p", { class: "small" }, "No website update has been prepared."),
+          outcomes[0] ? make("p", { class: "small" }, `${outcomes[0].operation.replaceAll("-", " ")} · ${outcomes[0].state}`) : make("p", { class: "small" }, "No recent activity."))))];
 }
 
 async function preview() {
-  const choices = ["/", "/about/", "/products/", "/services/", "/bulletin/", "/contact/", "/resources/", "/search/",
-    ...model.content.products.map((item) => `/products/${item.slug}/`), ...model.content.bulletins.map((item) => `/bulletin/${item.slug}/`),
-    ...model.content.resources.map((item) => `/resources/${item.slug}/`)];
-  const select = make("select", { onchange: (event) => { previewRoute = event.target.value; run(() => show(false)); } }, choices.map((item) => make("option", { value: item, selected: item === previewRoute }, item)));
+  const choices = [["/", "Home page"], ["/about/", "About page"], ["/products/", "Products page"], ["/services/", "Services page"],
+    ["/bulletin/", "News page"], ["/contact/", "Contact page"], ["/resources/", "Downloads page"], ["/search/", "Search page"],
+    ...model.content.products.map((item) => [`/products/${item.slug}/`, `Product: ${item.name || item.slug}`]),
+    ...model.content.bulletins.map((item) => [`/bulletin/${item.slug}/`, `News: ${item.title || item.slug}`]),
+    ...model.content.resources.map((item) => [`/resources/${item.slug}/`, `Download: ${item.title || item.slug}`])];
+  if (!choices.some(([path]) => path === previewRoute)) previewRoute = "/";
+  const select = make("select", { onchange: (event) => { previewRoute = event.target.value; run(() => show(false)); } },
+    choices.map(([path, label]) => make("option", { value: path, selected: path === previewRoute }, label)));
   const frame = await api(`preview?path=${encodeURIComponent(previewRoute)}`).catch(() => null);
-  return [heading("Website preview", "Render the showroom templates in a private browser session."),
-    panel(actions(button("Build draft preview", () => run(() => start("draft-preview")), "primary"), button("Build approved preview", () => run(() => start("approved-preview"))),
-      ...(frame ? [button("Close preview", () => run(() => start("close-preview")))] : [])), jobState(),
-    make("div", { class: "fields" }, field("Page to preview", select), field("Viewport", make("select", { onchange: (event) => { previewPhone = event.target.value === "phone"; document.querySelector("iframe")?.classList.toggle("phone", previewPhone); } },
-      make("option", { value: "desktop", selected: !previewPhone }, "Desktop"), make("option", { value: "phone", selected: previewPhone }, "Mobile")))),
-    frame ? make("iframe", { src: frame.url, title: "Private showroom preview", class: `preview-frame${previewPhone ? " phone" : ""}`, referrerpolicy: "no-referrer" }) : make("p", { class: "small section-space" }, "Build a preview to view the selected page."))];
+  const draftButton = button("Preview my changes", () => run(() => start("draft-preview")), "primary");
+  const approvedButton = button("Preview local approved content", () => run(() => start("approved-preview")));
+  draftButton.disabled = approvedButton.disabled = Boolean(currentJob);
+  return [heading("Preview website", "Build the MLN website from files on this computer and see your Studio edits privately."),
+    panel(make("h2", {}, "1. Build a private preview"),
+      make("p", {}, "Click Preview my changes and wait for the build to finish. Studio uses this computer's website files and opens the result locally on 127.0.0.1. This does not publish anything."),
+      actions(draftButton, approvedButton),
+      make("p", { class: "small section-space" }, "The second button uses the approved content file on this computer. Neither preview connects to Vercel."), jobState(),
+      frame ? make("div", { class: "section-space" }, make("h2", {}, "2. Explore the preview"),
+        make("div", { class: "fields" }, field("Page to view", select), field("Screen size", make("select", { onchange: (event) => { previewPhone = event.target.value === "phone"; document.querySelector("iframe")?.classList.toggle("phone", previewPhone); } },
+          make("option", { value: "desktop", selected: !previewPhone }, "Desktop"), make("option", { value: "phone", selected: previewPhone }, "Mobile")))),
+        make("p", { class: "small section-space" }, "This preview is a snapshot. After more edits, click Preview my changes again to refresh it."),
+        make("a", { class: "button", href: frame.url, target: "_blank", rel: "noopener noreferrer" }, "Open local preview in a new tab"),
+        make("iframe", { src: frame.url, title: "Private showroom preview", class: `preview-frame${previewPhone ? " phone" : ""}`, referrerpolicy: "no-referrer" }),
+        make("div", { class: "section-space" }, button("Close preview", () => run(() => start("close-preview"))))) :
+        make("p", { class: "hint section-space" }, currentJob?.operation?.endsWith("-preview") ? "Building the preview now. This may take a little while." : "No preview is open yet. Click Preview my changes above to begin."))];
 }
 
 async function publishing() {
-  const [releases, settings, schedules, history] = await Promise.all([api("releases"), api("config"), api("schedules"), api("history")]);
+  const [releases, settings, schedules, history, readiness, localReadiness] = await Promise.all([api("releases"), api("config"), api("schedules"), api("history"), api("release-readiness"), api("local-readiness")]);
+  const draftsToReview = collectionKeys.flatMap((section) => model.content[section]
+    .filter((item) => model.decisions[`${section}/${item.id}`] === "draft")
+    .map((item) => make("li", {}, make("a", { href: `#${section}`, onclick: () => { selected[section] = item.id; } },
+      `${item.title || item.name || item.id} · ${names[section]}`))));
+  const localChangeItems = localReadiness.changes.map((change) => {
+    const item = change.id ? model.content[change.section]?.find((record) => record.id === change.id) : undefined;
+    const label = item?.title || item?.name || change.id || names[change.section] || change.section;
+    return make("li", {}, `${change.action}: ${label}`,
+      change.section === "bulletins" && item && change.action !== "withdrawn"
+        ? make("p", { class: "small" }, `Summary: ${item.shortDescription || "(empty)"} · Image: ${item.image?.src || "none attached"}`)
+        : null);
+  });
+  const localValidationErrors = (localReadiness.validationError || "").split("\n").filter(Boolean);
   const confirmJob = (name, command, id) => button(name, () => run(async () => { const confirmation = await confirmText(`${command} ${id}`); if (confirmation) await start(command === "PUBLISH" ? "approve-release" : "deploy", { id, confirmation }); }));
   const prepare = (restoreId) => run(() => start("prepare-release", { restoreId, slugConfirmation: document.querySelector("#slug-consent").checked ? "CHANGE PUBLIC URLS" : "" }));
-  return [heading("Publishing center", "Prepare an isolated export, review the exact Git changes, then approve a revision."),
-    panel(make("h2", {}, "Prepare review"), make("p", {}, `Release base ${settings.releaseRef} · ${settings.siteOrigin} · deployment mode ${settings.deploymentMode}`),
-      make("label", { class: "toggle" }, make("input", { type: "checkbox", id: "slug-consent" }), " I reviewed inbound links for any changed public URLs"),
-      actions(button("Prepare reviewed release", () => prepare(undefined), "primary")), jobState()),
-    make("section", { class: "panel section-space" }, make("h2", {}, "Release history"), releases.length ? releases.map((release) => {
+  const applyLocal = button("Apply ready changes to localhost:3000", () => run(async () => {
+    const selectedChanges = localReadiness.changes.map((change) => {
+      const item = change.id ? model.content[change.section]?.find((record) => record.id === change.id) : undefined;
+      return `${change.action}: ${item?.title || item?.name || change.id || names[change.section] || change.section}`;
+    }).join("; ");
+    const confirmation = await confirmText("APPLY LOCAL WEBSITE",
+      `This will apply ${localReadiness.changeCount} ready change(s) to the local website: ${selectedChanges}. A backup will be saved in .atlas. Nothing is sent online.`);
+    if (confirmation) await start("apply-local", { confirmation });
+  }), "primary");
+  applyLocal.disabled = !localReadiness.canApply || Boolean(currentJob);
+  const blockers = [];
+  if (readiness.baseState !== "matching") blockers.push(readiness.baseState === "different"
+    ? "The draft's approved source differs from the selected Git release base. Your draft is safe. An authorized operator must review the current approved content and record or select a matching committed release base."
+    : "The selected Git release base is unavailable or has changed. An authorized operator must select a verified committed base.");
+  if (!readiness.originReady) blockers.push("The approved HTTPS .com website address has not been configured for releases.");
+  if (!readiness.readyCount) blockers.push("Mark at least one changed item Ready for review before preparing an update.");
+  const prepareButton = button("Prepare changes for review", () => prepare(undefined), "primary");
+  prepareButton.disabled = !readiness.canPrepare;
+  return [heading("Review changes", "Prepare a website update and check it before approval. Editing alone never changes the public website."),
+    panel(make("h2", {}, "Choose what is ready"),
+      make("p", {}, "Open an edited record and set Review status to “Ready for review.” The selector is directly below the record name."),
+      draftsToReview.length ? make("ul", { class: "text-list" }, draftsToReview) : make("p", { class: "small" }, "No content records are currently marked as private drafts.")),
+    panel(make("h2", {}, "Update this computer's website"),
+      make("p", {}, "This applies only items marked Ready for review to the local source file. Your localhost:3000 site will refresh from that file. Studio saves a backup first; nothing is sent online."),
+      currentJob ? make("p", { class: "hint" }, "Wait for the current Studio operation to finish before applying changes.") :
+      !localReadiness.baseMatches ? make("p", { class: "hint" }, "The local approved-content file changed after this draft began. Refresh or reconcile the draft before applying changes.") :
+      localValidationErrors.length ? make("div", { class: "validation-errors", role: "alert" },
+        make("strong", {}, "Complete these fields before applying:"), localValidationErrors.map((error) => make("p", {}, error))) :
+        localReadiness.changeCount ? make("p", { class: "small" }, `${localReadiness.changeCount} ready ${localReadiness.changeCount === 1 ? "change" : "changes"} will be applied.`) :
+          make("p", { class: "small" }, "No ready changes to apply yet. Mark an edited item Ready for review first."),
+      localChangeItems.length ? make("ul", { class: "text-list" }, localChangeItems) : null,
+      actions(applyLocal)),
+    blockers.length ? panel(make("h2", {}, "Before you can prepare an update"), make("ul", { class: "text-list" }, blockers.map((item) => make("li", {}, item))),
+      !readiness.originReady ? link("Open workstation setup", "#config") : null) : null,
+    panel(make("h2", {}, "Prepare an update"), make("p", {}, "Studio will run checks and show you what would change. This step does not publish anything."),
+      detail("Advanced release details", make("p", { class: "small" }, `Base ${settings.releaseRef} · ${settings.siteOrigin} · mode ${settings.deploymentMode}`)),
+      make("label", { class: "toggle" }, make("input", { type: "checkbox", id: "slug-consent" }), " I checked links that may be affected by renamed pages"),
+      actions(prepareButton), jobState()),
+    make("section", { class: "panel section-space" }, make("h2", {}, "Review history"), releases.length ? releases.map((release) => {
       const ready = release.state === "ready" || release.state === "publishing";
       const deployable = release.revision && settings.deploymentMode !== "disabled";
       const plannedTime = make("input", { type: "datetime-local", required: true });
       return make("article", { class: "section-space" }, make("h3", {}, release.id, " ", badge(release.state)), make("p", { class: "small" }, `${dateTime(release.createdAt)} · ${release.revision || release.base}`),
         release.error ? output(release.error) : null, release.files ? detail("Review exact changes", output(`${release.files.join("\n")}\n\n${release.diff || ""}`), release.health ? output(release.health) : null) : null,
         release.provider || release.live ? detail("Deployment evidence", output({ provider: release.provider, live: release.live })) : null,
-        actions(ready ? confirmJob("Approve local revision", "PUBLISH", release.id) : null, deployable ? confirmJob("Deploy approved revision", "DEPLOY", release.id) : null,
-          release.deployment ? button("Check remote and live results", () => run(() => start("observe-release", { id: release.id }))) : null,
-          release.revision ? button("Prepare previous content", () => prepare(release.id)) : null),
-        deployable ? detail("Schedule this exact revision", make("form", { class: "section-space", onsubmit: (event) => {
+        actions(ready ? confirmJob("Approve this update", "PUBLISH", release.id) : null, deployable ? confirmJob("Publish approved update", "DEPLOY", release.id) : null,
+          release.deployment ? button("Check publication status", () => run(() => start("observe-release", { id: release.id }))) : null,
+          release.revision ? button("Prepare a rollback update", () => prepare(release.id)) : null),
+        deployable ? detail("Schedule this update", make("form", { class: "section-space", onsubmit: (event) => {
           event.preventDefault();
           run(async () => {
             const confirmation = await confirmText(`SCHEDULE ${release.id}`);
@@ -260,15 +593,15 @@ async function publishing() {
             await api("schedules", { releaseId: release.id, when: new Date(plannedTime.value).toISOString(), confirmation });
             message("Publication scheduled."); await show(false);
           });
-        } }, field(`Publication time (${Intl.DateTimeFormat().resolvedOptions().timeZone})`, plannedTime),
-        make("button", { class: "button section-space", type: "submit" }, "Authorize schedule"))) : null);
+        } }, field(`When to publish (${Intl.DateTimeFormat().resolvedOptions().timeZone})`, plannedTime),
+        make("button", { class: "button section-space", type: "submit" }, "Schedule update"))) : null);
     }) : make("p", { class: "small" }, "No release history yet.")),
     make("section", { class: "panel section-space" }, make("h2", {}, "Schedules"), schedules.length ? schedules.map((item) => make("div", { class: "list-row" },
       make("span", {}, item.releaseId, " · ", dateTime(item.when), " ", badge(item.state)), item.state === "scheduled" ? button("Cancel schedule", () => run(async () => {
         const confirmation = await confirmText(`CANCEL ${item.id}`);
         if (confirmation) { await api("schedules/cancel", { id: item.id, confirmation }); await show(false); }
       })) : null, item.error ? make("p", { class: "small" }, item.error) : null)) : make("p", { class: "small" }, "No authorized schedules.")),
-    make("section", { class: "panel section-space" }, make("h2", {}, "Source content history"), history.length ? make("ul", { class: "text-list" }, history.map((entry) => make("li", {}, `${entry.revision.slice(0, 10)} · ${entry.subject}`))) : make("p", { class: "small" }, "No committed content revision is present in this checkout."))];
+    make("section", { class: "panel section-space" }, make("h2", {}, "Recent content changes"), history.length ? make("ul", { class: "text-list" }, history.map((entry) => make("li", {}, `${entry.revision.slice(0, 10)} · ${entry.subject}`))) : make("p", { class: "small" }, "No recent content changes are recorded."))];
 }
 
 function valueForm(fields, label, callback) {
@@ -288,7 +621,7 @@ function valueForm(fields, label, callback) {
 
 async function synchronization() {
   const status = await api("sync");
-  return [heading("Draft synchronization", "Use a separate encrypted Git history to move drafts between authorized workstations."), grid(
+  return [heading("Draft sync", "Move private drafts between authorized workstations."), grid(
     panel(make("h2", {}, "Private Git"), make("p", {}, status.configured ? (status.localChanges ? "Local draft changes are awaiting synchronization." : "The saved draft matches the last synchronization.") : "A private bare Git directory must be configured first."),
       status.last ? make("p", { class: "small" }, `${status.last.action} · ${dateTime(status.last.time)} · ${status.last.revision.slice(0, 12)}`) : null,
       status.configured ? button("Check remote changes", () => run(() => start("check-drafts"))) : link("Configure Git directory", "#config"),
@@ -302,7 +635,7 @@ async function synchronization() {
 
 async function diagnostics() {
   const [commands, jobs] = await Promise.all([api("commands"), api("jobs")]);
-  return [heading("Command center", "Run verification and view recorded results from this workstation."), grid(panel(make("h2", {}, "Operations"),
+  return [heading("Checks", "Run a check when you need to troubleshoot or verify this workstation."), grid(panel(make("h2", {}, "Available checks"),
     make("div", { class: "card-list" }, commands.map((item) => button(item.label, () => run(() => start(item.id))))), jobState()),
   panel(make("h2", {}, "Recent results"), jobs.outcomes.length ? jobs.outcomes.map((item) => detail(`${item.operation.replaceAll("-", " ")} · ${item.state}`, make("p", { class: "small" }, `${dateTime(item.startedAt)} · ${item.durationMs ?? 0} ms`),
     output(item.error || item.result || "No recorded output."), item.log ? output(item.log) : null)) : make("p", { class: "small" }, "Run an operation to record a result.")))];
@@ -325,7 +658,15 @@ async function media() {
     }), item.archived ? button("Restore asset", () => run(async () => { await api("media/update", { id: item.id, archived: false }); await show(false); })) : button("Archive asset", () => run(async () => {
       const confirmation = await confirmText("ARCHIVE"); if (!confirmation) return;
       await api("media/update", { id: item.id, archived: true, confirmation }); await show(false);
-    }), "danger")) : null);
+    }), "danger"),
+    item.usedBy?.length ? make("p", { class: "small" }, "Remove this image from all Studio drafts and the local website before deleting the private upload.") :
+      button("Delete private upload", () => run(async () => {
+        const confirmation = await confirmText("DELETE", `Permanently delete “${item.name}” from Studio's private library? This does not delete a separate copy already installed in public source media.`);
+        if (!confirmation) return;
+        await api("media/remove", { id: item.id, confirmation });
+        await show(false);
+        message("Private upload deleted.");
+      }), "danger")) : null);
   });
   const upload = make("form", { onsubmit: (event) => {
     event.preventDefault();
@@ -340,8 +681,8 @@ async function media() {
     });
   } }, make("div", { class: "fields" }, field("Asset to replace", mediaId), field("File", file), field("Alternative text", alt), field("Category", category)),
     make("button", { class: "button primary section-space", type: "submit" }, "Store private media"));
-  return [heading("Media library", "Review file information and usage. Uploads stay private until an approved release references them."), panel(make("h2", {}, "Upload or replace"), upload),
-    make("div", { class: "section-space" }, grid(panel(make("h2", {}, "Private library"), library.managed.length ? rows(library.managed, true) : make("p", { class: "small" }, "No managed uploads yet.")), panel(make("h2", {}, "Public source media"), rows(library.existing, false))))];
+  return [heading("Media library", "Review file information and usage. Uploads stay private until a local website update uses them."), panel(make("h2", {}, "Upload or replace"), upload),
+    make("div", { class: "section-space" }, grid(panel(make("h2", {}, "Private library"), make("p", { class: "small" }, "Files uploaded through Studio. You can delete an unused private upload here."), library.managed.length ? rows(library.managed, true) : make("p", { class: "small" }, "No managed uploads yet.")), panel(make("h2", {}, "Public source media"), make("p", { class: "small" }, "Files already in the website's public folder. Removing a private upload does not remove these copies."), rows(library.existing, false))))];
 }
 
 async function marketing() {
@@ -367,7 +708,7 @@ async function reports() {
 async function backup() {
   const entries = await api("backups");
   const archiveOptions = entries.map((item) => [item.name, item.name]);
-  return [heading("Backup and recovery", "Create a verified encrypted recovery archive or a public-source handover package."), grid(
+  return [heading("Backups", "Create a verified backup of private drafts or a handover of the public website source."), grid(
     panel(make("h2", {}, "Create archive"), valueForm({ kind: { options: [["backup", "Encrypted backup"], ["handover", "Handover package"]] },
       password: { type: "password", label: "Backup passphrase (encrypted backup only)", minlength: 12 }, useConfiguredDestination: { type: "checkbox", label: "Copy to configured backup destination" } }, "Create and verify archive", (values) => start("create-backup", values)), jobState()),
     panel(make("h2", {}, "Available archives"), entries.length ? entries.map((item) => make("div", { class: "list-row" }, make("div", {}, make("span", { class: "row-title" }, item.name), make("span", { class: "small" }, `${dateTime(item.createdAt)} · ${bytes(item.bytes)}`)),
@@ -387,14 +728,14 @@ async function config() {
   const labels = { siteOrigin: "Showroom HTTPS origin", releaseRef: "Local release base", productionBranch: "Publication branch", simulationRemote: "Simulated bare Git directory",
     draftRemote: "Private draft bare Git directory", backupDestination: "Independent backup directory", cloudflareAccount: "Cloudflare account ID", cloudflareProject: "Cloudflare project", analyticsUrl: "Analytics dashboard URL", searchConsoleUrl: "Search Console URL" };
   const fields = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, key === "deploymentMode" ? { value, options: [["disabled", "Disabled"], ["simulated", "Local simulation"], ...(value === "git" ? [["git", "Owner-enabled production Git"]] : [])] } : { label: labels[key], value }]));
-  return [heading("Configuration", "Set the paths and links for this workstation. Credentials are supplied by the operating environment."),
-    panel(make("h2", {}, "Workstation settings"), valueForm(fields, "Save configuration", async (values) => { await api("config", values); message("Configuration saved locally."); }))];
+  return [heading("Workstation setup", "These settings are for an authorized operator. Leave them unchanged unless you know what needs to be configured."),
+    panel(make("h2", {}, "Advanced settings"), valueForm(fields, "Save settings", async (values) => { await api("config", values); message("Settings saved locally."); }))];
 }
 
 function docs() {
   const text = make("pre", { tabindex: 0 }, "Choose a document.");
-  const documents = [["operator", "Operator guide"], ["architecture", "Architecture"], ["recovery", "Backup and recovery"], ["media", "Media library"], ["state", "Execution state"], ["acceptance", "Acceptance matrix"], ["report", "Implementation report"]];
-  return [heading("Documentation"), panel(actions(...documents.map(([id, name]) => button(name, () => run(async () => { text.textContent = (await api(`docs?id=${id}`)).text; text.focus(); })))), text)];
+  const documents = [["manual", "Everyday manual"], ["operator", "Technical operator guide"], ["architecture", "Architecture"], ["recovery", "Backup and recovery"], ["media", "Media library"], ["state", "Execution state"], ["acceptance", "Acceptance matrix"], ["report", "Implementation report"]];
+  return [heading("Guides", "Shortcuts to operating and recovery information."), panel(actions(...documents.map(([id, name]) => button(name, () => run(async () => { text.textContent = (await api(`docs?id=${id}`)).text; text.focus(); })))), text)];
 }
 
 const screens = { overview, preview, publishing, synchronization, diagnostics, media, marketing, reports, backup, config, docs,
@@ -406,7 +747,9 @@ async function show(focus) {
   if (requested === "main") return;
   route = Object.hasOwn(names, requested) ? requested : "overview";
   const version = ++renderId;
-  document.querySelector("#location").textContent = `${Object.keys(groups).find((group) => Object.hasOwn(groups[group], route))} / ${names[route]}`;
+  const group = Object.keys(allGroups).find((name) => Object.hasOwn(allGroups[name], route));
+  document.querySelector("#location").textContent = route === "overview" ? "Start here" : `${group} / ${names[route]}`;
+  navigation.querySelector("[data-nav-more]").open = Object.hasOwn(moreTools, route);
   for (const anchor of navigation.querySelectorAll("a")) {
     if (anchor.getAttribute("href") === `#${route}`) anchor.setAttribute("aria-current", "page");
     else anchor.removeAttribute("aria-current");
@@ -419,12 +762,22 @@ async function show(focus) {
     updateJobStatus();
     if (focus) main.focus();
   } catch (error) {
-    if (version === renderId) { main.replaceChildren(heading(names[route]), panel(make("p", {}, error.message), button("Retry", () => run(() => show(true))))); }
+    if (version === renderId) {
+      const recovery = error.code === "STUDIO_SERVER_MISMATCH"
+        ? make("ol", { class: "text-list" },
+          make("li", {}, "Wait until the editor says “Saved locally.”"),
+          make("li", {}, "Stop the old Studio session with Ctrl+C in its terminal."),
+          make("li", {}, "Run “npm run studio” in D:\\Ramoel\\PORTFOLIO\\MLN."),
+          make("li", {}, "Open the fresh tab launched by Studio; the old tab is tied to the old server."))
+        : button("Retry", () => run(() => show(true)));
+      main.replaceChildren(heading(names[route]), panel(make("p", {}, error.message), recovery));
+    }
   } finally { if (version === renderId) main.setAttribute("aria-busy", "false"); }
 }
 
-navigation.append(...Object.entries(groups).map(([group, pages]) => make("div", { class: "nav-group" }, make("h2", {}, group),
-  Object.entries(pages).map(([target, name]) => make("a", { href: `#${target}` }, name)))));
+const navigationItems = (pages) => make("div", { class: "nav-items" }, Object.entries(pages).map(([target, name]) => make("a", { href: `#${target}` }, name)));
+navigation.append(...Object.entries(groups).map(([group, pages]) => make("div", { class: "nav-group" }, make("h2", {}, group), navigationItems(pages))),
+  make("details", { class: "nav-group nav-more", "data-nav-more": true }, make("summary", {}, "More tools"), navigationItems(moreTools)));
 if (matchMedia("(max-width: 650px)").matches) document.querySelector(".rail-toggle").open = false;
 window.addEventListener("hashchange", () => run(async () => { if (model) { await save(); await show(true); } }));
 window.addEventListener("beforeunload", (event) => { if (generation !== savedGeneration) event.preventDefault(); });

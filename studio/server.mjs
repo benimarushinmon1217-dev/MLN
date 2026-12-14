@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { marketingAsset, campaignUrl } from "./marketing.mjs";
 import { createBackupService } from "./backup.mjs";
 import { createConfig } from "./config.mjs";
-import { AtlasError, cleanLog, lockState, privateState, regularFile, token } from "./core.mjs";
+import { AtlasError, cleanLog, contentPath, lockState, privateState, readJson, regularFile, token } from "./core.mjs";
 import { createDraftStore } from "./drafts.mjs";
 import { freshness, inspectExport, sourceDiagnostics } from "./health.mjs";
 import { createJobs } from "./jobs.mjs";
@@ -20,7 +20,7 @@ import { boundHost, hasCookie, listen, serveFile } from "./static.mjs";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const frontend = fileURLToPath(new URL("./ui/", import.meta.url));
 const staticFiles = new Map([["/", "index.html"], ["/studio.css", "studio.css"], ["/studio.js", "studio.js"], ["/editor.js", "editor.js"]]);
-const documentation = new Map([["operator", "README.md"], ["architecture", "ARCHITECTURE.md"], ["recovery", "RECOVERY.md"],
+const documentation = new Map([["manual", "EVERYDAY_MANUAL.md"], ["operator", "README.md"], ["architecture", "ARCHITECTURE.md"], ["recovery", "RECOVERY.md"],
   ["media", "MEDIA.md"], ["state", "EXECUTION_STATE.md"], ["acceptance", "ACCEPTANCE_MATRIX.md"], ["report", "IMPLEMENTATION_REPORT.md"]]);
 const csp = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' blob: data:", "connect-src 'self'",
   "media-src 'self'", "frame-src http://127.0.0.1:*", "frame-ancestors 'none'", "form-action 'self'", "base-uri 'none'"].join("; ");
@@ -130,6 +130,8 @@ export async function startStudio({ port = 0, ...options } = {}) {
         if (route === "/api/jobs") return send(response, 200, await jobs.list());
         if (route === "/api/config") return send(response, 200, await config.read());
         if (route === "/api/releases") return send(response, 200, await publishing.list());
+        if (route === "/api/release-readiness") return send(response, 200, await publishing.readiness());
+        if (route === "/api/local-readiness") return send(response, 200, await operations.localReadiness());
         if (route === "/api/history") return send(response, 200, await operations.history());
         if (route === "/api/commands") return send(response, 200, operations.available);
         if (route === "/api/sync") return send(response, 200, await sync.status());
@@ -153,7 +155,8 @@ export async function startStudio({ port = 0, ...options } = {}) {
         if (route === "/api/preview") return send(response, 200, { url: publishing.openPreview(url.searchParams.get("path") || "/") });
         if (route === "/api/library") {
           const workspace = await drafts.get();
-          return send(response, 200, { managed: await media.list(workspace.content), existing: await media.listPublic(workspace.content) });
+          const approved = await readJson(path.join(root, contentPath));
+          return send(response, 200, { managed: await media.list(workspace.content, workspace.base, approved), existing: await media.listPublic(workspace.content) });
         }
         if (route === "/api/media-file") {
           const id = url.searchParams.get("id");
@@ -184,6 +187,13 @@ export async function startStudio({ port = 0, ...options } = {}) {
       if (route === "/api/media") return send(response, 201, await mutate(() => media.upload(input, input.existingId)));
       if (route === "/api/media/update") {
         return send(response, 200, await mutate(async () => media.update(input.id, input, (await drafts.get()).content)));
+      }
+      if (route === "/api/media/remove") {
+        return send(response, 200, await mutate(async () => {
+          const workspace = await drafts.get();
+          const approved = await readJson(path.join(root, contentPath));
+          return media.remove(input.id, input.confirmation, workspace.content, workspace.base, approved);
+        }));
       }
       if (route === "/api/campaign") return send(response, 200, { url: campaignUrl(input) });
       if (route === "/api/marketing") {

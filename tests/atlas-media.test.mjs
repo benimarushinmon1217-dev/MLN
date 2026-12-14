@@ -84,6 +84,19 @@ test('media rejects corrupt types and unsafe paths and protects references durin
   assert.equal((await library.referencedFiles(used)).length, 3);
 });
 
+test('private upload deletion requires confirmation and no draft or approved references', async (t) => {
+  const library = createMediaLibrary(await workspace(t));
+  const item = await library.upload(uploadInput(await image()));
+  const draft = { products: [{ image: { src: item.src } }] };
+  const approved = { bulletins: [{ image: { src: item.src } }] };
+  assert.equal((await library.list({}, approved))[0].usedBy.length, 1);
+  await assert.rejects(library.remove(item.id, 'DELETE', draft, approved), /still used/);
+  await assert.rejects(library.remove(item.id, 'DELETE', {}, approved), /still used/);
+  await assert.rejects(library.remove(item.id, 'WRONG', {}, {}), /Type DELETE/);
+  assert.deepEqual(await library.remove(item.id, 'DELETE', {}, {}), { id: item.id, removed: true });
+  assert.deepEqual(await library.list({}, {}), []);
+});
+
 test('isolated publication and Git draft transport include referenced media only', async (t) => {
   const primaryPaths = await workspace(t);
   const library = createMediaLibrary(primaryPaths);

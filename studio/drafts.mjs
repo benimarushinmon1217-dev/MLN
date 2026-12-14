@@ -132,6 +132,7 @@ export function createDraftStore({ root, state }) {
       const currentValue = id ? previous.content[section].find((item) => item.id === id) : previous.content[section];
       const preparedValue = id ? preparedWorkspace.content[section].find((item) => item.id === id) : preparedWorkspace.content[section];
       if (choice === "ready" && decisions[key] === choice && same(currentValue, preparedValue)) delete decisions[key];
+      if (["withdraw", "archived"].includes(choice) && id && !candidate[section]?.some((item) => item.id === id)) delete decisions[key];
     }
     const next = { ...previous, base: candidate, baseDigest: digest(json(candidate)), decisions,
       revision: previous.revision + 1, savedAt: time() };

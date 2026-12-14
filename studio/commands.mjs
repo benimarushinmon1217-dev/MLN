@@ -1,6 +1,6 @@
 import path from "node:path";
-import { AtlasError, buildEnv, command, contentPath, git, npm, readJson } from "./core.mjs";
-import { projection } from "./drafts.mjs";
+import { AtlasError, buildEnv, command, contentPath, digest, git, json, npm, readJson, saveJson, time, token } from "./core.mjs";
+import { projection, summarizeChanges } from "./drafts.mjs";
 import { inspectReferences } from "../src/content/schema.mjs";
 import { assertContent, assertExport, freshness, inspectExport, sourceDiagnostics } from "./health.mjs";
 
@@ -8,6 +8,17 @@ export function commands({ root, state, drafts, config, media, publishing, sync,
   async function runScript(args, hooks, siteOrigin) {
     await npm(root, args, { ...hooks, env: buildEnv(siteOrigin), timeout: 420_000 });
     return { command: `npm ${args.join(" ")}` };
+  }
+
+  async function localReadiness() {
+    const [workspace, approved] = await Promise.all([drafts.get(), drafts.approved()]);
+    const baseMatches = digest(json(approved)) === workspace.baseDigest;
+    const candidate = projection(workspace);
+    const changes = baseMatches ? summarizeChanges(workspace.base, candidate) : [];
+    let validationError = "";
+    try { assertContent(candidate); } catch (error) { validationError = error.message; }
+    return { baseMatches, changeCount: changes.length, changes,
+      validationError, canApply: baseMatches && changes.length > 0 && !validationError };
   }
 
   const commandList = {
@@ -34,6 +45,36 @@ export function commands({ root, state, drafts, config, media, publishing, sync,
     "draft-preview": { label: "Build private draft preview", run: (args, hooks) => publishing.preview({ mode: "draft" }, hooks) },
     "approved-preview": { label: "Build approved static preview", run: (args, hooks) => publishing.preview({ mode: "approved" }, hooks) },
     "close-preview": { label: "Close private preview", run: async () => { await publishing.stopPreview(); return { closed: true }; } },
+    "apply-local": { label: "Apply approved draft to local website", cancelable: false, run: async (args) => {
+      if (args.confirmation !== "APPLY LOCAL WEBSITE") throw new AtlasError("Confirm with APPLY LOCAL WEBSITE to update the current local website files.");
+      const workspace = await drafts.get();
+      const approved = await drafts.approved();
+      if (digest(json(approved)) !== workspace.baseDigest) {
+        throw new AtlasError("The local approved-content file changed since this draft began. Refresh and reconcile the draft before applying it.", 409);
+      }
+      const candidate = projection(workspace);
+      const changes = summarizeChanges(workspace.base, candidate);
+      if (!changes.length) throw new AtlasError("Mark at least one changed item Ready for review before applying it to the local website.");
+      const validation = assertContent(candidate);
+      const mediaFiles = await media.referencedFiles(candidate);
+      const backupName = `approved-before-local-${time().replaceAll(/[^0-9TZ-]/g, "-")}-${token().slice(0, 8)}.json`;
+      await saveJson(path.join(state, "local-source-backups", backupName), { createdAt: time(), content: approved });
+      await media.installReferencedMedia(candidate, root);
+      const sourceFile = path.join(root, contentPath);
+      if (digest(json(await drafts.approved())) !== workspace.baseDigest) {
+        throw new AtlasError("The local approved-content file changed while Studio was preparing the update. Nothing was applied; review the current file and try again.", 409);
+      }
+      await saveJson(sourceFile, candidate);
+      try {
+        await drafts.markPublished(workspace, candidate);
+      } catch (error) {
+        await saveJson(sourceFile, approved);
+        throw error;
+      }
+      return { applied: changes.length, changes, validation, mediaFiles: mediaFiles.length,
+        backup: path.join(".atlas", "local-source-backups", backupName), file: contentPath,
+        message: "Applied to the local website files. If npm run dev is open, Next.js should refresh automatically. No remote website was changed." };
+    } },
     "prepare-release": { label: "Validate and build proposed release", run: (args, hooks) => publishing.prepare(args, hooks) },
     "approve-release": { label: "Record approved Git revision", run: (args, hooks) => publishing.approve(args, hooks), cancelable: false },
     deploy: { label: "Send approved Git revision", run: (args, hooks) => publishing.deploy(args, hooks), cancelable: false },
@@ -70,6 +111,7 @@ export function commands({ root, state, drafts, config, media, publishing, sync,
 
   return {
     available: Object.entries(commandList).filter(([id]) => detached.has(id)).map(([id, operation]) => ({ id, label: operation.label })),
+    localReadiness,
     invoke(operation, args, jobs) {
       if (!Object.hasOwn(commandList, operation)) throw new AtlasError("Unknown Studio operation.", 404);
       const job = commandList[operation];

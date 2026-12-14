@@ -3,6 +3,7 @@ import path from "node:path";
 import { AtlasError, buildEnv, contentPath, digest, git, json, npm, readJson, regularFile, saveJson, secureHttps, shaPattern, time, token } from "./core.mjs";
 import { projection, summarizeChanges } from "./drafts.mjs";
 import { assertContent, assertExport } from "./health.mjs";
+import { resolveSiteBuild } from "../src/lib/site-build.mjs";
 import { acceptFastForward, bareRepository, refValue, transferLocalBranch } from "./local-git.mjs";
 import { serveDirectory } from "./static.mjs";
 
@@ -155,6 +156,31 @@ export function createPublishing({ root, state, drafts, media, config }) {
     return reviews.filter(Boolean).sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   }
 
+  async function readiness() {
+    const workspace = await drafts.get();
+    const settings = await config.read();
+    const last = await readJson(promotion, null);
+    const source = last ? path.join(resolveRelease(last.id), "work") : root;
+    const reference = last ? "refs/heads/atlas-approved" : settings.releaseRef;
+    let baseState = "missing";
+    try {
+      const revision = await committed(source, reference);
+      if (last && revision !== last.revision) baseState = "changed";
+      else {
+        const { stdout } = await git(source, ["show", `${revision}:${contentPath}`]);
+        baseState = digest(json(JSON.parse(stdout))) === workspace.baseDigest ? "matching" : "different";
+      }
+    } catch { /* The selected base is missing or lacks committed approved content. */ }
+    let originReady = false;
+    try {
+      resolveSiteBuild({ MLN_BUILD_MODE: "release", NEXT_PUBLIC_SITE_URL: settings.siteOrigin });
+      originReady = true;
+    } catch { /* A placeholder or non-release origin cannot produce the public build. */ }
+    const readyCount = Object.values(workspace.decisions).filter((choice) => ["ready", "withdraw", "archived"].includes(choice)).length;
+    return { baseState, originReady, readyCount, deploymentMode: settings.deploymentMode,
+      canPrepare: baseState === "matching" && originReady && readyCount > 0 };
+  }
+
   async function stopPreview() {
     await activePreview?.close();
     activePreview = undefined;
@@ -202,7 +228,7 @@ export function createPublishing({ root, state, drafts, media, config }) {
     const committedText = await git(source, ["show", `${revision}:${contentPath}`], { ...hooks, onLog: undefined })
       .catch(() => { throw new AtlasError("The selected Git base needs a committed Atlas approved-content file. Commit and verify the Atlas implementation in an authorized local release base first.", 409); });
     const base = JSON.parse(committedText.stdout);
-    if (digest(json(base)) !== workspace.baseDigest) throw new AtlasError("The approved Git base differs from this draft workspace. Review the differences before preparing a release.", 409);
+    if (digest(json(base)) !== workspace.baseDigest) throw new AtlasError("Your draft is safe, but its approved source differs from the selected Git release base. Have an authorized operator review the source changes and record or select a matching committed base before preparing an update.", 409);
     let candidate = projection(workspace);
     if (restoreId) {
       const prior = await readReview(restoreId);
@@ -357,7 +383,7 @@ export function createPublishing({ root, state, drafts, media, config }) {
     return review;
   }
 
-  return { list, readReview, preview, openPreview, stopPreview, prepare, approve, deploy, observe };
+  return { list, readiness, readReview, preview, openPreview, stopPreview, prepare, approve, deploy, observe };
 }
 
 export async function pagesDeployment(settings, revision, branch, fetcher = fetch) {

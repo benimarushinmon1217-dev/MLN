@@ -120,6 +120,16 @@ function referencesOf(content) {
   return refs;
 }
 
+function referencesOfMany(...contents) {
+  const combined = new Map();
+  for (const content of contents.filter(Boolean)) {
+    for (const [src, owners] of referencesOf(content)) {
+      combined.set(src, [...new Set([...(combined.get(src) ?? []), ...owners])]);
+    }
+  }
+  return combined;
+}
+
 function assertId(id) {
   if (typeof id !== 'string' || !idPattern.test(id)) throw new Error('Invalid private media identifier.');
 }
@@ -287,8 +297,24 @@ export function createMediaLibrary({ root, state }) {
     });
   }
 
-  async function list(content) {
-    const refs = referencesOf(content);
+  async function remove(id, confirmation, ...contents) {
+    return mutate(async () => {
+      if (confirmation !== 'DELETE') throw new Error('Type DELETE to remove a private upload.');
+      const record = await readRecord(id);
+      const usedBy = describe(record, referencesOfMany(...contents)).usedBy;
+      if (usedBy.length) throw new Error(`This file is still used by ${usedBy.join(', ')}. Remove those references and apply the local website update first.`);
+      const folder = path.join(recordsDirectory, id);
+      if (path.relative(recordsDirectory, await realpath(recordsDirectory)) ||
+          path.relative(folder, await realpath(folder)) || !(await lstat(folder)).isDirectory()) {
+        throw new Error('Private media storage cannot be a symbolic link.');
+      }
+      await rm(folder, { recursive: true });
+      return { id, removed: true };
+    });
+  }
+
+  async function list(...contents) {
+    const refs = referencesOfMany(...contents);
     const names = await readdir(recordsDirectory).catch((error) => {
       if (error.code === 'ENOENT') return [];
       throw error;
@@ -372,6 +398,33 @@ export function createMediaLibrary({ root, state }) {
     return files.map((file) => file.src);
   }
 
+  async function installReferencedMedia(content, targetRoot) {
+    const output = path.resolve(targetRoot, 'public', 'media');
+    const files = await referencedFiles(content);
+    await mkdir(output, { recursive: true });
+    if (path.relative(output, await realpath(output)) || (await lstat(output)).isSymbolicLink()) {
+      throw new Error('The local public media directory cannot be a link.');
+    }
+    const installed = [];
+    for (const file of files) {
+      const data = await readFile(file.path);
+      const actual = sha256(data);
+      if (file.sha256 && actual !== file.sha256) throw new Error(`Media integrity check failed for ${file.src}.`);
+      const filename = path.basename(file.src);
+      const destination = path.join(output, filename);
+      if (path.dirname(destination) !== output) throw new Error('Invalid media destination.');
+      try {
+        await writeFile(destination, data, { flag: constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, mode: 0o644 });
+        installed.push(file.src);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+        const existing = await readFile(destination);
+        if (sha256(existing) !== actual) throw new Error(`Local media already exists with different contents: ${file.src}.`);
+      }
+    }
+    return installed;
+  }
+
   async function exportDraftMedia(content) {
     const payload = [];
     const ids = new Set([...referencesOf(content).keys()].map((src) => managedPath.exec(src)?.[1]).filter(Boolean));
@@ -418,7 +471,7 @@ export function createMediaLibrary({ root, state }) {
   }
 
   return {
-    list, listPublic, upload, update, lookup, lookupPublic, approvedOrManaged, referencedFiles, copyReferencedMedia,
+    list, listPublic, upload, update, remove, lookup, lookupPublic, approvedOrManaged, referencedFiles, copyReferencedMedia, installReferencedMedia,
     exportDraftMedia, importDraftMedia,
   };
 }

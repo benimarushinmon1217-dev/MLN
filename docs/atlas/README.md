@@ -1,5 +1,7 @@
 # MLN Content Studio operator guide
 
+For everyday tasks and examples, start with the [everyday manual](EVERYDAY_MANUAL.md). It is also available under **More tools → Guides** in Studio.
+
 ## Start on an authorized workstation
 
 Install Git and Node.js 24. From the MLN checkout, run the following commands.
@@ -18,19 +20,21 @@ Choose a collection or section. Select a record, duplicate it, or start a new dr
 
 Duplicating a record copies its existing metadata as a starting point. Before previewing a duplicate, give it a unique slug, short description and SEO title/description, and remove specifications or relationships that do not apply. The validator intentionally rejects duplicate routes and metadata rather than silently rewriting the source record.
 
-Drafts autosave to the workstation. The **Publication choice** sets which changes will enter a review. Choose **Ready to publish** after editing. An edit to a ready record returns it to a draft until selected again. An archived or withdrawn record is excluded from the candidate only after the operator approves the release. The Command Center lists references to content and media, and the schema blocks broken relationships. In **Website preview**, build the draft or approved view and choose a public route and viewport size. The private preview uses the actual showroom templates and carries a no-index directive.
+Products, Services, and Bulletin records have a **Delete record** action. Studio asks you to type `DELETE`. Removing a private draft deletes it from the local draft. Removing a record in the approved base marks it for withdrawal; the public site changes only after that withdrawal passes a separate release review and is published. This action leaves uploaded files in the Media library, and any references from other records should be reviewed before release.
+
+Drafts autosave to the workstation. Editing any item makes its status **Private draft**. Set **Ready for review** once the edit is complete. Record IDs and category IDs are available under **Record identifiers (advanced)** when needed. A removal or archive affects the public site only after a separate update review and approval. Use **Preview website** to check your draft or the published version. The preview uses the actual showroom templates and carries a no-index directive.
 
 Use the media library to inspect references and copy a media path into the editor. Replacement creates a new immutable asset. Update the relevant records to use the new path and inspect the change in preview. Downloads need a resource record before inclusion in the public build. [Media and collateral guide](MEDIA.md)
 
 ## Synchronize drafts
 
-Set up a separate bare Git repository on an owner-controlled local or mounted private location. The private Git path must remain separate from both the public repository and the deployment target. Open **Synchronization**, check both revisions, and enter the shared transfer passphrase. Git receives an authenticated encrypted capsule containing the draft and the referenced private uploads eligible for transfer. Keep the passphrase in an approved password manager. Concurrent edits stop synchronization until the operator reconciles both copies. Each workstation can keep editing locally during a remote outage. [Backup and recovery guide](RECOVERY.md)
+Draft transfer is an optional advanced workflow. Under **More tools → Draft sync**, an authorized operator can synchronize encrypted drafts between workstations using a separate private Git repository. Keep the transfer passphrase in the approved password manager. Concurrent edits stop synchronization until both copies are reconciled. [Backup and recovery guide](RECOVERY.md)
 
 ## Review and approve a release
 
-1. Confirm the intended content and media, preview the changes, and mark the selected records ready.
-2. In **Configuration**, select the approved local Git base. It must contain the reviewed Atlas templates and approved content file. Start from a committed source revision so unrelated workspace edits cannot enter the release.
-3. Use the **Publishing center** to prepare the candidate with the exact owner-approved HTTPS `.com` origin saved in **Configuration**. A placeholder or local preview origin cannot produce an indexable release. Read the exact content diff, changed media paths, recorded check results, and export digest. If a slug changes, verify inbound links and deliberately acknowledge the URL change. Automated acceptance tests use a unique fixture origin only in a disposable Studio profile; never reuse it for a company release.
+1. Preview the intended content and media, then mark each completed item **Ready for review**.
+2. Under **More tools → Workstation setup**, an authorized operator selects the approved local Git base. It must contain the reviewed templates and approved content, and must start from a committed source revision.
+3. Open **Review changes** and choose **Prepare changes for review**. Read the exact content changes, media, checks, and export summary. Confirm any changed public links. A placeholder or preview address cannot produce an indexable release.
 4. Enter the confirmation displayed by Studio to record the isolated candidate as a recoverable local Git revision. This updates the local Studio base. The primary checkout remains available for unrelated development.
 5. Use a disposable bare Git target in **Local simulation** to exercise the Git stage. For an owner-authorized Cloudflare Pages Git integration, set `deploymentMode` to `git` in the private workstation configuration outside the browser. Confirm the approved HTTPS `.com` origin, intended production branch, HTTPS GitHub origin, and deployment authorization. Use **Deploy approved revision** to send the exact ready commit. A deployment uses normal fast-forward Git acceptance. Turn off unwanted Cloudflare preview builds under Branch Control. [Cloudflare Pages branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 6. Supply a scoped Cloudflare Pages read token through `ATLAS_CF_READ_TOKEN` and set the account and project IDs to check deployment status. Studio matches the commit and branch before checking the live routes. Status is recorded separately for the local Git approval, remote Git acceptance, provider build, and verified live response. [Cloudflare deployment status API](https://developers.cloudflare.com/api/pages/deployments/methods/list/)
@@ -41,4 +45,4 @@ To restore previous approved content, open its completed release and select **Pr
 
 Schedule a specific approved revision with the workstation’s displayed time zone. Review the UTC time and destination. Studio runs a due schedule while open. On an approved Windows workstation, IT can run `npm run studio:schedule` through Task Scheduler from the correct repository and state directory, using the authorized OS account. The runner will skip execution whenever another Studio process owns state. It only processes recorded due schedules and supports retries through Git revision detection. A powered-off workstation cannot run jobs. No remote workflow is enabled by this project.
 
-Run available checks in **Command center**. Use **Marketing** for approved-source collateral, QR codes and campaign URLs. Use **Reports** to download maintenance, management, and coding-agent handovers. The optional Analytics and Search Console links open owner-configured dashboards. Keep credentials in the operating environment or approved credential storage. Do not save passwords in documentation, Git, browser bookmarks, or alongside archives.
+Everyday work is on the Dashboard, Content, Website, and Review links. **More tools** contains optional checks, draft transfer, marketing, reports, backups, workstation setup, and guides. Keep credentials in the operating environment or approved credential storage. Do not save passwords in documentation, Git, browser bookmarks, or alongside archives.
