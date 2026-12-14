@@ -8,24 +8,17 @@
     "paths": { "@/*": ["src/*"] },
     "strict": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "rootDir": ".",
     "outDir": ".test-dist",
+    "allowJs": true,
+    "checkJs": false,
     "types": ["node"]
   },
   "include": [
-    "tests/cms.test.ts",
-    "src/lib/site-origin-core.ts",
-    "src/lib/cms/auth-callback.ts",
-    "src/lib/cms/file-signature.ts",
-    "src/lib/cms/permissions.ts",
-    "src/lib/cms/workflow.ts",
-    "src/lib/cms/content-validation.ts",
-    "src/lib/cms/media-policy.ts",
-    "src/lib/cms/content-api.ts",
-    "src/lib/cms/audit.ts",
-    "src/lib/inquiries/validation.ts",
-    "src/lib/inquiries/form-state.ts",
-    "src/lib/inquiries/handler.ts"
-  ]
+    "tests/static.test.ts",
+    "tests/silva.test.ts",
+    "src/lib/publication-policy.mjs"
+    ]
 }

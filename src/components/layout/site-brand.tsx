@@ -1,14 +1,38 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 
 export function SiteBrand() {
   return (
-    <Link aria-label="Modern Life Network Incorporated home" className="site-brand" href="/">
+    <Link
+      href="/"
+      className="site-brand"
+      transitionTypes={["nav-back"]}
+      onNavigate={(event) => {
+        if (window.location.pathname !== "/") return;
+
+        event.preventDefault();
+        if (window.scrollY === 0) return;
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "instant" : "smooth" });
+      }}
+    >
       <span className="site-brand__logo">
-        <Image alt="" fill priority sizes="(max-width: 40rem) 3.75rem, 5rem" src="/images/mln-mark-transparent.png" />
+        <Image
+          alt=""
+          priority
+          width={160}
+          height={164}
+          src="/images/mln-mark-compact.webp"
+        />
       </span>
-      <span className="site-brand__text">
-        <span className="site-brand__name">Modern Life Network Incorporated</span>
+      <span className="site-brand__wordmark">
+        <span className="site-brand__name">
+          <span className="site-brand__name-line">Modern Life Network</span>
+          <span className="site-brand__name-line">Incorporated</span>
+        </span>
         <span className="site-brand__tagline">We make LIFE easier</span>
       </span>
     </Link>

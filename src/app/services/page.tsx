@@ -1,15 +1,10 @@
-import { ServiceCard } from "@/components/home/service-card";
-import { ButtonLink } from "@/components/ui/button-link";
-import { Container } from "@/components/ui/container";
-import { PageHero } from "@/components/ui/page-hero";
-import { Section } from "@/components/ui/section";
-import { getPublicContentSource } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
+import { getPublicContentSource } from "@/lib/content-source";
+import { ServicesPageContent } from "./services-page-content";
+import { PageTransition } from "@/components/layout/page-transition";
 
-export const revalidate = 60;
-
-export async function generateMetadata() {
-  const content = await getPublicContentSource().getServicesPage();
+export function generateMetadata() {
+  const content = getPublicContentSource().getServicesPage();
 
   return createPageMetadata({
     title: content.hero.title,
@@ -18,41 +13,6 @@ export async function generateMetadata() {
   });
 }
 
-export default async function ServicesPage() {
-  const contentSource = getPublicContentSource();
-  const [content, services] = await Promise.all([
-    contentSource.getServicesPage(),
-    contentSource.getServices(),
-  ]);
-
-  return (
-    <>
-      <PageHero
-        className="page-hero--services"
-        description={content.hero.description}
-        eyebrow={content.hero.eyebrow}
-        title={content.hero.title}
-      />
-      <Section className="content-page-section">
-        <Container>
-          <div className="products-page__notice">{content.notice}</div>
-          <div className="services-grid services-page__grid">
-            {services.map((service) => (
-              <ServiceCard key={service.iconLabel} service={service} />
-            ))}
-          </div>
-        </Container>
-      </Section>
-      <Section className="content-page-cta">
-        <Container className="content-page-cta__inner">
-          <div>
-            <p className="content-label">{content.cta.eyebrow}</p>
-            <h2>{content.cta.title}</h2>
-            <p>{content.cta.description}</p>
-          </div>
-          <ButtonLink href={content.cta.action.href}>{content.cta.action.label}</ButtonLink>
-        </Container>
-      </Section>
-    </>
-  );
+export default function ServicesPage() {
+  return <PageTransition><ServicesPageContent /></PageTransition>;
 }

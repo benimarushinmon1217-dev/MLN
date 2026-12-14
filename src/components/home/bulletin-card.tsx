@@ -4,49 +4,50 @@ import type { BulletinEntry } from "@/types/content";
 
 type BulletinCardProps = {
   entry: BulletinEntry;
+  isFirst?: boolean;
 };
 
-export function BulletinCard({ entry }: BulletinCardProps) {
+export function BulletinCard({ entry, isFirst = false }: BulletinCardProps) {
+  const Title = isFirst ? "h2" : "h3";
+
   return (
-    <article className={`surface-card bulletin-card${entry.featured ? " bulletin-card--featured" : ""}`}>
+    <article className={isFirst ? "bulletin-card bulletin-card--lead" : "bulletin-card"}>
       {entry.image ? (
-        <div className="bulletin-card__image bulletin-card__image--media">
+        <div className="bulletin-card__image-wrapper">
           <Image
             alt={entry.image.alt}
-            className="bulletin-card__image-content"
-            fill
-            sizes="(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 56rem) calc(100vw - 5rem), (max-width: 72rem) calc((100vw - 5rem) / 2), 24rem"
-            unoptimized={entry.image.src.startsWith("/api/media/")}
             src={entry.image.src}
+            fill
+            sizes={isFirst ? "(max-width: 56rem) calc(100vw - 3rem), 48rem" : "(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 56rem) calc(100vw - 5rem), (max-width: 72rem) calc((100vw - 5rem) / 2), 24rem"}
+            className="bulletin-card__image"
           />
         </div>
+      ) : isFirst ? (
+        <div className="bulletin-card__image-wrapper bulletin-card__image-wrapper--editorial" aria-label="Official bulletin imagery pending" role="img">
+          <span aria-hidden="true">MLN</span>
+          <small>Official bulletin imagery pending</small>
+        </div>
       ) : (
-        <div
-          aria-label="Bulletin image placeholder; no official image has been supplied"
-          className="bulletin-card__image bulletin-card__image--placeholder"
-          role="img"
-        >
-          <span>Image pending</span>
+        <div className="bulletin-card__image-wrapper bulletin-card__image-wrapper--placeholder" aria-label="Bulletin image placeholder; no official image has been supplied" role="img">
+          <span>Official bulletin imagery pending</span>
         </div>
       )}
-      <div className="bulletin-card__body">
+      <div className="bulletin-card__content">
         <div className="bulletin-card__meta">
-          <span className="content-label">{entry.category}</span>
-          <span className="bulletin-card__date">{entry.publicationDate}</span>
+          <span className="eyebrow">{entry.category}</span>
+          <time dateTime={entry.publicationDate}>{entry.publicationDate}</time>
         </div>
         {entry.featured ? (
-          <p className="bulletin-card__featured">
-            Featured {entry.isDemo ? "sample" : "post"}
-          </p>
+          <p className="bulletin-card__featured">Featured {entry.isDemo ? "sample" : "post"}</p>
         ) : null}
-        <h3>{entry.title}</h3>
-        <p>{entry.shortDescription}</p>
-        {entry.isDemo ? <span className="bulletin-card__sample">SAMPLE CONTENT</span> : null}
-        {entry.cta ? (
-          <ButtonLink className="bulletin-card__cta" href={entry.cta.href} variant="secondary">
-            {entry.cta.label}
-          </ButtonLink>
+        <Title className="bulletin-card__title">{entry.title}</Title>
+        <p className="bulletin-card__description">{entry.shortDescription}</p>
+        {entry.isDemo ? (
+          <span className="bulletin-card__demo-badge">Sample content</span>
         ) : null}
+        <ButtonLink href={`/bulletin/${entry.slug}/`} variant="secondary" className="bulletin-card__cta" aria-label={`Read ${entry.title}`}>
+          {entry.isDemo ? "View sample" : "Read announcement"}
+        </ButtonLink>
       </div>
     </article>
   );

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "overview",
+    "title": "Company overview",
+    "detail": "Modern Life Network Incorporated · Philippines",
+    "src": "/videos/mln-company-promo.mp4",
+    "poster": "/images/office-location-poster.webp",
+    "orientation": "landscape"
+  },
+  {
+    "id": "feature-01",
+    "title": "MLN Video 01",
+    "detail": "Portrait video · 51 sec",
+    "src": "/videos/mln-video-01-web.mp4",
+    "orientation": "portrait"
+  },
+  {
+    "id": "feature-02",
+    "title": "MLN Video 02",
+    "detail": "Portrait video · 32 sec",
+    "src": "/videos/mln-video-02-web.mp4",
+    "orientation": "portrait"
+  }
+]

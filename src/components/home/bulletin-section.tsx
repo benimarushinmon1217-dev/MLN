@@ -4,42 +4,48 @@ import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { BulletinEmptyState } from "@/components/bulletin/bulletin-empty-state";
 import { getPublicContentSource } from "@/lib/content-source";
+import { selectFeatured } from "@/lib/atlas-content";
 import { BulletinCard } from "./bulletin-card";
+import { Reveal } from "@/components/ui/reveal";
 
-export async function BulletinSection() {
+export function BulletinSection() {
   const contentSource = getPublicContentSource();
-  const [homepage, entries] = await Promise.all([
-    contentSource.getHomepage(),
-    contentSource.getBulletins(),
-  ]);
+  const homepage = contentSource.getHomepage();
+  const entries = contentSource.getBulletins();
   const sectionContent = homepage.bulletin;
-  const homepageBulletins = entries.slice(0, 3);
+  const homepageBulletins = selectFeatured(entries, homepage.featuredBulletinIds, entries.slice(0, 3));
 
   return (
-    <StaticSection className="bulletin-section" id="bulletin-board">
+    <StaticSection id="bulletin-board" className="home-bulletin-section light-section" kinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "right" }}>
       <Container>
-        <div className="bulletin-section__heading">
+        <Reveal direction="up">
           <SectionHeading
             description={sectionContent.description}
             eyebrow={sectionContent.eyebrow}
             title={sectionContent.title}
           />
-        </div>
+        </Reveal>
         {homepageBulletins.length > 0 ? (
           <>
-            <div className="bulletin-grid" id="latest-updates">
-              {homepageBulletins.map((entry) => (
-                <BulletinCard entry={entry} key={entry.slug} />
-              ))}
-            </div>
-            <div className="bulletin-section__footer">
-              <ButtonLink href={sectionContent.viewAll.href} variant="secondary">
-                {sectionContent.viewAll.label}
-              </ButtonLink>
-            </div>
+            <Reveal stagger direction="up">
+              <div className="showroom-home-bulletins">
+                {homepageBulletins.map((entry, index) => (
+                  <BulletinCard entry={entry} key={entry.slug} isFirst={index === 0} />
+                ))}
+              </div>
+            </Reveal>
+            <Reveal direction="up">
+              <div className="home-section-action">
+                <ButtonLink href={sectionContent.viewAll.href} variant="secondary" size="large">
+                  {sectionContent.viewAll.label}
+                </ButtonLink>
+              </div>
+            </Reveal>
           </>
         ) : (
-          <BulletinEmptyState />
+          <Reveal direction="up">
+            <BulletinEmptyState />
+          </Reveal>
         )}
       </Container>
     </StaticSection>

@@ -1,0 +1,30 @@
+# SILVA marketing and release readiness
+
+## Stable destinations and campaign compatibility
+
+- Use `/about/` for the corporate profile, `/products/` and its category anchors for the product overview, and `/products/<slug>/` for product families. Variant deep links use `#variant-<id>`. Their product page is the canonical destination.
+- Use `/resources/<public-slug>/` for a published document or approved printable resource and `/bulletin/<slug>/` for an approved announcement. Printed QR destinations should use the detail page rather than the raw download URL so the resource can show its revision, format and related content.
+- ATLAS supplies stable content IDs and the existing administrative campaign URL, QR and collateral workflows. A URL used outside the site should have its route ownership and redirect plan confirmed before printing. Serve the redirect explicitly from the host if a published slug changes. Verify each print-ready QR code from a physical proof and test its final redirect at the approved origin.
+- Campaign parameters use `utm_source`, `utm_medium`, `utm_campaign`, and optionally `utm_term` or `utm_content`. Keep personal data out of all campaign parameters. The export ignores these parameters when resolving static files and metadata. Share actions generate URLs from the current route or validated product selections.
+
+## Analytics evaluation
+
+- Cloudflare Web Analytics is a credible optional baseline for page views, paths, traffic sources and real-user performance. It uses a client-side JavaScript beacon. Cloudflare documents six months of history and omits query strings, so the service cannot report UTM attribution or custom events. It offers up to 10 sites when they are outside Cloudflare proxying and zero snippet-injection rules on the Free plan. A Pages-specific setup is available. [Analytics overview](https://developers.cloudflare.com/web-analytics/about/), [provider limits](https://developers.cloudflare.com/web-analytics/limits/), [data and UTM support](https://developers.cloudflare.com/web-analytics/faq/), [Pages setup](https://developers.cloudflare.com/pages/how-to/web-analytics/)
+- Analytics remains deferred. The delivered export includes zero analytics scripts or calls. The beacon's performance impact cannot be measured until the company chooses a setup. The company privacy owner can review the intended data flows, retention, notice, and how consent applies to the chosen lawful basis before approval. [Philippine National Privacy Commission Data Privacy Act](https://privacy.gov.ph/Data-Privacy-Act/), [NPC consent guidelines](https://privacy.gov.ph/wp-content/uploads/2023/11/NPC-Circular-No.-2023-04_Guidelines-on-Consent_07Nov2023.pdf)
+
+## Search Console after authorization
+
+1. Have the authorized website owner add either the company Domain property or the exact production HTTPS URL-prefix property. Match the approved canonical origin. [Add a property](https://support.google.com/webmasters/answer/34592?hl=en)
+2. For a Domain property, add the provided DNS TXT record after DNS authorization. For a URL-prefix property, the owner can approve the provided HTML file for the public root and add its exact filename to the public-file allow-list, or approve a homepage tag through `rootMetadata.verification.google`. Verify the result in Search Console and retain the approved verification record. [Verify ownership](https://support.google.com/webmasters/answer/9008080?hl=en)
+3. Browse `/robots.txt` and `/sitemap.xml` on the production origin. Verify HTTPS responses, canonical URLs and the sitemap targets with fresh unauthenticated requests. Submit `/sitemap.xml` in the Sitemaps report and check successful parsing. Use URL Inspection to verify representative pages and canonical selection after indexing. [Sitemaps report](https://support.google.com/webmasters/answer/7451001?hl=en), [URL Inspection](https://support.google.com/webmasters/answer/12482179)
+
+## Cost and maintenance
+
+- Use Next.js build-time rendering, the approved snapshot, local asset processing and a static file host. No runtime server, database, accounts, custom forms, paid search, paid image service, payment processing, analytics or external identity service was introduced by SILVA. Domain renewal remains the recurring budget item under the current assumptions. The project budget target is PHP 90,000.
+- Cloudflare documents a 25 MiB maximum per asset, 20,000 files and 500 monthly builds on Pages Free. Requests for static assets are free and unlimited under current terms. The build checks the caps. Company ownership, plan and domain renewal price remain release decisions. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/), [static asset pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+- Keep source video and artwork. Use the smaller web derivatives already referenced by the site. Video loading occurs on customer interaction. Run the topology, file limits, and preview browser checks again after adding media or public documents. Changes to publication dates, expiry, canonical paths, resource versions or content require a rebuild.
+
+## English, Filipino and offline decisions
+
+- English remains the single public language. The shared approved settings validate a draft Filipino record's locale, source route, text and revision. Activation requires coherent `/fil/` URLs, verified translations of UI and content, reciprocal language alternates, suitable canonicals, `lang="fil"`, a keyboard-accessible language selector and duplicate-route checks. No partial Filipino language experience is exposed.
+- A service worker and install manifest were deferred. Locally saved selections preserve product references in the browser while customer discovery benefits from current revisions and approved guidance. Caching technical files would require visible version and offline delivery rules, a safe update and invalidation flow, and separate storage limits for media. Customers can save approved printable pages and files individually for later reference.

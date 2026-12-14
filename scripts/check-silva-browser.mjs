@@ -1,0 +1,316 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright-core";
+
+const origin = process.env.MLN_QA_ORIGIN ?? "http://127.0.0.1:4173";
+assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(origin), "Use a loopback static preview for verification.");
+const fixture = process.env.MLN_QA_FIXTURE === "1";
+const evidence = process.env.MLN_QA_EVIDENCE;
+if (evidence) mkdirSync(evidence, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
+const routes = ["/", "/about/", "/products/", "/products/electric-current-correctors/", "/products/cardiovolt-food-supplement/",
+  "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/resources/", "/services/", "/bulletin/", "/contact/"];
+const viewports = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
+const overflows = [];
+const axeResults = [];
+const interactionChecks = [];
+const issues = [];
+const axeSource = readFileSync(join(process.cwd(), "node_modules", "axe-core", "axe.min.js"), "utf8");
+
+function record(name, action) {
+  return Promise.resolve().then(action).then(() => interactionChecks.push(name)).catch((error) => {
+    issues.push({ check: name, message: error.message });
+  });
+}
+
+async function open(page, path) {
+  const response = await page.goto(origin + path, { waitUntil: "load" });
+  assert.equal(response?.status(), 200, path);
+  await page.locator("main h1").first().waitFor({ state: "visible" });
+  if (await page.evaluate(() => document.fonts.status === "loading")) await page.evaluate(() => document.fonts.ready);
+  return response;
+}
+
+async function checkText(locator, expected) {
+  await locator.filter({ hasText: expected }).first().waitFor({ state: "visible" });
+}
+
+try {
+  if (!fixture) {
+    for (const colorScheme of ["light", "dark"]) {
+      const context = await browser.newContext({ colorScheme, reducedMotion: "reduce" });
+      const pages = await Promise.all(Array.from({ length: 3 }, () => context.newPage()));
+      const jobs = viewports.flatMap((width) => routes.map((path) => ({ width, path })));
+      await Promise.all(pages.map(async (page, index) => {
+        for (const { width, path } of jobs.filter((_, at) => at % pages.length === index)) {
+          await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+          await open(page, path);
+          await page.waitForFunction((theme) => document.documentElement.dataset.theme === theme, colorScheme);
+          const dimensions = await page.evaluate(() => {
+            const headerEnd = document.querySelector(".site-header__actions")?.getBoundingClientRect().right ?? 0;
+            return { width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, headerEnd };
+          });
+          if (dimensions.scroll > dimensions.width + 1 || dimensions.headerEnd > dimensions.width + 1) overflows.push({ path, width, colorScheme, ...dimensions });
+          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/"].includes(path)) ||
+            (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/"].includes(path)))) {
+            await page.waitForFunction(() => [...document.images].filter((image) => {
+              const rect = image.getBoundingClientRect();
+              return rect.top < innerHeight && rect.bottom > 0;
+            }).every((image) => image.complete && image.naturalWidth > 0), null, { timeout: 10000 });
+            await page.screenshot({ path: join(evidence, `${path === "/" ? "home" : path.split("/").filter(Boolean).join("-")}-${width}-${colorScheme}.png`), animations: "disabled" });
+          }
+        }
+      }));
+      await context.close();
+    }
+  }
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", colorScheme: "light" });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  const page = await context.newPage();
+  page.setDefaultTimeout(6500);
+  const id = "product-voltshield";
+  const lamp = `${id}~60-uf`;
+  const params = (values) => new URLSearchParams({ items: values.join(",") });
+
+  if (fixture) {
+    await record("approved resources, filters, real download and printable shared facts", async () => {
+      await open(page, "/resources/");
+      await page.getByRole("searchbox", { name: "Search resources" }).fill("QA file");
+      await checkText(page.getByRole("status"), "1 resource");
+      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download QA file" }).click()]);
+      assert.equal(download.suggestedFilename(), "silva-test-file.pdf");
+      assert.equal(await download.failure(), null);
+      await page.getByRole("link", { name: "QA file", exact: true }).click();
+      await page.getByRole("link", { name: /Preview PDF/ }).waitFor();
+      await checkText(page.getByRole("main"), "v1");
+      await open(page, "/resources/qa-technical-print/");
+      await checkText(page.getByRole("main"), "60 µF");
+      await page.getByRole("button", { name: "Print or save as PDF" }).waitFor();
+      const pdf = await page.pdf({ format: "A4" });
+      assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    });
+    await record("published bulletin, references, filters, social cards and Atom", async () => {
+      await open(page, "/bulletin/");
+      await page.getByRole("searchbox", { name: "Search announcements" }).fill("QA bulletin");
+      await checkText(page.getByRole("main"), "Showing 1 of 1");
+      await page.getByRole("link", { name: /Read QA bulletin/ }).click();
+      await page.getByRole("heading", { name: "QA bulletin" }).waitFor();
+      await page.getByRole("link", { name: "QA file" }).waitFor();
+      await page.getByRole("button", { name: "Copy link" }).waitFor();
+      const feed = await (await page.request.get(`${origin}/feed.xml`)).text();
+      const parsed = await page.evaluate((xml) => {
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        return { error: !!doc.querySelector("parsererror"), items: [...doc.querySelectorAll("entry id")].map((item) => item.textContent) };
+      }, feed);
+      assert.equal(parsed.error, false);
+      assert.ok(parsed.items[0].endsWith("/bulletin/qa-bulletin/"));
+      for (const path of ["/social/bulletin--qa-bulletin.png", "/social/resources--qa-public-file.png"]) {
+        const response = await page.request.get(origin + path);
+        assert.equal(response.status(), 200);
+        assert.equal((await response.body()).subarray(1, 4).toString(), "PNG");
+      }
+      for (const path of ["/bulletin/qa-draft/", "/downloads/silva-test-private.pdf"]) {
+        assert.equal((await page.request.get(origin + path)).status(), 404);
+      }
+    });
+    await record("verified contact links and approved finder rules", async () => {
+      await open(page, `/contact/?${params([lamp])}`);
+      const email = await page.getByRole("link", { name: /Test email/ }).getAttribute("href");
+      assert.match(new URL(email).searchParams.get("subject"), /60 µF/);
+      await open(page, "/products/finder/?guide=qa-rule");
+      await checkText(page.getByRole("status"), "1 match");
+      await checkText(page.getByRole("main"), "QA deterministic criteria");
+    });
+  } else {
+    await record("theme switch persists and the homepage uses the responsive product asset", async () => {
+      await open(page, "/");
+      await page.waitForFunction(() => {
+        const current = document.querySelector(".hero-product-stage__image")?.currentSrc ?? "";
+        return current.endsWith("/images/voltshield-front-face-mobile.avif") ||
+          current.endsWith("/images/voltshield-front-face-mobile.webp");
+      });
+      const theme = page.getByRole("button", { name: "Toggle color theme" });
+      await theme.click();
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await open(page, "/products/");
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+      await theme.click();
+      await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+      await page.evaluate(() => localStorage.removeItem("mln-theme"));
+    });
+    await record("search keyboard, ranking and empty state", async () => {
+      await open(page, "/search/");
+      const input = page.getByRole("searchbox", { name: "Search the showroom" });
+      await input.fill("60μF");
+      await input.press("Enter");
+      const first = page.getByRole("main").locator(".silva-list h2 a").first();
+      assert.equal(await first.getAttribute("href"), "/products/electric-current-correctors/#variant-60-uf");
+      assert.match(new URL(page.url()).search, /q=/);
+      await page.getByLabel("Result type").selectOption("Service");
+      await checkText(page.getByRole("status"), "No results");
+    });
+    await record("touch navigation opens and Escape restores focus", async () => {
+      await open(page, "/products/");
+      const menu = page.locator("button[aria-controls='mobile-primary-navigation']");
+      await menu.click();
+      await page.getByRole("navigation", { name: "Mobile primary navigation" }).waitFor();
+      await page.keyboard.press("Escape");
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      assert.equal(await menu.evaluate((target) => document.activeElement === target), true);
+    });
+    await record("finder filters and malformed inputs", async () => {
+      await open(page, "/products/finder/?capacitance=broken");
+      await checkText(page.getByRole("status"), "Unavailable filters");
+      await page.getByLabel("Documented capacitance").selectOption("60");
+      await checkText(page.getByRole("status"), "1 match");
+      await page.getByLabel("Category", { exact: true }).selectOption("food-supplement");
+      await checkText(page.getByRole("status"), "No products match");
+      await page.getByRole("button", { name: "Reset filters" }).click();
+      await checkText(page.getByRole("status"), "3 matches");
+    });
+    await record("comparison selection, mobile missing data and copied URL", async () => {
+      await open(page, "/products/compare/");
+      await page.getByRole("checkbox", { name: /60 µF/ }).uncheck();
+      await checkText(page.locator(".silva-compare-mobile").first(), "Awaiting MLN confirmation");
+      await page.getByRole("button", { name: "Copy link" }).click();
+      await checkText(page.getByRole("status"), "Copied.");
+      const copy = await page.evaluate(() => navigator.clipboard.readText());
+      assert.match(copy, /products\/compare\/\?items=/);
+      assert.ok(!new URL(copy).searchParams.get("items").includes("60-uf"));
+      await open(page, `/products/compare/?${params([lamp, "obsolete"])}`);
+      await checkText(page.getByRole("status"), "Some selections are unavailable");
+    });
+    await record("browser-local shortlist add, persist, remove, clear and shared selection", async () => {
+      await open(page, "/products/electric-current-correctors/");
+      await page.getByRole("button", { name: "Save to shortlist: VoltShield capacitor-based products", exact: true }).click();
+      await page.getByRole("button", { name: /Save to shortlist:.*60 µF/ }).click();
+      await open(page, "/products/shortlist/");
+      await checkText(page.getByRole("status"), "2 items");
+      await page.reload();
+      await checkText(page.getByRole("status"), "2 items");
+      await page.getByRole("button", { name: /Remove.*60 µF/ }).click();
+      await checkText(page.getByRole("status"), "1 item");
+      await page.getByRole("button", { name: "Clear shortlist" }).click();
+      await checkText(page.getByRole("status"), "Your shortlist is empty");
+      await open(page, `/products/shortlist/?${params([lamp, "obsolete"])}`);
+      await checkText(page.getByRole("status"), "Some items from this link are unavailable");
+      await checkText(page.getByRole("main"), "60 µF");
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("mln-shortlist-v1"))), []);
+      await page.evaluate(() => localStorage.setItem("mln-shortlist-v1", '[malformed'));
+      await open(page, "/products/shortlist/");
+      await checkText(page.getByRole("status"), "Your shortlist is empty");
+    });
+    await record("gallery keyboard, zoom, Escape and focus restoration", async () => {
+      await open(page, "/products/electric-current-correctors/");
+      const trigger = page.getByRole("button", { name: "Explore images" });
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await dialog.waitFor();
+      await page.keyboard.press("ArrowRight");
+      await checkText(dialog, "Image 2 of 2");
+      await dialog.getByRole("button", { name: "Zoom in" }).click();
+      assert.equal(await dialog.getByRole("button", { name: "Fit image" }).getAttribute("aria-pressed"), "true");
+      if (evidence) await page.screenshot({ path: join(evidence, "gallery-390-light.png") });
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      assert.equal(await trigger.evaluate((target) => document.activeElement === target), true);
+    });
+    await record("contact references, copy and unauthorized channels excluded", async () => {
+      await open(page, `/contact/?${params([lamp])}`);
+      await checkText(page.getByRole("main"), "60 µF");
+      await page.getByRole("button", { name: "Copy product summary" }).click();
+      await checkText(page.getByRole("status"), "Copied.");
+      assert.match(await page.evaluate(() => navigator.clipboard.readText()), /variant-60-uf/);
+      assert.equal(await page.locator("main a[href*='facebook.com'], main a[href^='mailto:'], main a[href^='tel:']").count(), 0);
+    });
+    await record("share API payload and manual clipboard fallback", async () => {
+      await context.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { configurable: true, value: async (value) => { window.silvaShare = value; } });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("Test clipboard denied"); } } });
+      });
+      await open(page, "/products/cardiovolt-food-supplement/?utm_source=fixture");
+      await page.getByRole("button", { name: "Share", exact: true }).click();
+      assert.equal(await page.evaluate(() => window.silvaShare.url), `${origin}/products/cardiovolt-food-supplement/`);
+      await page.getByRole("button", { name: "Copy link" }).click();
+      const manual = page.getByRole("textbox", { name: "Text to copy" });
+      assert.equal(await manual.inputValue(), `${origin}/products/cardiovolt-food-supplement/`);
+    });
+    await record("gallery touch swipe changes the image", async () => {
+      const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      try {
+        const touchPage = await touch.newPage();
+        await open(touchPage, "/products/electric-current-correctors/");
+        await touchPage.getByRole("button", { name: "Explore images" }).tap();
+        await touchPage.locator(".silva-gallery-stage").evaluate((target) => {
+          for (const [type, x] of [["touchstart", 250], ["touchend", 100]]) {
+            target.dispatchEvent(new TouchEvent(type, { bubbles: true, changedTouches: [new Touch({ identifier: 1, target, clientX: x, clientY: 270 })] }));
+          }
+        });
+        await checkText(touchPage.getByRole("dialog"), "Image 2 of 2");
+      } finally { await touch.close(); }
+    });
+    for (const reducedMotion of ["reduce", "no-preference"]) await record(`logo rewind with ${reducedMotion}`, async () => {
+      await page.emulateMedia({ reducedMotion });
+      await open(page, "/");
+      await page.evaluate(() => { window.silvaPageMarker = "same document"; window.scrollTo({ top: 1500, behavior: "instant" }); });
+      await page.waitForFunction(() => window.scrollY >= 1000);
+      await page.locator(".site-brand").click();
+      await page.waitForFunction(() => window.scrollY <= 1);
+      assert.equal(await page.evaluate(() => window.silvaPageMarker), "same document");
+      await open(page, "/about/");
+      await page.locator(".site-brand").click();
+      await page.waitForURL(`${origin}/`);
+    });
+    await record("static files, missing routes and UTM destination", async () => {
+      const response = await open(page, "/products/electric-current-correctors/?utm_source=print&utm_medium=qr&utm_campaign=showroom");
+      assert.match(await response.text(), /VoltShield/);
+      assert.ok(!((await page.locator("link[rel='canonical']").getAttribute("href", { timeout: 500 }).catch(() => "")) ?? "").includes("utm_"));
+      const index = await (await page.request.get(`${origin}/search-index.json`)).json();
+      assert.equal(index.entries.filter(({ kind }) => kind === "Variant").length, 3);
+      assert.equal(index.entries.some(({ kind }) => kind === "Announcement" || kind === "Resource"), false);
+      for (const path of ["/missing/", "/bulletin/mln-announces-voltshield-product-line/", "/resources/_unpublished/", "/images/sec-certificate.jpg", "/admin/"]) {
+        assert.equal((await page.request.get(origin + path)).status(), 404, path);
+      }
+      const card = await page.request.get(`${origin}/social/products--electric-current-correctors.png`);
+      assert.equal(card.status(), 200);
+      assert.equal((await card.body()).subarray(1, 4).toString(), "PNG");
+    });
+    await record("essential pages remain readable without JavaScript", async () => {
+      const withoutJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+      try {
+        const noJsPage = await withoutJs.newPage();
+        for (const [path, copy] of [["/products/", "Product finder"], ["/products/electric-current-correctors/", "120 µF"],
+          ["/products/compare/", "Awaiting MLN confirmation"], ["/products/finder/", "VoltShield"], ["/resources/", "resources are pending"],
+          ["/search/", "Browse site sections"], ["/contact/", "Corporate office"]]) {
+          await open(noJsPage, path);
+          const html = await noJsPage.locator("main").innerHTML();
+          assert.ok(html.includes(copy), `${path} missing ${copy}`);
+        }
+      } finally { await withoutJs.close(); }
+    });
+
+    for (const theme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      for (const path of ["/search/", "/products/compare/", "/products/finder/", "/products/shortlist/", "/resources/", "/contact/", "/bulletin/", "/products/electric-current-correctors/"]) {
+        await open(page, path);
+        await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme);
+        await page.evaluate(axeSource);
+        const violations = await page.evaluate(async () => (await window.axe.run(document.querySelector("main"), {
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+        })).violations.map(({ id, impact, nodes }) => ({ id, impact, nodes: nodes.map(({ target }) => target) })));
+        axeResults.push({ theme, path, violations });
+      }
+    }
+  }
+  await context.close();
+} finally {
+  await browser.close();
+}
+
+const result = { responsiveChecks: fixture ? 0 : viewports.length * routes.length * 2, overflows, interactionChecks, issues, axeResults };
+if (evidence) writeFileSync(join(evidence, fixture ? "fixture-browser.json" : "browser-report.json"), JSON.stringify(result, null, 2));
+console.log(JSON.stringify({ ...result, axeResults: axeResults.filter(({ violations }) => violations.length) }, null, 2));
+if (overflows.length || issues.length || axeResults.some(({ violations }) => violations.length)) process.exitCode = 1;

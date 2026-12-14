@@ -1,20 +1,19 @@
 import type { ComponentPropsWithoutRef } from "react";
-import * as motion from "motion/react-client";
+import { KineticGeometry, type KineticGeometryProps } from "@/components/ui/kinetic-geometry";
 
-type SectionProps = ComponentPropsWithoutRef<typeof motion.section> & {
+type SectionProps = ComponentPropsWithoutRef<"section"> & {
   compact?: boolean;
+  kinetic?: KineticGeometryProps;
 };
 
-export function Section({ className = "", compact = false, ...props }: SectionProps) {
+export function Section({ className = "", compact = false, kinetic, children, ...props }: SectionProps) {
   const spacingClass = compact ? "section section--compact" : "section";
+  const kineticClass = kinetic ? "apex-kinetic-section" : "";
+
   return (
-    <motion.section
-      className={`${spacingClass} ${className}`.trim()}
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      {...props}
-    />
+    <section className={(spacingClass + " " + kineticClass + " " + className).trim()} {...props}>
+      {kinetic ? <KineticGeometry {...kinetic} /> : null}
+      {children}
+    </section>
   );
 }

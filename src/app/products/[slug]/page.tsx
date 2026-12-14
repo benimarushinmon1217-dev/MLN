@@ -1,34 +1,41 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button-link";
+import { ApprovedImage } from "@/components/content/approved-image";
 import { Container } from "@/components/ui/container";
-import { PageHero } from "@/components/ui/page-hero";
 import { Section } from "@/components/ui/section";
-import { getPublicContentSource } from "@/lib/content-source";
-import { createPageMetadata } from "@/lib/metadata";
-
-export const revalidate = 60;
+import { getProductDiscovery, getPublicContentSource, getPublicResources } from "@/lib/content-source";
+import { createPageMetadata, getPublicSiteUrl, isPublicIndexDisabled } from "@/lib/metadata";
+import { JsonLd } from "@/components/content/json-ld";
+import { PageTransition } from "@/components/layout/page-transition";
+import { KineticGeometry } from "@/components/ui/kinetic-geometry";
+import { ProductGallery } from "@/components/silva/product-gallery";
+import { ShortlistButton } from "@/components/silva/shortlist-button";
+import { ShareActions } from "@/components/silva/share-actions";
+import { detailParams } from "@/lib/publication";
+import { breadcrumbs } from "@/lib/structured-data";
+import { formatSpecification, missingSpecification, productHref, selectionHref, specificationFields } from "@/lib/product-discovery";
 
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-async function findProduct(slug: string) {
-  const products = await getPublicContentSource().getProducts();
+function findProduct(slug: string) {
+  const products = getPublicContentSource().getProducts();
   return products.find((product) => product.slug === slug);
 }
 
-export async function generateStaticParams() {
-  const products = await getPublicContentSource().getProducts();
-  return products.map(({ slug }) => ({ slug }));
+export function generateStaticParams() {
+  const products = getPublicContentSource().getProducts();
+  return detailParams(products.map(({ slug }) => slug));
 }
 
 export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const product = findProduct(slug);
 
   return product
     ? createPageMetadata({
@@ -36,75 +43,188 @@ export async function generateMetadata({
         description: product.shortDescription,
         pathname: `/products/${product.slug}`,
         noIndex: product.isPlaceholder,
+        seo: product.seo,
       })
     : {};
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
-  const product = await findProduct(slug);
+  const product = findProduct(slug);
 
   if (!product) {
     notFound();
   }
 
+  const allProducts = getPublicContentSource().getProducts();
+  const siblingCandidates = allProducts.filter((item) => item.slug !== slug && !item.isPlaceholder);
+  const siblings = product.relatedProductIds
+    ? product.relatedProductIds.flatMap((id) => siblingCandidates.filter((item) => item.id === id))
+    : siblingCandidates;
+  const { choices } = getProductDiscovery();
+  const productId = product.id ?? product.slug;
+  const validIds = choices.map((choice) => choice.id);
+  const variants = product.variants ?? [];
+  const resources = getPublicResources().filter((resource) => resource.productIds?.includes(slug));
+  const gallery = [product.image, ...(product.gallery ?? [])].flatMap((image) => image ? [image] : []);
+  const mainFields = specificationFields.filter((field) => field.kind === product.kind &&
+    (!variants.length || product.specifications?.[field.id] !== undefined || field.id !== "capacitance"));
+  const siteUrl = getPublicSiteUrl();
+
   return (
+    <PageTransition>
     <>
-      <PageHero
-        className="page-hero--product-detail"
-        description={product.shortDescription}
-        eyebrow={product.isPlaceholder ? "Product information placeholder" : product.category}
-        title={product.name}
-      />
-      <Section className="content-page-section">
-        <Container className="detail-layout">
-          {product.image ? (
-            <div className="detail-image-media">
-              <Image
-                alt={product.image.alt}
-                className="detail-image-media__content"
-                fill
-                sizes="(max-width: 56rem) calc(100vw - 3rem), 42vw"
-                unoptimized={product.image.src.startsWith("/api/media/")}
-                src={product.image.src}
-              />
-            </div>
-          ) : (
-            <div
-              aria-label="Product image placeholder; official product imagery has not been supplied"
-              className="detail-image-placeholder"
-              role="img"
-            >
-              Official product imagery pending
-            </div>
-          )}
-          <div className="detail-copy">
-            <p className="content-label">{product.category}</p>
-            {product.isPlaceholder ? (
-              <>
-                <h2>Product details pending</h2>
-                <p>
-                  MLN has not yet supplied approved product information for publication. Technical
-                  specifications, performance claims, pricing, certifications, and warranty details
-                  are intentionally not stated.
-                </p>
-              </>
+      {siteUrl && !product.isPlaceholder && !product.seo?.noIndex && !isPublicIndexDisabled() ? <JsonLd value={{
+        "@context": "https://schema.org", "@type": "Product", name: product.name,
+        description: product.shortDescription, category: product.category, url: new URL(productHref(slug), siteUrl).href,
+        ...(product.image ? { image: new URL(product.image.src, siteUrl).href } : {}),
+      }} /> : null}
+      {siteUrl && !product.isPlaceholder && !product.seo?.noIndex && !isPublicIndexDisabled()
+        ? <JsonLd value={breadcrumbs(siteUrl, { name: "Products", path: "/products/" }, product.name)} /> : null}
+      <section className="product-detail-hero apex-kinetic-section" id="product-hero">
+        <KineticGeometry variant="orbital" intensity="low" density="sparse" placement="right" />
+        <Container className="product-detail-hero__inner">
+          <div className="product-detail-hero__copy">
+            <p className="section-heading__eyebrow product-detail-hero__eyebrow">
+              {product.isPlaceholder ? "Product information placeholder" : product.category}
+            </p>
+            <h1 className="product-detail-hero__title">{product.name}</h1>
+          </div>
+          <p className="product-detail-hero__description">{product.shortDescription}</p>
+        </Container>
+      </section>
+
+      <Section className="content-page-section product-detail-section" kinetic={{ variant: "precision", intensity: "low", density: "sparse", placement: "left" }}>
+        <Container>
+          <div className="showroom-product-detail">
+            {gallery.length ? (
+              <ProductGallery images={gallery} title={product.name} />
             ) : (
-              <>
-                <h2>{product.name}</h2>
-                <p>{product.shortDescription}</p>
-                {product.body?.split(/\n\s*\n/).map((paragraph, index) => <p key={`${product.slug}-body-${index}`}>{paragraph}</p>)}
-              </>
+              <div
+                className="product-detail__media product-detail__media--placeholder product-detail__media--cardiovolt"
+                role="img"
+                aria-label={`${product.name}. Product imagery pending.`}
+              >
+                <span className="product-card__placeholder-name">{product.name}</span>
+                <span className="product-card__placeholder-meta">{product.category}</span>
+                <span className="product-card__placeholder-note">Product imagery pending</span>
+              </div>
             )}
-            <div className="detail-actions">
-              <ButtonLink href="/products" variant="secondary">
-                Back to Products
-              </ButtonLink>
-              <ButtonLink href="/contact">Contact Us</ButtonLink>
+
+            <div className="product-detail__copy" data-reveal="right">
+              <p className="eyebrow">{product.category}</p>
+              <h2>{product.name}</h2>
+              <p className="product-detail__lead">{product.shortDescription}</p>
+              {product.priceLabel ? <p className="product-detail__price">{product.priceLabel}</p> : null}
+
+              {variants.length ? (
+                <div className="product-detail__variant-group">
+                  <p className="product-detail__variant-label">{product.variantLabel ?? "Product variants"}</p>
+                  <ul className="product-detail__variants" aria-label={product.variantLabel ?? "Product variants"}>
+                    {variants.map((variant) => <li key={variant.id}><a href={`#variant-${variant.id}`}>{variant.name}</a></li>)}
+                  </ul>
+                </div>
+              ) : null}
+
+              {product.isPlaceholder ? (
+                <aside className="product-detail__pending">
+                  <h3>Product details pending</h3>
+                  <p>
+                    MLN has not yet supplied approved product information for publication. Technical
+                    specifications, performance claims, pricing, certifications, and warranty details
+                    are intentionally not stated.
+                  </p>
+                </aside>
+              ) : (
+                <>
+                  <div className="product-detail__body">
+                    {product.body?.split(/\n\s*\n/).map((paragraph, index) => (
+                      <p key={`${product.slug}-body-${index}`}>{paragraph}</p>
+                    ))}
+                  </div>
+                  <div className="product-detail__actions">
+                    <ButtonLink href="/products" transitionTypes={["nav-back"]} variant="secondary">Back to Products</ButtonLink>
+                    <ButtonLink href={selectionHref("/contact/", [productId])} variant="primary">Ask about this product</ButtonLink>
+                  </div>
+                  <div className="silva-actions silva-product-actions">
+                    <ShortlistButton id={productId} title={product.name} validIds={validIds} />
+                    <a href={selectionHref("/products/compare/", variants.length > 0 ? variants.slice(0, 4).map((variant) => `${productId}~${variant.id}`) : [productId])}>{variants.length > 0 ? "Compare variants" : "Compare product"}</a>
+                    <ShareActions title={product.name} path={productHref(slug)} />
+                  </div>
+                </>
+              )}
             </div>
           </div>
+          {!product.isPlaceholder && <div className="silva-product-facts silva-content">
+            <section className="silva-panel" aria-labelledby="product-specifications">
+              <h2 id="product-specifications">Documented specifications</h2>
+              <dl>{mainFields.map((field) => <div key={field.id}>
+                <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: product.specifications ?? {} }, field)}</dd>
+              </div>)}
+              {product.additionalSpecifications?.map((specification) => <div key={specification.label}><dt>{specification.label}</dt><dd>{specification.value}</dd></div>)}
+              <div><dt>Approved applications</dt><dd>{product.applications?.join(", ") || missingSpecification}</dd></div></dl>
+              {variants.length > 0 && <ul className="silva-list">{variants.map((variant) => {
+                const id = `${productId}~${variant.id}`;
+                return <li key={variant.id} id={`variant-${variant.id}`}>
+                  <h3>{variant.name}</h3>
+                  <dl>{specificationFields.filter((field) => variant.specifications[field.id] !== undefined).map((field) => <div key={field.id}>
+                    <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: variant.specifications }, field)}</dd>
+                  </div>)}</dl>
+                  <div className="silva-actions">
+                    <ShortlistButton id={id} title={`${product.name} ${variant.name}`} validIds={validIds} />
+                    <a href={selectionHref("/contact/", [id])}>Ask about {variant.name}</a>
+                  </div>
+                </li>;
+              })}</ul>}
+            </section>
+            <section className="silva-panel" id="product-resources" aria-labelledby="product-resources-heading">
+              <h2 id="product-resources-heading">Product resources</h2>
+              {resources.length ? <ul className="silva-list">{resources.map((resource) => <li key={resource.id}>
+                <Link href={`/resources/${resource.routeSlug ?? resource.id}/`}>{resource.title}</Link>
+              </li>)}</ul> : <p>Approved documents for this product are pending.</p>}
+              <Link className="silva-link" href="/resources/">Browse the resource center</Link>
+            </section>
+          </div>}
         </Container>
       </Section>
+
+      {siblings.length > 0 ? (
+        <Section className="related-products-section" kinetic={{ variant: "orbital", intensity: "low", density: "sparse", placement: "right" }}>
+          <Container>
+            <div className="section-heading related-products__heading">
+              <p className="section-heading__eyebrow">Product collection</p>
+              <h2 className="section-heading__title">{slug === "cardiovolt-food-supplement" ? "More products from MLN" : "Explore the VoltShield collection"}</h2>
+            </div>
+            <div className="related-products-grid">
+              {siblings.map((sibling) => (
+                <article key={sibling.slug} className="related-product">
+                  {sibling.image ? (
+                    <div className="related-product__media">
+                      <ApprovedImage
+                        alt={sibling.image.alt}
+                        src={sibling.image.src}
+                        fill
+                        sizes="(max-width: 56rem) calc(100vw - 3rem), 30vw"
+                      />
+                    </div>
+                  ) : (
+                    <div className="related-product__media related-product__media--placeholder" role="img" aria-label="Official product imagery has not been supplied">
+                      Image pending
+                    </div>
+                  )}
+                  <p className="eyebrow">{sibling.category}</p>
+                  <h3 className="related-product__title">{sibling.name}</h3>
+                  <p className="related-product__description">{sibling.shortDescription}</p>
+                  <ButtonLink href={`/products/${sibling.slug}`} variant="secondary" size="small">
+                    View Details
+                  </ButtonLink>
+                </article>
+              ))}
+            </div>
+          </Container>
+        </Section>
+      ) : null}
     </>
+    </PageTransition>
   );
 }

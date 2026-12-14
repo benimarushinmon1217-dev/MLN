@@ -1,60 +1,57 @@
-import { spawn } from "node:child_process";
-import { createServer } from "node:net";
-import { once } from "node:events";
-import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
+import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
+import { exportDirectory, serveStatic } from "./serve-static.mjs";
 
-export async function smokeRelease(env) {
-  const reservation = createServer();
-  reservation.listen(0, "127.0.0.1");
-  await once(reservation, "listening");
-  const { port } = reservation.address();
-  await new Promise((resolve, reject) => {
-    reservation.close((error) => error ? reject(error) : resolve());
-  });
-
-  const cli = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
-  const server = spawn(process.execPath, [cli, "start", "--hostname", "127.0.0.1", "--port", String(port)], {
-    env,
-    stdio: "inherit",
-    windowsHide: true,
-  });
-  let serverError;
-  server.on("error", (error) => { serverError = error; });
-  const get = (path) => fetch(`http://127.0.0.1:${port}${path}`, {
-    redirect: "manual",
-    signal: AbortSignal.timeout(5000),
-  });
-
-  try {
-    let ready = false;
-    for (let attempt = 0; attempt < 40; attempt++) {
-      if (serverError || server.exitCode !== null) throw serverError ?? new Error("Local Next.js server exited.");
-      try {
-        const response = await get("/");
-        ready = response.ok;
-        await response.body?.cancel();
-        if (ready) break;
-      } catch {
-        // The server can refuse connections before it starts listening.
-      }
-      await delay(250);
-    }
-    if (!ready) throw new Error("The built application did not become ready on local loopback.");
-
-    for (const [path, expected] of [
-      ["/", 200], ["/products", 200], ["/bulletin", 200], ["/contact", 200],
-      ["/robots.txt", 200], ["/sitemap.xml", 200], ["/admin/login", 200],
-      ["/api/admin/content", 401], ["/release-smoke-missing-page", 404],
-    ]) {
-      const response = await get(path);
-      await response.body?.cancel();
-      if (response.status !== expected) {
-        throw new Error(`${path} returned HTTP ${response.status}, expected ${expected}.`);
-      }
-      console.log(`${path} HTTP ${response.status}`);
-    }
-  } finally {
-    if (server.exitCode === null && server.pid) server.kill();
+const site = await serveStatic();
+try {
+  const files = (await readdir(exportDirectory, { recursive: true })).map((file) => file.replaceAll("\\", "/"));
+  const paths = files
+    .filter((file) => /(?:^|\/)index\.html$/.test(file))
+    .map((file) => "/" + file.slice(0, -"index.html".length)).sort();
+  for (const path of [...paths, "/sitemap.xml", "/robots.txt", "/feed.xml", "/search-index.json"]) {
+    const response = await fetch(site.origin + path, { redirect: "manual" });
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("x-content-type-options"), "nosniff", path);
+    assert.equal(response.headers.get("x-frame-options"), "DENY", path);
+    assert.match(response.headers.get("content-security-policy"), /frame-ancestors 'none'/, path);
+    assert.match(response.headers.get("permissions-policy"), /geolocation=\(\)/, path);
+    assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin", path);
+    await response.body.cancel();
   }
+  for (const [encoding, path] of [["br;q=1, gzip;q=0", "/"], ["gzip;q=1, br;q=0", "/sitemap.xml"]]) {
+    const response = await fetch(site.origin + path, { headers: { "accept-encoding": encoding } });
+    const expected = encoding.startsWith("br") ? "br" : "gzip";
+    assert.equal(response.headers.get("content-encoding"), expected, path);
+    assert.match(response.headers.get("vary"), /accept-encoding/i, path);
+    assert.match(await response.text(), path === "/" ? /<html/ : /<urlset/);
+  }
+  const missing = ["/admin/", "/admin/login/", "/api/admin/content", "/api/inquiries", "/studio/",
+    "/.atlas/", "/.env.local", "/supabase/", "/_headers", "/_not-found/",
+    "/bulletin/_unpublished/", "/products/nonexistent/", "/missing-route", "/videos/mln-video-01.mp4"];
+  for (const path of missing) {
+    const response = await fetch(site.origin + path, { redirect: "manual" });
+    assert.equal(response.status, 404, path);
+    if (path === "/missing-route") assert.match(await response.text(), /Page not found/);
+    else await response.body?.cancel();
+  }
+  const segments = files.filter((file) => /(?:^|\/)__next\.[^/]+\.__PAGE__\.txt$/.test(file));
+  for (const segment of segments) {
+    const response = await fetch(site.origin + "/" + segment);
+    assert.equal(response.status, 200, segment);
+    assert.match(response.headers.get("content-type"), /^text\/plain/, segment);
+    await response.body.cancel();
+  }
+  assert.ok(segments.length > 0, "Expected static client navigation payloads");
+  const media = await fetch(site.origin + "/videos/mln-video-01-web.mp4", { headers: { Range: "bytes=0-63" } });
+  assert.equal(media.status, 206);
+  assert.match(media.headers.get("content-range"), /^bytes 0-63\//);
+  assert.equal((await media.arrayBuffer()).byteLength, 64);
+  const post = await fetch(site.origin + "/", { method: "POST" });
+  assert.equal(post.status, 405);
+  const withoutSlash = await fetch(site.origin + "/about", { redirect: "manual" });
+  assert.ok([301, 302, 307, 308].includes(withoutSlash.status));
+  assert.equal(new URL(withoutSlash.headers.get("location"), site.origin).pathname, "/about/");
+  console.log(`Static HTTP verified ${paths.length} direct pages, four indexes, ${missing.length} absent paths, ${segments.length} router segments, headers, media ranges and directory redirects.`);
+} finally {
+  await site.close();
 }

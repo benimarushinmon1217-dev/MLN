@@ -1,25 +1,26 @@
 import { getPublicContentSource } from "@/lib/content-source";
-import { MemberEntryActions } from "./member-entry-actions";
 import { MobileNavigation } from "./mobile-navigation";
+import { MotionToggle } from "./motion-toggle";
 import { SiteBrand } from "./site-brand";
 import { SiteNavigationLinks } from "./site-navigation-links";
 import { ThemeToggle } from "./theme-toggle";
 
-export async function SiteHeader() {
-  const navigation = await getPublicContentSource().getNavigation();
+export function SiteHeader() {
+  const navigation = getPublicContentSource().getNavigation();
 
   return (
-    <header className="site-header">
-      <div className="page-container site-header__inner">
+    <header className="site-header" style={{ viewTransitionName: "site-header" }}>
+      <div className="container-wide site-header__inner">
         <SiteBrand />
-        <nav aria-label="Primary navigation" className="desktop-navigation">
-          <SiteNavigationLinks className="desktop-navigation__links" items={navigation} />
+        <nav className="site-navigation" aria-label="Primary navigation">
+          <SiteNavigationLinks items={navigation} />
         </nav>
-        <div className="site-header__utility">
+        <div className="site-header__actions">
+          <a href="/search/" className="silva-search-link" aria-label="Search the showroom">
+            <span className="silva-search-icon" aria-hidden="true" />
+          </a>
           <ThemeToggle />
-          <div className="site-header__member-actions">
-            <MemberEntryActions />
-          </div>
+          <MotionToggle />
           <MobileNavigation navigation={navigation} />
         </div>
       </div>

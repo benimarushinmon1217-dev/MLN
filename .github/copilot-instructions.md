@@ -1,38 +1,38 @@
 # Modern Life Network Incorporated public website
 
+This file aligns GitHub Copilot and other repository agents with [AGENTS.md](../AGENTS.md). When anything conflicts, [AGENTS.md](../AGENTS.md) is authoritative.
+
 ## Project identity
 
-- This repository contains the public-facing website for Modern Life Network Incorporated (MLN).
+- This repository contains the public-facing corporate showroom for Modern Life Network Incorporated (MLN) (`benimarushinmon1217-dev/MLN`).
 - The official tagline is “We make LIFE easier”.
-- Treat the official MLN logo asset as the only logo source. Never approximate, redraw, or replace it with text, initials, or CSS. If the asset is unavailable, use a clearly identified placeholder.
+- Treat the official MLN logo asset (`public/images/mln-mark-transparent.webp` / `public/images/mln-mark-compact.webp`) as the only logo source. Never approximate, redraw, or replace it with text, initials, or CSS. If an asset is unavailable, use a clearly identified placeholder.
 
-## Project boundaries
+## Architecture and project boundaries
 
-- Build and maintain the public website UI, responsive experience, public content architecture, and deployment.
-- MLN IT owns the existing member system, accounts, authentication, password management, member database, backend, dashboard, private information, APIs, SSO, security, and infrastructure.
-- Do not recreate or replace the member system, create member data stores, or implement member authentication.
-- Member Login and Sign Up may be public UI entry points. Do not invent destinations; make them configurable and leave them clearly unavailable until MLN IT supplies approved integration details.
-- A public-content CMS is separate from the member system. Its provider, architecture, and database requirements are undecided. Do not implement CMS or database functionality until the architecture is finalized and explicitly requested.
+- **Active public architecture:** Next.js App Router static HTML export (`output: "export"`, `trailingSlash: true`, `images: { unoptimized: true }`) rendered from local typed/validated content in `src/content/approved.json` and exported to `out/` for Cloudflare Pages static hosting.
+- **No public backend:** The active showroom has no backend runtime, database, administrative runtime, authentication, SMTP, or online inquiry collection. Historical CMS, Supabase, Vercel, and Sprint 2–3 deployment documents remain only as project history.
+- **ATLAS Content Studio (`studio/`):** A separately launched, loopback-only local authoring tool. Drafts, uploads, credentials, operation records, and backups stay outside public source and `out/` export directories. See `docs/atlas/README.md`.
+- **Private MLN member system:** MLN IT owns the existing private member system, accounts, authentication, member database, backend, dashboard, APIs, SSO, and infrastructure. Never recreate or connect member authentication or member data stores here.
 
 ## Technology and implementation
 
-- Preserve the existing Next.js App Router, TypeScript, Tailwind CSS, npm, GitHub, and Vercel-compatible setup unless a concrete implementation issue requires a change.
-- Inspect relevant existing files and local Next.js documentation before making changes.
-- Keep components focused, reusable, accessible, and responsive. Prefer semantic HTML, keyboard support, visible focus states, and appropriate color contrast.
-- Keep public content separate from presentation components where practical.
-- Reuse installed dependencies. Add packages only when needed.
-- Do not modify unrelated files or replace the project with a new template.
-- Never commit credentials, secrets, or private member information. Use environment variables for approved configuration.
+- Read the installed Next.js documentation under `node_modules/next/dist/docs/` before changing Next.js code (per `AGENTS.md`).
+- Keep mostly static markup with focused, accessible, responsive client components. Keep scroll native and preserve core content access with reduced motion or without JavaScript.
+- Keep internal links compatible with static directory indexes (`trailingSlash: true`).
+- Keep public media referenced by approved content or registered in `scripts/public-files.mjs`.
+- Reuse installed dependencies (`package-lock.json`); add packages only when justified and approved.
+- Never commit secrets, credentials, `.env.local`, `.atlas/`, `.next/`, `.test-dist/`, or `out/`.
 
-## Content and visual direction
+## Visual direction and content rules
 
-- Use corporate blue, silver/gray accents, and white or light neutral backgrounds in a professional, modern, clean, trustworthy corporate style.
-- Avoid excessive gradients, animation, decoration, shadows, and overly rounded styling.
-- Do not invent company history, mission, vision, products, services, specifications, prices, certifications, warranties, achievements, testimonials, statistics, addresses, contact details, legal policies, or performance claims.
-- Clearly mark demo and placeholder content. Replace it only with information approved by MLN.
+- Preserve the established APEX dark/light theme parity, corporate blue/silver/gold accents, restrained SVG kinetic geometry, and accessible contrast.
+- Do not invent company history, mission, vision, products, services, electrical specifications, prices, certifications, warranties, achievements, testimonials, statistics, addresses, contact details, legal policies, or performance claims.
+- Clearly mark demo, sample, and concept material. Replace provisional content only with owner-approved MLN records.
 
-## Working and reporting
+## Working, verification, and release gates
 
-- Implement only the scope requested by the user. Proceed through multiple tasks autonomously only when explicitly requested.
-- Validate changes with the narrowest appropriate lint, type, build, and/or runtime checks.
-- Report files created and modified, functionality implemented, dependencies added, placeholder content, verification performed, and remaining decisions or issues.
+- Implement only the authorized scope. Preserve existing uncommitted work and unrelated changes unless explicitly instructed otherwise.
+- Run `npm run lint`, `npm run typecheck`, `npm test` (with `ATLAS_TEST_FFMPEG` set when testing FFmpeg transcodes), `npm run build:preview`, `npm run inspect:export -- --preview`, `npm run verify:http`, and `npm run verify:browser`.
+- Use `npm run build:preview` for local previews; use `npm run build:release` only with the owner-approved HTTPS `.com` origin in `NEXT_PUBLIC_SITE_URL`.
+- Remote pushes, DNS changes, Cloudflare Pages setup, official content publication, and production deployment require explicit owner authorization separate from technical verification.
