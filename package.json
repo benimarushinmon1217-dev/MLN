@@ -20,6 +20,7 @@
     "validate:content": "node scripts/finalize-static-export.mjs --source-only",
     "inspect:export": "node scripts/check-static-export.mjs",
     "verify:http": "node scripts/smoke-release.mjs",
+    "verify:hero-video": "node scripts/verify-hero-video.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
     "verify:release": "node scripts/verify-release.mjs"
   },

@@ -4,11 +4,12 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 import axe from "axe-core";
 import { exportDirectory, serveStatic } from "./serve-static.mjs";
+import { verifyHeroGeometry, verifyVideoFeed } from "./verify-hero-video.mjs";
 
 const evidence = resolve(process.env.MLN_BROWSER_EVIDENCE_DIR ?? ".atlas/foundation/browser");
 await mkdir(evidence, { recursive: true });
 const site = await serveStatic();
-const report = { layouts: [], scans: [], interactions: [] };
+const report = { layouts: [], scans: [], interactions: [], kinetic: [], themeParity: [], heroGeometry: [], videoFeed: [] };
 const problems = [];
 const observe = (page, label) => {
   page.on("pageerror", (error) => problems.push(`${label}: ${error.message}`));
@@ -32,6 +33,73 @@ const open = async (page, route, status = 200) => {
 };
 
 const focus = (locator) => locator.evaluate((element) => element === document.activeElement);
+const activateDeferredSections = async (page) => {
+  // Keep deferred home sections rendered for QA screenshots and axe scans only.
+  await page.evaluate(() => {
+    let style = document.getElementById("qa-force-render-deferred-sections");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "qa-force-render-deferred-sections";
+      style.textContent = ".home-page > section:not(.hero-section) { content-visibility: visible !important; contain-intrinsic-size: none !important; }";
+      document.head.append(style);
+    }
+    for (const section of document.querySelectorAll(".home-page > section:not(.hero-section)")) {
+      void section.offsetHeight;
+    }
+  });
+};const kineticAcceptance = async (browser) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, colorScheme: "light", reducedMotion: "no-preference" });
+  observe(page, "kinetic motion");
+  await open(page, "/search/");
+  await page.waitForFunction(() => document.querySelector(".page-hero")?.classList.contains("is-motion-active"));
+  const hero = page.locator(".page-hero [data-kinetic-host]");
+  assert.equal(await hero.getAttribute("data-kinetic-variant"), "signal");
+  const particle = hero.locator(".apex-kinetic__particle--one");
+  const animationName = await particle.evaluate((element) => getComputedStyle(element).animationName);
+  assert.equal(animationName, "apex-geometry-particle");
+  const initialAnimationTime = await particle.evaluate((element) => Number(element.getAnimations()[0]?.currentTime ?? 0));
+  const initialOffset = await particle.evaluate((element) => getComputedStyle(element).strokeDashoffset);
+  await page.waitForFunction((initial) => {
+    const element = document.querySelector(".page-hero [data-kinetic-host] .apex-kinetic__particle--one");
+    return Number(element?.getAnimations()[0]?.currentTime ?? 0) >= initial + 500;
+  }, initialAnimationTime, { timeout: 5_000 });
+  const movingOffset = await particle.evaluate((element) => getComputedStyle(element).strokeDashoffset);
+  assert.notEqual(movingOffset, initialOffset, "the particle advances along its SVG path");
+  const lightHighlight = await hero.evaluate((element) => getComputedStyle(element).getPropertyValue("--kinetic-highlight").trim());
+  await page.screenshot({ path: join(evidence, "apex-motion-light-search.png") });
+
+  const contentSection = page.locator(".silva-section.apex-kinetic-section");
+  await contentSection.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector(".silva-section")?.classList.contains("is-motion-active"));
+  const beforeParallax = await contentSection.evaluate((element) => element.style.getPropertyValue("--kinetic-scroll-y"));
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(140);
+  const afterParallax = await contentSection.evaluate((element) => element.style.getPropertyValue("--kinetic-scroll-y"));
+  assert.notEqual(afterParallax, beforeParallax, "visible geometry responds to scroll");
+
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  const darkHighlight = await hero.evaluate((element) => getComputedStyle(element).getPropertyValue("--kinetic-highlight").trim());
+  assert.notEqual(darkHighlight, lightHighlight, "light and dark themes use distinct geometry colors");
+  await page.screenshot({ path: join(evidence, "apex-motion-dark-search.png") });
+  await page.getByRole("button", { name: "Pause decorative motion" }).click();
+  await page.waitForFunction(() => document.documentElement.hasAttribute("data-motion-paused"));
+  assert.equal(await particle.evaluate((element) => getComputedStyle(element).animationPlayState), "paused");
+
+  const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark", reducedMotion: "reduce" });
+  observe(reduced, "reduced motion geometry");
+  await open(reduced, "/search/");
+  const reducedParticle = reduced.locator(".page-hero [data-kinetic-host] .apex-kinetic__particle--one");
+  assert.equal(await reducedParticle.evaluate((element) => getComputedStyle(element).animationName), "none");
+  const reducedContent = reduced.locator(".silva-section.apex-kinetic-section");
+  await reducedContent.scrollIntoViewIfNeeded();
+  await reduced.waitForTimeout(100);
+  assert.equal(await reducedContent.evaluate((element) => element.style.getPropertyValue("--kinetic-scroll-y")), "");
+  report.kinetic.push("signal variant particle advances, visible-section parallax responds, themes use distinct colors, pause and reduced-motion stop movement");
+  await reduced.close();
+  await page.close();
+}
+
 const interactions = async (browser) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark",
     reducedMotion: "reduce", hasTouch: true, isMobile: true });
@@ -65,19 +133,35 @@ const interactions = async (browser) => {
   await videoTrigger.click();
   const videoDialog = page.getByRole("dialog");
   await videoDialog.waitFor();
-  const clipButtons = videoDialog.getByRole("group", { name: "Choose a video" }).getByRole("button");
+  await videoDialog.getByRole("region", { name: /MLN videos/iu }).waitFor();
+  const videoNav = videoDialog.getByRole("navigation", { name: "Video navigation" });
+  const prevVideo = videoNav.getByRole("button", { name: "Previous video" });
+  const nextVideo = videoNav.getByRole("button", { name: "Next video" });
+  const videoPosition = videoNav.getByRole("status", { name: "Video position" });
+  const feedItems = videoDialog.locator(".mln-video-feed__item");
+  assert.equal(await feedItems.count(), 3, "video feed renders all three approved clips");
+  assert.equal((await videoPosition.textContent())?.trim(), "1 / 3");
+  assert.ok(await prevVideo.isDisabled(), "first video disables previous navigation");
   for (const index of [0, 1, 2]) {
-    if (index > 0) await clipButtons.nth(index).click();
-    const source = await videoDialog.locator("video source").getAttribute("src");
-    const video = videoDialog.locator("video");
+    if (index > 0) {
+      await nextVideo.click();
+      await videoPosition.filter({ hasText: `${index + 1} / 3` }).waitFor();
+    }
+    const activeItem = feedItems.nth(index);
+    const source = await activeItem.locator("video source").getAttribute("src");
+    assert.match(source ?? "", /^\/videos\/.+\.mp4$/);
+    const video = activeItem.locator("video");
     assert.ok(await video.evaluate((element) => element.controls), source);
     await video.evaluate((element) => { element.muted = true; return element.play(); });
     await video.evaluate((element) => element.pause());
   }
+  assert.ok(await nextVideo.isDisabled(), "last video disables next navigation");
+  await prevVideo.click();
+  await videoPosition.filter({ hasText: "2 / 3" }).waitFor();
   await page.keyboard.press("Escape");
   await videoDialog.waitFor({ state: "hidden" });
   assert.ok(await focus(videoTrigger));
-  report.interactions.push("three playable promo clips, native controls, dialog Escape, and focus recovery");
+  report.interactions.push("three playable promo clips in feed, prev/next navigation, native controls, dialog Escape, and focus recovery");
 
   await open(page, "/products/electric-current-correctors/");
   const gallery = page.getByRole("button", { name: /explore images/iu });
@@ -135,6 +219,8 @@ const interactions = async (browser) => {
     const url = new URL(await link.getAttribute("href"));
     assert.ok(url.hostname && !url.username && !url.password, "external contact link uses a credential-free HTTPS URL");
   }
+  const retiredProduct = await page.request.get(site.origin + "/products/capacitor-banks-power-factor-correction/");
+  assert.equal(retiredProduct.status(), 404, "retired capacitor-banks route is absent from static export");
   await open(page, "/missing-browser-page/", 404);
   await page.getByRole("link", { name: "Return to homepage" }).click();
   await page.waitForURL(site.origin + "/");
@@ -149,6 +235,176 @@ const interactions = async (browser) => {
   }
   await noJs.close();
   report.interactions.push("core content at 320 px with JavaScript disabled");
+};
+
+const themeParityAcceptance = async (browser) => {
+  const contrastResults = async (page, selectors) => {
+    for (const selector of selectors) {
+      const results = await page.locator(selector).evaluateAll((elements) => {
+        const rgb = (value) => {
+          const match = value.match(/rgba?\(([^)]+)\)/u);
+          if (!match) return null;
+          const parts = match[1].replace(/\//gu, " ").split(/[\s,]+/u).filter(Boolean).map(Number);
+          if (parts.length < 3 || parts.some((part) => !Number.isFinite(part))) return null;
+          return [parts[0], parts[1], parts[2], parts[3] ?? 1];
+        };
+        const luminance = (color) => {
+          const channel = (value) => {
+            const normalized = value / 255;
+            return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * channel(color[0]) + 0.7152 * channel(color[1]) + 0.0722 * channel(color[2]);
+        };
+        return elements.filter((element) => element.getClientRects().length && element.textContent.trim()).map((element) => {
+          const foreground = rgb(getComputedStyle(element).color);
+          let ancestor = element;
+          let background = null;
+          while (ancestor && !background) {
+            const candidate = rgb(getComputedStyle(ancestor).backgroundColor);
+            if (candidate && candidate[3] >= 0.99) background = candidate;
+            ancestor = ancestor.parentElement;
+          }
+          if (!background) background = rgb(getComputedStyle(document.body).backgroundColor);
+          if (!foreground || !background) return { ratio: 0, foreground: getComputedStyle(element).color, background: "unresolved" };
+          const lighter = Math.max(luminance(foreground), luminance(background));
+          const darker = Math.min(luminance(foreground), luminance(background));
+          return { ratio: (lighter + 0.05) / (darker + 0.05), foreground: getComputedStyle(element).color, background: getComputedStyle(ancestor ?? document.body).backgroundColor };
+        });
+      });
+      for (const result of results) {
+        assert.ok(result.ratio >= 4.5, selector + " contrast ratio " + result.ratio.toFixed(2) + " is below 4.5:1");
+      }
+    }
+  };
+
+  for (const theme of ["light", "dark"]) {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, colorScheme: theme, reducedMotion: "reduce" });
+    observe(page, "theme parity " + theme);
+
+    await open(page, "/");
+    await activateDeferredSections(page);
+    const homeCards = page.locator(".showroom-home-products .product-card");
+    assert.equal(await homeCards.count(), 2, "homepage contains the two approved visible products");
+    await homeCards.first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => [...document.querySelectorAll(".showroom-home-products .product-card__image")].every((image) => image.complete && image.naturalWidth > 0));
+    const homeImageMetrics = await homeCards.evaluateAll((cards) => cards.map((card) => {
+      const image = card.querySelector(".product-card__image");
+      const wrapper = card.querySelector(".product-card__image-wrapper");
+      const imageStyle = getComputedStyle(image);
+      return { fit: imageStyle.objectFit, loaded: image.complete && image.naturalWidth > 0, height: wrapper.getBoundingClientRect().height };
+    }));
+    assert.ok(homeImageMetrics.every((item) => item.fit === "contain" && item.loaded), "transparent VoltShield and CardioVolt artwork is fully loaded and contained: " + JSON.stringify(homeImageMetrics));
+    assert.ok(Math.abs(homeImageMetrics[0].height - homeImageMetrics[1].height) < 1, "homepage product media stages have matching heights");
+    await contrastResults(page, [
+      ".showroom-home-products .product-card__category",
+      ".showroom-home-products .product-card__title",
+      ".showroom-home-products .product-card__description",
+      ".showroom-home-products .product-card__price",
+      ".home-services-section .section-heading__title",
+      ".home-services-section .section-heading__description",
+      ".home-services-section .service-card__title",
+      ".home-services-section .service-card__description",
+    ]);
+    await activateDeferredSections(page);
+    await page.screenshot({ path: join(evidence, "apex-" + theme + "-home-1440.png"), fullPage: true, animations: "disabled" });
+
+    await open(page, "/products/");
+    const listing = page.locator(".showroom-product-grid .product-card");
+    assert.equal(await listing.count(), 2, "public product listing renders both approved products");
+    assert.equal(await page.locator(".showroom-product-grid a[href='/products/electric-current-correctors/']").count(), 1);
+    assert.equal(await page.locator(".showroom-product-grid a[href='/products/cardiovolt-food-supplement/']").count(), 1);
+    assert.equal(await page.locator(".showroom-package-card").count(), 5, "all five business package tiers are shown");
+    await contrastResults(page, [
+      ".showroom-product-grid .product-card__category",
+      ".showroom-product-grid .product-card__title",
+      ".showroom-product-grid .product-card__description",
+      ".showroom-pricing-panel .section-heading__title",
+      ".showroom-pricing-panel tbody th",
+      ".showroom-pricing-panel tbody td:nth-child(2)",
+      ".showroom-package-card__name",
+      ".showroom-package-card__price",
+    ]);
+    await activateDeferredSections(page);
+    await page.screenshot({ path: join(evidence, "apex-" + theme + "-products-1440.png"), fullPage: true, animations: "disabled" });
+
+    for (const productRoute of ["/products/electric-current-correctors/", "/products/cardiovolt-food-supplement/"]) {
+      await open(page, productRoute);
+      assert.ok(await page.getByRole("heading", { level: 1 }).isVisible(), `product detail route renders heading: ${productRoute}`);
+    }
+
+    await open(page, "/services/");
+    const processSteps = page.locator(".showroom-process-step");
+    assert.equal(await processSteps.count(), 5);
+    const processBounds = await processSteps.evaluateAll((steps) => steps.map((step) => {
+      const number = step.querySelector(".showroom-process-number").getBoundingClientRect();
+      const content = step.querySelector(".showroom-process-step__content").getBoundingClientRect();
+      return { numberRight: number.right, contentLeft: content.left, height: step.getBoundingClientRect().height };
+    }));
+    assert.ok(processBounds.every((bounds) => bounds.contentLeft > bounds.numberRight), "process number and step copy never overlap");
+    assert.equal(await page.locator(".services-offering-row").count(), 4);
+    await contrastResults(page, [
+      ".showroom-process-step__content h3",
+      ".showroom-process-step__content p",
+      ".services-offering-row__content h3",
+      ".services-offering-row__content .services-offering-row__description",
+      ".services-offering-row__content .services-offering-row__price",
+      ".services-pricing-note",
+    ]);
+    await activateDeferredSections(page);
+    await page.screenshot({ path: join(evidence, "apex-" + theme + "-services-1440.png"), fullPage: true, animations: "disabled" });
+
+    await open(page, "/bulletin/");
+    const sampleCount = await page.locator(".bulletin-page__grid .bulletin-card").count();
+    if (process.env.MLN_EXPECT_REVIEW_SAMPLES === "1") {
+      assert.equal(sampleCount, 3, "local review mode renders the three existing marked demo bulletins");
+      assert.ok(await page.locator(".bulletin-notice").isVisible());
+      assert.equal(await page.locator(".bulletin-card__demo-badge").count(), 3);
+    } else if (process.env.MLN_EXPECT_REVIEW_SAMPLES === "0") {
+      assert.equal(sampleCount, 0, "sample-disabled preview renders no demo bulletins");
+      assert.ok(await page.getByRole("heading", { name: "No public updates yet" }).isVisible());
+    } else if (sampleCount > 0) {
+      assert.equal(await page.locator(".bulletin-card__demo-badge").count(), sampleCount, "any local demo bulletins are visibly marked");
+    }
+    await activateDeferredSections(page);
+    await page.screenshot({ path: join(evidence, "apex-" + theme + "-bulletin-1440.png"), fullPage: true, animations: "disabled" });
+
+    await open(page, "/contact/");
+    const facebookAction = page.getByRole("link", { name: "Message us on Facebook (opens in a new tab)" });
+    assert.equal(await facebookAction.getAttribute("href"), "https://www.facebook.com/profile.php?id=61597046522839");
+    assert.equal(await facebookAction.getAttribute("target"), "_blank");
+    assert.match(await facebookAction.getAttribute("rel"), /noopener/u);
+    assert.match(await facebookAction.getAttribute("rel"), /noreferrer/u);
+    assert.ok(await facebookAction.locator("svg").isVisible(), "Facebook action includes its decorative icon");
+    await contrastResults(page, [".contact-facebook-panel__action"]);
+    await activateDeferredSections(page);
+    await page.screenshot({ path: join(evidence, "apex-" + theme + "-contact-1440.png"), fullPage: true, animations: "disabled" });
+    await page.close();
+  }
+
+  for (const theme of ["light", "dark"]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: theme, reducedMotion: "reduce", isMobile: true, hasTouch: true });
+    observe(page, "responsive theme parity " + theme);
+    for (const [route, key] of [["/", "home"], ["/products/", "products"], ["/services/", "services"], ["/bulletin/", "bulletin"]]) {
+      await open(page, route);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(width <= 390, route + " has no horizontal overflow at 390px in " + theme + " theme");
+      await activateDeferredSections(page);
+      if (route === "/") {
+        const bounds = await page.evaluate(() => {
+          const card = document.querySelector(".showroom-home-bulletins .bulletin-card:last-child");
+          const footer = document.querySelector(".site-footer");
+          return card && footer ? {
+            lastBulletinBottom: card.getBoundingClientRect().bottom + window.scrollY,
+            footerTop: footer.getBoundingClientRect().top + window.scrollY,
+          } : null;
+        });
+        if (bounds) assert.ok(bounds.footerTop >= bounds.lastBulletinBottom, "homepage bulletin cards finish before the footer after deferred content activates");
+      }
+      await page.screenshot({ path: join(evidence, "apex-" + theme + "-" + key + "-390.png"), fullPage: true, animations: "disabled" });
+    }
+    await page.close();
+  }
+  report.themeParity.push("both themes: product cutouts contained and aligned; five process steps, four services, prices/packages and safe bulletin states checked; 1440/390 screenshots and contrast assertions recorded");
 };
 
 let browser;
@@ -170,18 +426,22 @@ try {
           theme: document.documentElement.dataset.theme,
           width: document.documentElement.scrollWidth,
         }));
-        report.layouts.push({ requestedWidth: width, route, ...metrics });
+        const geometryCount = await page.locator("#main-content [data-kinetic-host]").count();
+        report.layouts.push({ requestedWidth: width, route, geometryCount, ...metrics });
         if (metrics.theme !== theme || metrics.h1 !== 1 || metrics.width > width) {
           problems.push(`Layout ${width}/${theme} ${route}: ${JSON.stringify(metrics)}`);
         }
+        if (geometryCount < 1) problems.push(`No public-page kinetic geometry: ${width}/${theme} ${route}`);
         if ((width === 1440 && theme === "light") || (width === 390 && theme === "dark")) {
-          if (["/", "/products/electric-current-correctors/", "/contact/"].includes(route)) {
+          if (["/", "/products/electric-current-correctors/", "/contact/", "/search/"].includes(route)) {
             const screenshot = route.split("/").filter(Boolean).join("-") || "home";
             await page.screenshot({ path: join(evidence, `${width}-${theme}-${screenshot}.png`), animations: "disabled" });
           }
         }
         if ([390, 1440].includes(width)) {
           // Reading the tool as an evaluation expression avoids creating a page script under test.
+          // Activate content-visibility sections before full-page accessibility analysis.
+          await activateDeferredSections(page);
           await page.evaluate(axe.source);
           const result = await page.evaluate(async () => globalThis.axe.run({
             runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
@@ -196,6 +456,10 @@ try {
       await page.close();
     }
   }
+  await themeParityAcceptance(browser);
+  await verifyHeroGeometry(browser, { open, observe, evidence, report });
+  await verifyVideoFeed(browser, { open, observe, evidence, report });
+  await kineticAcceptance(browser);
   await interactions(browser);
 } catch (error) {
   problems.push(error.stack);
