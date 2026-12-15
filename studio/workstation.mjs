@@ -6,7 +6,14 @@ try {
   const action = process.argv[2];
   if (Number(process.versions.node.split(".")[0]) < 24) throw new Error("Use Node.js 24 or newer with npm.");
   const { root, state, config, drafts, schedules, productionBridge } = await createServices();
-  const releaseLock = await lockState(state);
+  let studioLockHeld = false;
+  let releaseLock = async () => {};
+  try {
+    releaseLock = await lockState(state);
+  } catch (error) {
+    if (action !== "doctor" || error?.status !== 409) throw error;
+    studioLockHeld = true;
+  }
   try {
     if (action === "setup") {
       const version = (await git(root, ["--version"])).stdout.trim();
@@ -18,7 +25,13 @@ try {
       const gitVersion = await git(root, ["--version"]).then((r) => r.stdout.trim()).catch(() => null);
       const ffmpegBin = process.env.ATLAS_FFMPEG || process.env.ATLAS_TEST_FFMPEG || "ffmpeg";
       const ffmpegOk = await command(ffmpegBin, ["-version"], { cwd: root, timeout: 10_000 }).then(() => true).catch(() => false);
-      const bridge = await productionBridge.getStatus();
+      let bridge = null;
+      let ledgerError = null;
+      try {
+        bridge = await productionBridge.getStatus();
+      } catch (error) {
+        ledgerError = cleanLog(error.message);
+      }
       const summary = {
         node: process.version,
         platform: process.platform,
@@ -26,10 +39,14 @@ try {
         gitVersion,
         ffmpegConfigured: ffmpegOk,
         stateDirectoryInitialized: true,
-        holdingMode: bridge.holdingMode,
-        productionEnabled: bridge.productionEnabled,
-        approvedValid: bridge.currentApprovedValid,
-        missingCloudflarePrerequisites: bridge.cloudflare.missingPrerequisites,
+        studioLockHeld,
+        ledgerHealthy: ledgerError === null,
+        ledgerError,
+        holdingMode: bridge ? bridge.holdingMode : true,
+        productionEnabled: bridge ? bridge.productionEnabled : false,
+        approvedValid: bridge ? bridge.currentApprovedValid : false,
+        attestationKeyInitialized: Boolean(bridge?.attestationKey?.initialized),
+        missingCloudflarePrerequisites: bridge ? bridge.cloudflare.missingPrerequisites : [],
       };
       console.log(JSON.stringify(summary, null, 2));
     } else if (action === "tick") {
