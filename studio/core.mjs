@@ -123,11 +123,20 @@ export function secureHttps(value, { originOnly = false } = {}) {
   return url;
 }
 
+const secretEnvNames = ["ATLAS_CF_API_TOKEN", "ATLAS_CF_READ_TOKEN", "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY"];
+
 export function cleanLog(value) {
-  return String(value)
+  let output = String(value);
+  for (const name of secretEnvNames) {
+    const val = process.env[name];
+    if (val && val.length >= 8) output = output.replaceAll(val, "[redacted]");
+  }
+  return output
     .replace(/https?:\/\/[^/@\s]+:[^/@\s]+@/gi, "https://[redacted]@")
-    .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]+|sb_secret_[A-Za-z0-9_-]+)\b/g, "[redacted]")
-    .replace(/(?:bearer|authorization|token|password|secret|api[_-]?key)\s*[:=]\s*[^\s]+/gi, "[redacted]");
+    .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]+|sb_secret_[A-Za-z0-9_-]+|cfut_[A-Za-z0-9_-]+)\b/g, "[redacted]")
+    .replace(/\bv1\.0-[A-Za-z0-9._-]{16,}\b/g, "[redacted]")
+    .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, "Bearer [redacted]")
+    .replace(/(?:bearer|authorization|token|password|secret|api[_-]?key|cf[_-]?(?:api|read)?[_-]?token)\s*[:=]\s*[^\s"']+/gi, "[redacted]");
 }
 
 export async function command(file, args, { cwd, env, signal, timeout = 240_000, onLog, allow = [0], binary = false, maxOutput = 1_000_000 } = {}) {

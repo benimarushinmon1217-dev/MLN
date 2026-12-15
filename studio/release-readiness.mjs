@@ -28,6 +28,7 @@ export function createReleaseReadiness({
   backup,
   mediaLifecycle,
   operations,
+  productionBridge,
 } = {}) {
   async function evaluate() {
     const checks = [];
@@ -42,6 +43,7 @@ export function createReleaseReadiness({
       backupsRes,
       auditRes,
       batchesRes,
+      bridgeRes,
     ] = await Promise.all([
       drafts.get().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })),
       drafts.approved().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })),
@@ -52,6 +54,7 @@ export function createReleaseReadiness({
       backup.list().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })),
       mediaLifecycle.audit().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })),
       mediaLifecycle.listBatches().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })),
+      productionBridge ? productionBridge.getStatus().then((data) => ({ ok: true, data })).catch((error) => ({ ok: false, error })) : Promise.resolve({ ok: false, error: null }),
     ]);
 
     // 1. Approved content validation
@@ -296,6 +299,14 @@ export function createReleaseReadiness({
         quarantineBatchCount: batchesRes.ok ? batchesRes.data.batches.length : 0,
       },
       configuration: safeConfig,
+      productionBridge: bridgeRes.ok ? {
+        holdingMode: bridgeRes.data.holdingMode,
+        productionEnabled: bridgeRes.data.productionEnabled,
+        hasCandidate: bridgeRes.data.approvedVsDeployed.hasCandidate,
+        candidateCurrent: bridgeRes.data.approvedVsDeployed.candidateCurrent,
+        state: bridgeRes.data.production.state,
+        simulationCount: bridgeRes.data.simulation.deployments?.length ?? 0,
+      } : null,
       checks,
     };
   }

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>MLN Content Studio</title>
   <link rel="stylesheet" href="/studio.css">
   <script type="module" src="/studio.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to main workspace</a>
   <div class="shell">
     <aside class="rail" aria-label="Studio workspace">
       <a class="brand" href="#overview">
@@ -20,17 +20,23 @@
         <summary>Menu</summary>
         <nav id="navigation" aria-label="Studio navigation"></nav>
       </details>
-      <p class="rail-note"><span></span> Local workstation</p>
+      <div id="mode-switch-slot" class="rail-footer"></div>
+      <p class="rail-note"><span></span> Private workstation · Not live</p>
     </aside>
     <div class="workspace">
       <header class="bar">
-        <span class="location" id="location">Workspace</span>
-        <a class="top-link" href="#publishing">Review changes <span aria-hidden="true">↗</span></a>
+        <span class="location" id="location">Workspace / Overview</span>
+        <div class="bar-controls">
+          <span class="save-pill" id="global-save-status" role="status" aria-live="polite" data-save-pill="saved">All changes saved locally</span>
+          <button class="button subtle-btn" id="theme-toggle" type="button" aria-pressed="false">Dark mode</button>
+          <a class="button subtle-btn bar-link" href="#preview">Preview site</a>
+          <a class="button primary bar-link" href="#publishing">Review &amp; publish</a>
+        </div>
       </header>
       <main id="main" tabindex="-1" aria-busy="true">
         <p>Opening Content Studio…</p>
       </main>
-      <div class="notice" role="status" id="notice" hidden></div>
+      <div class="notice" role="status" aria-live="polite" id="notice" hidden></div>
     </div>
   </div>
 </body>

@@ -1,11 +1,11 @@
 import { createServices } from "./server.mjs";
-import { cleanLog, git, lockState, saveJson } from "./core.mjs";
+import { cleanLog, command, git, lockState, saveJson } from "./core.mjs";
 import path from "node:path";
 
 try {
   const action = process.argv[2];
   if (Number(process.versions.node.split(".")[0]) < 24) throw new Error("Use Node.js 24 or newer with npm.");
-  const { root, state, config, drafts, schedules } = await createServices();
+  const { root, state, config, drafts, schedules, productionBridge } = await createServices();
   const releaseLock = await lockState(state);
   try {
     if (action === "setup") {
@@ -14,11 +14,29 @@ try {
       await drafts.get();
       await saveJson(path.join(state, "config.json"), approval);
       console.log(`Setup verified on Node ${process.version}, ${version}.\nStudio state: ${state}\nLaunch with npm run studio.`);
+    } else if (action === "doctor") {
+      const gitVersion = await git(root, ["--version"]).then((r) => r.stdout.trim()).catch(() => null);
+      const ffmpegBin = process.env.ATLAS_FFMPEG || process.env.ATLAS_TEST_FFMPEG || "ffmpeg";
+      const ffmpegOk = await command(ffmpegBin, ["-version"], { cwd: root, timeout: 10_000 }).then(() => true).catch(() => false);
+      const bridge = await productionBridge.getStatus();
+      const summary = {
+        node: process.version,
+        platform: process.platform,
+        gitAvailable: Boolean(gitVersion),
+        gitVersion,
+        ffmpegConfigured: ffmpegOk,
+        stateDirectoryInitialized: true,
+        holdingMode: bridge.holdingMode,
+        productionEnabled: bridge.productionEnabled,
+        approvedValid: bridge.currentApprovedValid,
+        missingCloudflarePrerequisites: bridge.cloudflare.missingPrerequisites,
+      };
+      console.log(JSON.stringify(summary, null, 2));
     } else if (action === "tick") {
       const result = await schedules.tick();
       console.log(JSON.stringify(result.map(({ id, revision, state }) => ({ id, revision, state }))));
       if (result.some(({ state }) => state === "failed")) process.exitCode = 1;
-    } else throw new Error("Use setup or tick.");
+    } else throw new Error("Use setup, doctor, or tick.");
   } finally { await releaseLock(); }
 } catch (error) {
   console.error(cleanLog(error.message));

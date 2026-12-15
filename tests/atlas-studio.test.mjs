@@ -204,3 +204,55 @@ test("independent workstations exchange an encrypted Git draft and preserve comp
   await assert.rejects(reader.sync.sync({ revision: 2, password: key }), /incoming drafts have edits/);
   assert.equal((await reader.drafts.get()).content.company.title, "Competing local fixture");
 });
+
+test("ATLAS 2.0 favicon, checkpoint history, and draft validation endpoints enforce auth and avoid host paths", async (t) => {
+  const { root, state } = await fixture(t);
+  const studio = await startStudio({ root, state });
+  t.after(() => studio.close());
+
+  assert.equal((await fetch(`${studio.origin}/api/drafts/checkpoints`)).status, 401);
+  assert.equal((await fetch(`${studio.origin}/api/draft/validation`)).status, 401);
+  assert.equal((await fetch(`${studio.origin}/favicon.ico`)).status, 401);
+
+  const redeemed = await fetch(studio.loginUrl, { redirect: "manual" });
+  const cookie = redeemed.headers.get("set-cookie").split(";")[0];
+  const headers = { Cookie: cookie, Origin: studio.origin, "Content-Type": "application/json" };
+
+  const favicon = await fetch(`${studio.origin}/favicon.ico`, { headers: { Cookie: cookie } });
+  assert.ok([200, 204].includes(favicon.status), `Expected 200 or 204 for authenticated /favicon.ico, got ${favicon.status}`);
+
+  const initialDraft = await fetch(`${studio.origin}/api/draft`, { headers: { Cookie: cookie } }).then((r) => r.json());
+  const firstEdit = structuredClone(initialDraft.content);
+  firstEdit.company.tagline = "Checkpoint Alpha";
+  const savedOne = await fetch(`${studio.origin}/api/draft`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ revision: initialDraft.revision, content: firstEdit, decisions: { company: "draft" } }),
+  }).then((r) => r.json());
+
+  const secondEdit = structuredClone(savedOne.content);
+  secondEdit.company.tagline = "Checkpoint Beta";
+  const savedTwo = await fetch(`${studio.origin}/api/draft`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ revision: savedOne.revision, content: secondEdit, decisions: { company: "draft" } }),
+  }).then((r) => r.json());
+
+  const thirdEdit = structuredClone(savedTwo.content);
+  thirdEdit.products[0].name = "";
+  await fetch(`${studio.origin}/api/draft`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ revision: savedTwo.revision, content: thirdEdit, decisions: { company: "draft", [`products/${thirdEdit.products[0].id}`]: "draft" } }),
+  });
+
+  const checkpoints = await fetch(`${studio.origin}/api/drafts/checkpoints`, { headers: { Cookie: cookie } }).then((r) => r.json());
+  assert.ok(Array.isArray(checkpoints) && checkpoints.length >= 2);
+  assert.ok(checkpoints[0].revision > checkpoints[1].revision);
+  assert.ok(!JSON.stringify(checkpoints).includes(root) && !JSON.stringify(checkpoints).includes(state));
+
+  const validation = await fetch(`${studio.origin}/api/draft/validation`, { headers: { Cookie: cookie } }).then((r) => r.json());
+  assert.equal(validation.draftValid, false);
+  assert.ok(Array.isArray(validation.draftErrors) && validation.draftErrors.length > 0);
+  assert.equal(validation.approvedValid, true);
+});

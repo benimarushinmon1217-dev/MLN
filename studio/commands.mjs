@@ -119,11 +119,15 @@ export function commands({ root, state, drafts, config, media, mediaLifecycle, p
       return jobs.start(operation, async (hooks) => job.run(args, hooks, (await config.read()).siteOrigin), { cancelable: job.cancelable });
     },
     async history() {
-      const { stdout } = await git(root, ["log", "-n", "30", "--format=%H%x00%aI%x00%s", "--", contentPath, "public/media"]);
-      return stdout.trim().split("\n").filter(Boolean).map((line) => {
-        const [revision, date, subject] = line.split("\0");
-        return { revision, date, subject };
-      });
+      try {
+        const { stdout } = await git(root, ["log", "-n", "30", "--format=%H%x00%aI%x00%s", "--", contentPath, "public/media"]);
+        return stdout.trim().split("\n").filter(Boolean).map((line) => {
+          const [revision, date, subject] = line.split("\0");
+          return { revision, date, subject };
+        });
+      } catch {
+        return [];
+      }
     },
   };
 }
