@@ -57,12 +57,13 @@ Every call to `prepareCandidate()`:
 6. Writes immutable `manifest.json` storing `approvedContentDigest`, `sourceIdentity` (works in Git or non-Git / uncommitted owner-content checkouts cleanly), `routeInventory`, `files` (per-file SHA-256), and `artifactDigest`.
 7. Prunes disposable candidates beyond `MAX_RETAINED_CANDIDATES = 12` while protecting active/deployed/latest simulation targets.
 
-Before simulation or future deployment, `verifyCandidate(id)` re-checks **both**:
+Before simulation or future deployment, `verifyCandidate(id)` re-checks **three** layers:
 - **Staleness:** Does `manifest.approvedContentDigest` still match current `src/content/approved.json`?
-- **Tamper Detection (Integrity):** Does every file in `artifact/` match exact SHA-256 digests without extra or missing files?
+- **Tamper Detection (Integrity):** Does every file in `artifact/` (resolved through regular-directory & regular-file containment guards via `lstat`/`realpath` without following symlinks or Windows junctions) match exact SHA-256 digests without extra or missing files?
+- **Workstation-Local Cryptographic Attestation (`studio/attestation.mjs`):** `prepareCandidate()` signs canonical JSON (`canonicalJson(canonicalManifestPayload(manifest))`) using a local workstation **Ed25519** private key stored strictly in `.atlas/production/keys/` (`0600`, excluded from encrypted `.atlas` backups and exports) and writes detached `attestation.json`. `verifyCandidate()` fails closed on tampered manifests, invalid signatures, rogue `keyId`, or cross-candidate replay while flagging unsigned legacy candidates as `unsigned` rather than verified.
 
 > [!NOTE]
-> Local SHA-256 digests in `manifest.json` provide **integrity / tamper detection** against accidental edits or corrupted artifacts, not cryptographic publisher signing or third-party authenticity. Cryptographic artifact attestation is tracked for AEGIS security review.
+> **Trust Boundary:** Workstation-local Ed25519 attestation authenticates release candidates produced on the designated MLN workstation (pre-launch local authenticity and integrity). It is **not** an external CA certificate chain or hardware-backed KMS signature; cloud/HSM production signing remains deferred until owner-authorized launch infrastructure.
 
 ---
 
