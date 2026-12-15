@@ -165,6 +165,7 @@ const interactions = async (browser) => {
   report.interactions.push("three playable promo clips in feed, prev/next navigation, native controls, dialog Escape, and focus recovery");
 
   await open(page, "/products/electric-current-correctors/");
+  await page.getByRole("navigation", { name: "Product navigation" }).waitFor();
   const gallery = page.getByRole("button", { name: /explore images/iu });
   await gallery.tap();
   const imageDialog = page.getByRole("dialog");
@@ -179,7 +180,8 @@ const interactions = async (browser) => {
   const shortlist = page.getByRole("button", { name: /save to shortlist/iu }).first();
   await shortlist.tap();
   assert.equal(await shortlist.getAttribute("aria-pressed"), "true");
-  await open(page, "/products/shortlist/");
+  await page.getByRole("link", { name: /view shortlist/iu }).first().click();
+  await page.waitForURL("**/products/shortlist/");
   await page.getByRole("button", { name: /remove/iu }).first().waitFor();
 
   // Save two distinct items from comparison -> verify shortlist persistence & reorder across reload
@@ -407,14 +409,21 @@ const themeParityAcceptance = async (browser) => {
     await activateDeferredSections(page);
     await page.screenshot({ path: join(evidence, "apex-" + theme + "-bulletin-1440.png"), fullPage: true, animations: "disabled" });
 
-    await open(page, "/contact/");
+    await open(page, "/contact/?items=product-voltshield");
     const facebookAction = page.getByRole("link", { name: "Message us on Facebook (opens in a new tab)" });
     assert.equal(await facebookAction.getAttribute("href"), "https://www.facebook.com/profile.php?id=61597046522839");
     assert.equal(await facebookAction.getAttribute("target"), "_blank");
     assert.match(await facebookAction.getAttribute("rel"), /noopener/u);
     assert.match(await facebookAction.getAttribute("rel"), /noreferrer/u);
     assert.ok(await facebookAction.locator("svg").isVisible(), "Facebook action includes its decorative icon");
-    await contrastResults(page, [".contact-facebook-panel__action"]);
+    await page.locator("#inquiry-reference-title").waitFor();
+    await contrastResults(page, [
+      ".contact-facebook-panel__action",
+      "#inquiry-reference-title",
+      ".contact-facebook-panel .silva-content a",
+      ".contact-facebook-panel .silva-button",
+      ".contact-facebook-panel .silva-meta",
+    ]);
     await activateDeferredSections(page);
     await page.screenshot({ path: join(evidence, "apex-" + theme + "-contact-1440.png"), fullPage: true, animations: "disabled" });
     await page.close();

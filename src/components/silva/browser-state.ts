@@ -54,6 +54,18 @@ function subscribeShortlist(listener: () => void) {
   };
 }
 
+export function useSavedShortlistCount() {
+  const ready = useHydrated();
+  const raw = useSyncExternalStore(subscribeShortlist, shortlistSnapshot, () => null);
+  if (!ready || !raw) return 0;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string" && item.length > 0).length : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function useShortlist(validIds: string[]) {
   const ids = new Set(validIds);
   const raw = useSyncExternalStore(subscribeShortlist, shortlistSnapshot, () => null);

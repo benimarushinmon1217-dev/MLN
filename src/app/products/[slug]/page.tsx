@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/content/json-ld";
 import { PageTransition } from "@/components/layout/page-transition";
 import { KineticGeometry } from "@/components/ui/kinetic-geometry";
 import { ProductGallery } from "@/components/silva/product-gallery";
+import { ProductToolsNav } from "@/components/silva/product-tools-nav";
 import { ShortlistButton } from "@/components/silva/shortlist-button";
 import { ShareActions } from "@/components/silva/share-actions";
 import { detailParams } from "@/lib/publication";
@@ -96,6 +97,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
       <Section className="content-page-section product-detail-section" kinetic={{ variant: "precision", intensity: "low", density: "sparse", placement: "left" }}>
         <Container>
+          <ProductToolsNav active="detail" />
           <div className="showroom-product-detail">
             {gallery.length ? (
               <ProductGallery images={gallery} title={product.name} />
@@ -147,7 +149,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     <ButtonLink href={selectionHref("/contact/", [productId])} variant="primary">Ask about this product</ButtonLink>
                   </div>
                   <div className="silva-actions silva-product-actions">
-                    <ShortlistButton id={productId} title={product.name} validIds={validIds} />
+                    <ShortlistButton id={productId} title={product.name} validIds={validIds} showViewLink />
                     <a href={selectionHref("/products/compare/", variants.length > 0 ? variants.slice(0, 4).map((variant) => `${productId}~${variant.id}`) : [productId])}>{variants.length > 0 ? "Compare variants" : "Compare product"}</a>
                     <ShareActions title={product.name} path={productHref(slug)} />
                   </div>
