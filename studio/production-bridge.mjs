@@ -89,7 +89,7 @@ async function acquireOperationLock(prodDir, operation) {
       handle = await open(lockFile, "wx", 0o600);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
-      const existing = await readJson(lockFile, null);
+      const existing = await readJson(lockFile, null).catch(() => null);
       if (!existing || !Number.isSafeInteger(existing.pid) || existing.pid <= 0) {
         throw new AtlasError("Production bridge operation lock needs inspection.", 409);
       }
@@ -97,7 +97,7 @@ async function acquireOperationLock(prodDir, operation) {
         process.kill(existing.pid, 0);
       } catch (probe) {
         if (probe.code !== "ESRCH") throw probe;
-        const again = await readJson(lockFile, null);
+        const again = await readJson(lockFile, null).catch(() => null);
         if (again?.token === existing.token) await rm(lockFile, { force: true });
         continue;
       }
@@ -159,8 +159,19 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
   const cfAdapter = customCloudflareAdapter ?? createCloudflareStaticAssetsAdapter();
 
   async function readLedger() {
-    const raw = await readJson(stateFile, null);
+    let raw;
+    try {
+      raw = await readJson(stateFile, null);
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new AtlasError("Production bridge state ledger is corrupt or truncated; restore from backup or inspect .atlas/production/state.json.", 409);
+      }
+      throw error;
+    }
     if (!raw) return defaultLedger();
+    if (typeof raw !== "object" || Array.isArray(raw)) {
+      throw new AtlasError("Production bridge state ledger has an invalid structure.", 409);
+    }
     return {
       schemaVersion: 1,
       production: { ...defaultLedger().production, ...(raw.production || {}) },

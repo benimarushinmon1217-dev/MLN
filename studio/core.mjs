@@ -66,7 +66,7 @@ export async function lockState(state) {
       handle = await open(file, "wx", 0o600);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
-      const existing = await readJson(file, null);
+      const existing = await readJson(file, null).catch(() => null);
       if (!existing || !Number.isSafeInteger(existing.pid) || existing.pid <= 0) {
         throw new AtlasError("Studio is starting or its state lock needs inspection.", 409);
       }
@@ -74,7 +74,7 @@ export async function lockState(state) {
         process.kill(existing.pid, 0);
       } catch (probe) {
         if (probe.code !== "ESRCH") throw probe;
-        const again = await readJson(file, null);
+        const again = await readJson(file, null).catch(() => null);
         if (again?.token === existing.token) await rm(file, { force: true });
         continue;
       }
@@ -87,7 +87,7 @@ export async function lockState(state) {
       await handle.close();
     }
     return async () => {
-      if ((await readJson(file, null))?.token === owner.token) await rm(file, { force: true });
+      if ((await readJson(file, null).catch(() => null))?.token === owner.token) await rm(file, { force: true });
     };
   }
   throw new AtlasError("Could not acquire the Studio state lock.", 409);
