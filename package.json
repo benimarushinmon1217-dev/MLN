@@ -18,6 +18,8 @@
     "studio:schedule": "node studio/workstation.mjs tick",
     "studio:recovery": "node studio/recovery.mjs",
     "studio:media-audit": "node studio/media-audit-cli.mjs",
+    "studio:freshness": "node studio/workstation.mjs freshness",
+    "studio:update": "node studio/update-workflow.mjs",
     "validate:content": "node scripts/finalize-static-export.mjs --source-only",
     "inspect:export": "node scripts/check-static-export.mjs",
     "verify:budgets": "node scripts/check-performance-budgets.mjs",
