@@ -11,7 +11,9 @@ import { stageInstalledDependencies } from "./publishing.mjs";
 import {
   createCloudflareStaticAssetsAdapter, createSimulationAdapter, evaluateHostingCompatibility, ROLLBACK_SCENARIOS, SIMULATION_SCENARIOS,
 } from "./deployment-adapters.mjs";
-import { assertRegularDirectory, signCandidate, verifyAttestation } from "./attestation.mjs";
+import {
+  assertRegularDirectory, getWorkstationKeyStatus, rotateWorkstationKey, signCandidate, verifyAttestation,
+} from "./attestation.mjs";
 
 export const RELEASE_STATES = Object.freeze({
   UNCONFIGURED: "UNCONFIGURED",
@@ -621,13 +623,27 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     }
   }
 
+  async function getAttestationKeyStatus() {
+    return getWorkstationKeyStatus(prodDir);
+  }
+
+  async function rotateAttestationKey({ reason } = {}) {
+    const releaseLock = await acquireOperationLock(prodDir, "rotate-attestation-key");
+    try {
+      return await rotateWorkstationKey(prodDir, { reason });
+    } finally {
+      await releaseLock();
+    }
+  }
+
   async function getStatus() {
-    const [workspace, approved, settings, ledger, candidates] = await Promise.all([
+    const [workspace, approved, settings, ledger, candidates, attestationKey] = await Promise.all([
       drafts.get().catch(() => null),
       drafts.approved().catch(() => null),
       config.read(),
       readLedger(),
       listCandidates(),
+      getWorkstationKeyStatus(prodDir).catch(() => null),
     ]);
 
     const approvedErrors = approved ? validateContent(approved) : ["Approved content unreadable"];
@@ -699,6 +715,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         rollbackScenarios: ROLLBACK_SCENARIOS,
       },
       candidates: candidates.map((c) => sanitizeManifest(c, approvedContentDigest)),
+      attestationKey,
       cloudflare: {
         adapterId: cfAdapter.id,
         displayName: cfAdapter.displayName,
@@ -725,6 +742,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     simulateRollback,
     reconcileInterruptedSimulation,
     listCandidates,
+    getAttestationKeyStatus,
+    rotateAttestationKey,
   };
 }
 

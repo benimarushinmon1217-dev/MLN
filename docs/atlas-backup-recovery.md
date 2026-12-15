@@ -41,4 +41,13 @@ An **Encrypted backup** (`kind: "backup"`) created via Studio backs up:
 | **Wrong passphrase / tampered archive** | `atlas-production-bridge.test.mjs` | Rejected before extracting a single file cleanly |
 | **Target directory already exists** | `studio/backup.mjs` line 480 | Refuses overwrite cleanly (`400`) requiring a clean target folder |
 | **Interrupted upload recovery after restart** | `reconcileInterruptedSimulation()` | Moves ambiguous mid-flight state cleanly to `REMOTE_STATE_UNKNOWN` rather than falsely marking live |
-| **Offline workstation hardware loss drill** | Documented procedure | Deferred to corporate workstation handover |
+| **Offline workstation hardware loss drill** | `atlas-sentinel-recovery.test.mjs` (`FM-03`) | Clean restore achieves exact SHA-256 parity (`src/content/approved.json`, `.atlas/draft.json`, `production/state.json`) well under 15m RTO; excludes `production/keys/` (`SEC-01`), flags restored pre-backup candidates as `key_missing`, and freshly initializes Ed25519 keys on next `prepareCandidate()` |
+
+---
+
+## 4. Clean-Workstation Restore & Ed25519 Key Continuity SOP
+
+Because `.atlas/production/keys/` is intentionally excluded from encrypted backups (`SEC-01`), recovering onto a replacement workstation intentionally does **not** copy old workstation private signing keys:
+1. Restore the `.atlas` backup into a clean directory (`confirmation: "RESTORE"`).
+2. Pre-restore release candidates cleanly report `attestation.status = "key_missing"` (`verified: false`, fail-closed).
+3. Run `prepareCandidate()` on the restored workstation to generate a fresh local Ed25519 keypair and sign a freshly verified candidate; use `rotateAttestationKey()` (`studio/production-bridge.mjs`) for explicit key rotation (`key_mismatch` invalidates pre-rotation candidates cleanly).

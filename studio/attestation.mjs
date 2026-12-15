@@ -1,12 +1,14 @@
 import { createHash, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
-import { lstat, mkdir, open, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, open, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { AtlasError, saveJson, time, within } from "./core.mjs";
+import { AtlasError, saveJson, time, token, within } from "./core.mjs";
 
 const ATTESTATION_FILE = "attestation.json";
 const KEYS_DIR_NAME = "keys";
 const PRIVATE_KEY_FILE = "workstation-ed25519.key.pem";
 const PUBLIC_KEY_FILE = "workstation-ed25519.pub.pem";
+const ROTATION_HISTORY_FILE = "rotation-history.json";
+const MAX_ROTATION_HISTORY = 50;
 const ATTESTATION_SCHEMA_VERSION = 1;
 const ATTESTATION_ALGORITHM = "ed25519";
 const ATTESTATION_SCOPE = "workstation-local";
@@ -148,6 +150,118 @@ async function ensureWorkstationKeyPair(prodDir) {
   return { privateKeyPem, publicKeyPem, ...meta };
 }
 
+export async function getWorkstationKeyStatus(prodDir) {
+  const keysDir = path.join(prodDir, KEYS_DIR_NAME);
+  let initialized = false;
+  let keyId = null;
+  let publicKeyFingerprint = null;
+  try {
+    await assertRegularDirectory(prodDir, keysDir, "attestation keys directory");
+    const pubPath = await assertRegularFile(keysDir, path.join(keysDir, PUBLIC_KEY_FILE), "workstation public key");
+    const pubPem = await readFile(pubPath, "utf8");
+    const meta = fingerprintPublicKey(pubPem);
+    initialized = true;
+    keyId = meta.keyId;
+    publicKeyFingerprint = meta.publicKeyFingerprint;
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+
+  let history = [];
+  try {
+    const histPath = await assertRegularFile(keysDir, path.join(keysDir, ROTATION_HISTORY_FILE), "key rotation history");
+    const parsed = JSON.parse(await readFile(histPath, "utf8"));
+    if (Array.isArray(parsed)) history = parsed;
+  } catch {
+    history = [];
+  }
+
+  return {
+    initialized,
+    scope: ATTESTATION_SCOPE,
+    algorithm: ATTESTATION_ALGORITHM,
+    keyId,
+    publicKeyFingerprint,
+    rotationCount: history.length,
+    lastRotatedAt: history.length ? history[history.length - 1].rotatedAt || null : null,
+  };
+}
+
+export async function rotateWorkstationKey(prodDir, { reason = "operator-rotation" } = {}) {
+  await mkdir(prodDir, { recursive: true, mode: 0o700 });
+  const keysDir = path.join(prodDir, KEYS_DIR_NAME);
+  await mkdir(keysDir, { recursive: true, mode: 0o700 });
+  await assertRegularDirectory(prodDir, keysDir, "attestation keys directory");
+
+  const privPath = path.join(keysDir, PRIVATE_KEY_FILE);
+  const pubPath = path.join(keysDir, PUBLIC_KEY_FILE);
+  let previousKeyId = null;
+  try {
+    const existingPubPath = await assertRegularFile(keysDir, pubPath, "workstation public key");
+    previousKeyId = fingerprintPublicKey(await readFile(existingPubPath, "utf8")).keyId;
+  } catch (err) {
+    if (err.code !== "ENOENT") throw err;
+  }
+
+  const { privateKey, publicKey } = generateKeyPairSync("ed25519", {
+    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
+  });
+  const suffix = token().slice(0, 12);
+  const tmpPriv = `${privPath}.${suffix}.tmp`;
+  const tmpPub = `${pubPath}.${suffix}.tmp`;
+  try {
+    const privHandle = await open(tmpPriv, "wx", 0o600);
+    try {
+      await privHandle.writeFile(privateKey, "utf8");
+      await privHandle.sync();
+    } finally {
+      await privHandle.close();
+    }
+    const pubHandle = await open(tmpPub, "wx", 0o644);
+    try {
+      await pubHandle.writeFile(publicKey, "utf8");
+      await pubHandle.sync();
+    } finally {
+      await pubHandle.close();
+    }
+    await rename(tmpPriv, privPath);
+    await rename(tmpPub, pubPath);
+  } finally {
+    await rm(tmpPriv, { force: true });
+    await rm(tmpPub, { force: true });
+  }
+
+  const meta = fingerprintPublicKey(publicKey);
+  const rotatedAt = time();
+  const histFile = path.join(keysDir, ROTATION_HISTORY_FILE);
+  let history = [];
+  try {
+    const verifiedHist = await assertRegularFile(keysDir, histFile, "key rotation history");
+    const parsed = JSON.parse(await readFile(verifiedHist, "utf8"));
+    if (Array.isArray(parsed)) history = parsed;
+  } catch {
+    history = [];
+  }
+  const safeReason = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 120) : "operator-rotation";
+  history.push({
+    previousKeyId,
+    newKeyId: meta.keyId,
+    publicKeyFingerprint: meta.publicKeyFingerprint,
+    rotatedAt,
+    reason: safeReason,
+  });
+  await saveJson(histFile, history.slice(-MAX_ROTATION_HISTORY));
+
+  return {
+    rotated: true,
+    previousKeyId,
+    newKeyId: meta.keyId,
+    publicKeyFingerprint: meta.publicKeyFingerprint,
+    rotatedAt,
+  };
+}
+
 export async function signCandidate({ prodDir, candDir, manifest }) {
   const keys = await ensureWorkstationKeyPair(prodDir);
   const payload = canonicalManifestPayload(manifest);
@@ -265,6 +379,8 @@ export async function verifyAttestation({ prodDir, candDir, manifest, requireAtt
   }
 
   let trustedKey;
+  let keyMissing = false;
+  let keyMismatch = false;
   try {
     const keysDir = path.join(prodDir, KEYS_DIR_NAME);
     await assertRegularDirectory(prodDir, keysDir, "attestation keys directory");
@@ -272,12 +388,18 @@ export async function verifyAttestation({ prodDir, candDir, manifest, requireAtt
     const pubPem = await readFile(pubPath, "utf8");
     trustedKey = fingerprintPublicKey(pubPem);
   } catch (err) {
-    issues.push(`Trusted workstation attestation public key is unavailable or unsafe: ${err.message}`);
+    if (err.code === "ENOENT") {
+      keyMissing = true;
+      issues.push("Workstation attestation key is absent (for example, after a clean-workstation backup restore). Prepare a fresh release candidate to sign with this workstation's key.");
+    } else {
+      issues.push(`Trusted workstation attestation public key is unavailable or unsafe: ${err.message}`);
+    }
   }
 
   if (trustedKey) {
     if (record?.keyId !== trustedKey.keyId || record?.publicKeyFingerprint !== trustedKey.publicKeyFingerprint) {
-      issues.push("Attestation keyId does not match this workstation's trusted Ed25519 key.");
+      keyMismatch = true;
+      issues.push("Attestation keyId does not match this workstation's current trusted Ed25519 key (key may have been rotated or candidate originated on another workstation). Prepare a fresh release candidate.");
     } else if (issues.length === 0) {
       const ok = verify(null, payloadBytes, trustedKey.keyObj, Buffer.from(record.signature, "base64"));
       if (!ok) {
@@ -287,8 +409,17 @@ export async function verifyAttestation({ prodDir, candDir, manifest, requireAtt
   }
 
   const verified = issues.length === 0;
+  const statusOverride = verified
+    ? "verified"
+    : keyMissing
+      ? "key_missing"
+      : keyMismatch
+        ? "key_mismatch"
+        : "invalid";
   return {
-    ...sanitizeAttestation(record, verified, verified ? "verified" : "invalid"),
+    ...sanitizeAttestation(record, verified, statusOverride),
+    keyMissing,
+    keyMismatch,
     issues,
   };
 }
