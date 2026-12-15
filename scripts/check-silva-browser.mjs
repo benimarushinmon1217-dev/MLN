@@ -87,7 +87,7 @@ try {
       await checkText(page.getByRole("main"), "v1");
       await open(page, "/resources/qa-technical-print/");
       await checkText(page.getByRole("main"), "60 µF");
-      await page.getByRole("button", { name: "Print or save as PDF" }).waitFor();
+      await page.getByRole("button", { name: "Print or Save as PDF" }).waitFor();
       const pdf = await page.pdf({ format: "A4" });
       assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
     });
@@ -282,7 +282,7 @@ try {
       const withoutJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
       try {
         const noJsPage = await withoutJs.newPage();
-        for (const [path, copy] of [["/products/", "Product finder"], ["/products/electric-current-correctors/", "120 µF"],
+        for (const [path, copy] of [["/products/", "Product Finder"], ["/products/electric-current-correctors/", "120 µF"],
           ["/products/compare/", "Awaiting MLN confirmation"], ["/products/finder/", "VoltShield"], ["/resources/", "resources are pending"],
           ["/search/", "Browse site sections"], ["/contact/", "Corporate office"]]) {
           await open(noJsPage, path);

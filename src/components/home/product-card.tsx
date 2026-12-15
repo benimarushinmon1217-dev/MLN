@@ -1,6 +1,7 @@
 import { ApprovedImage } from "@/components/content/approved-image";
 import { ButtonLink } from "@/components/ui/button-link";
 import type { Product } from "@/types/content";
+import { toTitleCase } from "@/lib/typography";
 
 type ProductCardProps = {
   product: Product;
@@ -38,7 +39,7 @@ export function ProductCard({ product, priority = false, headingLevel = "h3" }: 
           {product.spotlight ? "Spotlight product" : "\u00a0"}
         </p>
         <p className="eyebrow product-card__category">{product.category}</p>
-        <Heading className="product-card__title">{product.name}</Heading>
+        <Heading className="product-card__title">{toTitleCase(product.name)}</Heading>
         <p className="product-card__description">{product.shortDescription}</p>
         <div className="product-card__commercial">
           {product.priceLabel ? <p className="product-card__price">{product.priceLabel}</p> : null}
@@ -50,7 +51,7 @@ export function ProductCard({ product, priority = false, headingLevel = "h3" }: 
         </div>
         <div className="product-card__actions">
           <ButtonLink href={`/products/${product.slug}/`} variant="secondary" className="product-card__cta">
-            View product information
+            View Product Information
           </ButtonLink>
         </div>
       </div>

@@ -36,7 +36,7 @@ try {
   for (const path of missing) {
     const response = await fetch(site.origin + path, { redirect: "manual" });
     assert.equal(response.status, 404, path);
-    if (path === "/missing-route") assert.match(await response.text(), /Page not found/);
+    if (path === "/missing-route") assert.match(await response.text(), /Page Not Found/);
     else await response.body?.cancel();
   }
   const segments = files.filter((file) => /(?:^|\/)__next\.[^/]+\.__PAGE__\.txt$/.test(file));

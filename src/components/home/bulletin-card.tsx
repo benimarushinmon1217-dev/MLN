@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 import type { BulletinEntry } from "@/types/content";
+import { toTitleCase } from "@/lib/typography";
 
 type BulletinCardProps = {
   entry: BulletinEntry;
@@ -40,13 +41,13 @@ export function BulletinCard({ entry, isFirst = false }: BulletinCardProps) {
         {entry.featured ? (
           <p className="bulletin-card__featured">Featured {entry.isDemo ? "sample" : "post"}</p>
         ) : null}
-        <Title className="bulletin-card__title">{entry.title}</Title>
+        <Title className="bulletin-card__title">{toTitleCase(entry.title)}</Title>
         <p className="bulletin-card__description">{entry.shortDescription}</p>
         {entry.isDemo ? (
           <span className="bulletin-card__demo-badge">Sample content</span>
         ) : null}
         <ButtonLink href={`/bulletin/${entry.slug}/`} variant="secondary" className="bulletin-card__cta" aria-label={`Read ${entry.title}`}>
-          {entry.isDemo ? "View sample" : "Read announcement"}
+          {entry.isDemo ? "View Sample" : "Read Announcement"}
         </ButtonLink>
       </div>
     </article>

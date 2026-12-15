@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { PublicResource } from "@/lib/publication";
 import { filterResources, resourceFormat, resourceHref, resourceSize } from "@/lib/resources";
 import { useHydrated } from "./browser-state";
+import { toTitleCase } from "@/lib/typography";
 
 export function ResourceList({ resources }: { resources: PublicResource[] }) {
   const ready = useHydrated();
@@ -14,9 +15,9 @@ export function ResourceList({ resources }: { resources: PublicResource[] }) {
   const visible = filterResources(resources, search, category);
 
   if (!resources.length) return <section className="silva-panel" aria-labelledby="resource-empty">
-    <h2 id="resource-empty">Approved resources are pending</h2>
+    <h2 id="resource-empty">Approved Resources Are Pending</h2>
     <p>Browse current product information or ask MLN about the document you need.</p>
-    <div className="silva-actions"><Link href="/products/" prefetch={false}>Browse products</Link><Link href="/contact/" prefetch={false}>Contact MLN</Link></div>
+    <div className="silva-actions"><Link href="/products/" prefetch={false}>Browse Products</Link><Link href="/contact/" prefetch={false}>Contact MLN</Link></div>
   </section>;
 
   return <>
@@ -30,7 +31,7 @@ export function ResourceList({ resources }: { resources: PublicResource[] }) {
     <p role="status">{visible.length ? `${visible.length} ${visible.length === 1 ? "resource" : "resources"}` : "No resources match these filters."}</p>
     <ul className="silva-list">{visible.map((resource) => <li key={resource.id}>
       <p className="silva-meta">{[resource.category, resourceFormat(resource), resourceSize(resource.byteSize), resource.revision].filter(Boolean).join(" · ")}</p>
-      <h2><a href={resourceHref(resource)}>{resource.title}</a></h2>
+      <h2><a href={resourceHref(resource)}>{toTitleCase(resource.title)}</a></h2>
       <p>{resource.description}</p>
       {resource.kind === "file" && resource.downloadPath && <a className="silva-link" href={resource.downloadPath} download={resource.filename} aria-label={`Download ${resource.title}`}>Download {resourceFormat(resource)}</a>}
     </li>)}</ul>

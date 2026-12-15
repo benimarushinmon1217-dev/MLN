@@ -8,6 +8,7 @@ import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
 import { productCategories, productHref } from "@/lib/product-discovery";
+import { toTitleCase } from "@/lib/typography";
 
 export function ProductsPageContent() {
   const contentSource = getPublicContentSource();
@@ -42,7 +43,7 @@ export function ProductsPageContent() {
 
           <div className="showroom-pricing-grid">
             {voltShieldPrices.length > 0 && <section className="showroom-pricing-panel" aria-labelledby="voltshield-pricing-title">
-              <h2 className="section-heading__title" id="voltshield-pricing-title">VoltShield models and listed prices</h2>
+              <h2 className="section-heading__title" id="voltshield-pricing-title">VoltShield Models and Listed Prices</h2>
               <div className="showroom-table-scroll" role="region" aria-label="VoltShield prices and flyer guidance" tabIndex={0}>
                 <table className="showroom-comparison showroom-comparison--price-list">
                   <thead>
@@ -67,7 +68,7 @@ export function ProductsPageContent() {
             </section>}
 
             {packageOptions.length > 0 && <section className="showroom-pricing-panel" aria-labelledby="package-options-title">
-              <h2 className="section-heading__title" id="package-options-title">Package options</h2>
+              <h2 className="section-heading__title" id="package-options-title">Package Options</h2>
               <div className="showroom-package-grid" aria-label="Available package options">
                 {packageOptions.map((option) => (
                   <article
@@ -89,11 +90,11 @@ export function ProductsPageContent() {
             </aside>
           </div>
           <section className="silva-product-categories silva-content" aria-labelledby="product-categories-heading">
-            <h2 id="product-categories-heading">Browse by category</h2>
+            <h2 id="product-categories-heading">Browse by Category</h2>
             <ul className="silva-list">{productCategories(listedProducts).map((category) => <li key={category.id} id={`category-${category.id}`}>
-              <h3>{category.label}</h3>
+              <h3>{toTitleCase(category.label)}</h3>
               <div className="silva-actions">{listedProducts.filter((product) => product.categoryId === category.id).map((product) =>
-                <a key={product.slug} href={productHref(product.slug)}>{product.name}</a>)}</div>
+                <a key={product.slug} href={productHref(product.slug)}>{toTitleCase(product.name)}</a>)}</div>
             </li>)}</ul>
           </section>
         </Container>
@@ -102,7 +103,7 @@ export function ProductsPageContent() {
       <Section className="products-page-cta" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }} style={{ background: "linear-gradient(180deg, var(--apex-visual-raised) 0%, var(--apex-visual-canvas) 100%)", borderTop: "1px solid var(--apex-visual-line)" }}>
         <Container size="narrow" style={{ textAlign: "center" }}>
           <p className="section-heading__eyebrow">Product inquiries</p>
-          <h2 className="products-page-cta__title">Need more information?</h2>
+          <h2 className="products-page-cta__title">Need More Information?</h2>
           <p className="products-page-cta__description">Ask MLN to confirm current prices, package contents, product availability, and the specifications that fit your site.</p>
           <ButtonLink href="/contact" variant="secondary" size="large">Contact Us</ButtonLink>
         </Container>

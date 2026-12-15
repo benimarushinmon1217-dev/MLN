@@ -5,7 +5,7 @@ import { getPublicContentSource, getPublicResources } from "@/lib/content-source
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicSearchIndex } from "@/lib/public-search-index";
 
-const title = "Search the showroom";
+const title = "Search the Showroom";
 const description = "Find products, specifications, services, company information and public resources.";
 export const metadata = createPageMetadata({ title, description, pathname: "/search/", noIndex: true });
 

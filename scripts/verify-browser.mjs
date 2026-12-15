@@ -278,9 +278,9 @@ const interactions = async (browser) => {
       : "retired capacitor-banks route is absent from static export",
   );
   await open(page, "/missing-browser-page/", 404);
-  assert.equal(await page.getByRole("main").getByRole("link", { name: "Browse products" }).getAttribute("href"), "/products/");
-  assert.equal(await page.getByRole("main").getByRole("link", { name: "Search the showroom" }).getAttribute("href"), "/search/");
-  await page.getByRole("link", { name: "Return to homepage" }).click();
+  assert.equal(await page.getByRole("main").getByRole("link", { name: "Browse Products" }).getAttribute("href"), "/products/");
+  assert.equal(await page.getByRole("main").getByRole("link", { name: "Search the Showroom" }).getAttribute("href"), "/search/");
+  await page.getByRole("link", { name: "Return to Homepage" }).click();
   await page.waitForURL(site.origin + "/");
 
   await open(page, "/products/compare/");

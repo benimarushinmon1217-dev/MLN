@@ -5,6 +5,7 @@ import { StaticSection } from "@/components/ui/static-section";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
+import { toTitleCase } from "@/lib/typography";
 
 export function AudienceSection() {
   const { audiences } = getPublicContentSource().getHomepage();
@@ -38,10 +39,10 @@ export function AudienceSection() {
                   <span aria-hidden="true">0{index + 1}</span>
                   {path.audience}
                 </p>
-                <h3>{path.title}</h3>
+                <h3>{toTitleCase(path.title)}</h3>
                 <p className="audience-editorial__description">{path.description}</p>
                 <ButtonLink href={path.action.href} variant="secondary">
-                  {path.action.label}
+                  {toTitleCase(path.action.label)}
                 </ButtonLink>
                 </div>
               </article>
