@@ -149,7 +149,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     <ButtonLink href={selectionHref("/contact/", [productId])} variant="primary">Ask about this product</ButtonLink>
                   </div>
                   <div className="silva-actions silva-product-actions">
-                    <ShortlistButton id={productId} title={product.name} validIds={validIds} showViewLink />
+                    {variants.length === 0 ? <ShortlistButton id={productId} title={product.name} validIds={validIds} showViewLink /> : null}
                     <a href={selectionHref("/products/compare/", variants.length > 0 ? variants.slice(0, 4).map((variant) => `${productId}~${variant.id}`) : [productId])}>{variants.length > 0 ? "Compare variants" : "Compare product"}</a>
                     <ShareActions title={product.name} path={productHref(slug)} />
                   </div>
@@ -173,7 +173,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: variant.specifications }, field)}</dd>
                   </div>)}</dl>
                   <div className="silva-actions">
-                    <ShortlistButton id={id} title={`${product.name} ${variant.name}`} validIds={validIds} />
+                    <ShortlistButton id={id} title={`${product.name} ${variant.name}`} validIds={validIds} showViewLink />
                     <a href={selectionHref("/contact/", [id])}>Ask about {variant.name}</a>
                   </div>
                 </li>;

@@ -133,8 +133,8 @@ export function getVerifiedChannels() {
   });
 }
 
-export function getProductDiscovery() {
-  const choices = productChoices(listedPublishedProducts(products), getPublicResources());
+export function getProductDiscovery(options?: { includeFamilies?: boolean }) {
+  const choices = productChoices(listedPublishedProducts(products), getPublicResources(), options);
   return { choices, rules: approvedRules(publication.selectionRules, new Set(choices.map((choice) => choice.id))) };
 }
 

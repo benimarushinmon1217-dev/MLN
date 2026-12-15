@@ -32,7 +32,19 @@ export function categoryHref(id: string) {
   return `/products/#category-${id}`;
 }
 
-export function productChoices(products: Product[], resources: { id: string; productIds?: string[] }[] = []) {
+export function productChoices(
+  products: Product[],
+  resources: { id: string; productIds?: string[] }[] = [],
+  { includeFamilies = false }: { includeFamilies?: boolean } = {},
+) {
+  const variantNameCounts = new Map<string, number>();
+  for (const product of products) {
+    for (const variant of product.variants ?? []) {
+      const key = variant.name.trim();
+      variantNameCounts.set(key, (variantNameCounts.get(key) ?? 0) + 1);
+    }
+  }
+
   return products.flatMap((product): ProductChoice[] => {
     const { slug, category, categoryId, kind, image } = product;
     const productId = product.id ?? slug;
@@ -44,11 +56,18 @@ export function productChoices(products: Product[], resources: { id: string; pro
     const family = {
       ...base, id: productId, title: product.name, href: productHref(slug), specifications: product.specifications ?? {},
     };
-    const variants = (product.variants ?? []).map((variant) => ({
-      ...base, id: `${productId}~${variant.id}`, title: `${product.name} · ${variant.name}`,
-      href: productHref(slug, variant.id), specifications: { ...product.specifications, ...variant.specifications },
-    }));
-    return [family, ...variants];
+    const variants = (product.variants ?? []).map((variant) => {
+      const concise = (variantNameCounts.get(variant.name.trim()) ?? 0) <= 1;
+      return {
+        ...base,
+        id: `${productId}~${variant.id}`,
+        title: concise ? variant.name : `${product.name} · ${variant.name}`,
+        href: productHref(slug, variant.id),
+        specifications: { ...product.specifications, ...variant.specifications },
+      };
+    });
+    if (includeFamilies) return [family, ...variants];
+    return variants.length > 0 ? variants : [family];
   });
 }
 

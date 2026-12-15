@@ -314,9 +314,13 @@ export function validateCatalogIntegrity(content) {
   const listedChoiceIds = new Set();
   for (const product of listedPublishedProducts(content.products ?? [])) {
     const pid = product.id ?? product.slug;
-    listedChoiceIds.add(pid);
-    for (const variant of product.variants ?? []) {
-      listedChoiceIds.add(`${pid}~${variant.id}`);
+    const productVariants = product.variants ?? [];
+    if (productVariants.length > 0) {
+      for (const variant of productVariants) {
+        listedChoiceIds.add(`${pid}~${variant.id}`);
+      }
+    } else {
+      listedChoiceIds.add(pid);
     }
   }
 

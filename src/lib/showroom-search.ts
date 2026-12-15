@@ -72,7 +72,7 @@ export function buildSearchIndex({ products, services, bulletins, resources, com
 }): SearchEntry[] {
   const bySlug = new Map(products.map((product) => [product.slug, product]));
   return [
-    ...productChoices(products).map((choice): SearchEntry => {
+    ...productChoices(products, [], { includeFamilies: true }).map((choice): SearchEntry => {
       const specs = specificationFields.flatMap((field) => choice.specifications[field.id] === undefined
         ? [] : [`${field.name} ${formatSpecification(choice, field)}`]);
       return {

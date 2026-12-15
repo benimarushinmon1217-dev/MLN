@@ -9,7 +9,7 @@ import { CustomerContact } from "@/components/silva/customer-contact";
 export function ContactPageContent() {
   const content = getPublicContentSource().getContactPage();
   const channels = getVerifiedChannels();
-  const choices = getProductDiscovery().choices.map(({ id, title, href }) => ({ id, title, href }));
+  const choices = getProductDiscovery({ includeFamilies: true }).choices.map(({ id, title, href }) => ({ id, title, href }));
 
   return (
     <>
