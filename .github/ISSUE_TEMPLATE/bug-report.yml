@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a reproducible defect in the MLN public showroom, ATLAS Studio, or verification suite.
+title: "[BUG]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Public Showroom (SILVA / APEX)
+        - ATLAS Content Studio
+        - Build / Export / CI
+        - Documentation / Governance
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce & Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs / Verification Output
+    validations:
+      required: false

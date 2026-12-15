@@ -16,4 +16,5 @@
 ## 11. Required Verification Gates & Acceptance Criteria
 ## 12. Clean-Checkout & Workstation Environment Notes (FFmpeg, Node, Playwright)
 ## 13. Continuity & Reporting Deliverables
+## 14. GitHub Traceability & Contribution Metrics (Issue, Branch, Commits, PR URL, CI Status)
 ```
