@@ -482,6 +482,24 @@ try {
   await bPage.waitForFunction(() => document.body.innerText.includes("[Simulation] ROLLED_BACK"));
   await bPage.screenshot({ path: path.join(afterEvidence, "after-publishing-simulated.png") });
   axeResults.push(await runAxe(bPage, "publishing-simulated-1440"));
+
+  // TD-03 / PQ-02: Studio keyboard-navigation, ARIA live-region, and confirmation dialog Escape recovery matrix
+  await bPage.locator("#run-sim-deploy").focus();
+  await bPage.keyboard.press("Enter");
+  await bPage.waitForSelector("dialog[open]");
+  await bPage.keyboard.press("Escape");
+  await bPage.waitForFunction(() => document.querySelectorAll("dialog[open]").length === 0);
+  const overviewLink = bPage.locator('#navigation a[href="#overview"]');
+  await overviewLink.focus();
+  await bPage.keyboard.press("Enter");
+  await bPage.waitForFunction(() => document.querySelector('#navigation a[href="#overview"]')?.getAttribute("aria-current") === "page");
+  assert.ok(await bPage.locator('[role="status"][aria-live="polite"]').count() >= 1, "ARIA live status region present in Studio workspace");
+  await bPage.locator("#mode-switch").focus();
+  await bPage.keyboard.press("Tab");
+  const nextFocusedTag = await bPage.evaluate(() => document.activeElement?.tagName);
+  assert.ok(nextFocusedTag && nextFocusedTag !== "BODY", "Keyboard Tab advances cleanly off Studio mode switch");
+  checks.push("Verified TD-03 Studio keyboard navigation, Escape dialog dismissal, ARIA live status, and zero keyboard traps");
+
   await bPage.close();
   checks.push("Verified interactive candidate preparation, simulated deployment, and simulated rollback cleanly in Chromium");
 

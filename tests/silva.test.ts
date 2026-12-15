@@ -172,3 +172,50 @@ test("AEGIS public surface: serializeJsonLd escapes script/HTML/line-terminator 
   assert.deepEqual(parseShortlist("[" + '"voltshield",'.repeat(1000) + "]", valid), []);
   assert.deepEqual(mergeSelectionIds([], ["__proto__", "toString", "voltshield"], valid, 10), { ids: ["voltshield"], added: 1 });
 });
+
+test("POLARIS 7.5 SILVA compatibility: extreme product lengths, missing specs/media, and retired placeholders index and compare cleanly", () => {
+  const longName = `Industrial Three-Phase Capacitor Bank Assembly ${"X".repeat(170)}`;
+  const bareProduct: Product = {
+    id: "bare-relay", slug: "bare-relay", name: "Bare Relay Module",
+    shortDescription: "Minimal entry without optional variants or media.",
+    category: "Capacitor Systems", categoryId: "capacitor-systems", kind: "electrical",
+    image: null, isPlaceholder: false, publication: "published",
+  };
+  const richProduct: Product = {
+    id: "long-hardware", slug: "long-hardware", name: longName,
+    shortDescription: "S", category: "Capacitor Systems", categoryId: "capacitor-systems",
+    kind: "electrical", image: { src: "/images/wide.webp", alt: "Wide image" },
+    isPlaceholder: false, publication: "published",
+    variants: [15, 30, 45, 60, 90, 120].map((v) => ({
+      id: `${v}-uf`, name: `${v} µF Heavy Duty`, specifications: { capacitance: v },
+    })),
+  };
+  const supplement: Product = {
+    id: "tall-supp", slug: "tall-supp", name: "Cardio Formulation Pack",
+    shortDescription: "Supplement pack.", category: "Supplements", categoryId: "supplements",
+    kind: "supplement", image: { src: "/images/tall.webp", alt: "Tall bottle" },
+    isPlaceholder: false, publication: "published", specifications: { packCount: 60 },
+  };
+  const retired: Product = { ...bareProduct, id: "retired-item", slug: "retired-item", isPlaceholder: true };
+  const visible = publishedProducts([richProduct, bareProduct, supplement, retired]);
+  assert.equal(visible.length, 3);
+
+  const choices = productChoices(visible);
+  assert.equal(choices.length, 9);
+  assert.equal(formatSpecification(choices[7], specificationFields[1]), missingSpecification);
+  const tableRows = compareRows(choices.slice(0, 4));
+  assert.ok(tableRows.length > 0);
+  const invalidCap = finderChoices(choices, new URLSearchParams("capacitance=999"), []);
+  assert.equal(invalidCap.adjusted, true);
+  assert.equal(finderChoices(choices, new URLSearchParams("category=supplements&capacitance=120"), []).results.length, 0);
+
+  const index = buildSearchIndex({
+    products: visible,
+    services: publishedServices([{ name: `Long Service Title ${"S".repeat(160)}`, shortDescription: "Field check", iconLabel: "01", publication: "published" }]),
+    bulletins: publishedBulletins([]),
+    resources: [],
+    company: [{ title: "MLN Fixture", href: "/about/", description: "Intro", kind: "Company" }],
+  });
+  assert.equal(searchEntries(index, "120uF")[0].href, "/products/long-hardware/#variant-120-uf");
+  assert.match(inquiryDetails(choices.slice(1, 3), "https://example.invalid").body, /Heavy Duty/);
+});

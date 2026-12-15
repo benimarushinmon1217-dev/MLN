@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/button-link";
+import { Container } from "@/components/ui/container";
 import { PageHero } from "@/components/ui/page-hero";
 import { Section } from "@/components/ui/section";
 
@@ -7,8 +8,14 @@ export default function NotFound() {
     <>
       <PageHero title="Page not found" description="The requested page may have moved or been withdrawn." eyebrow="404"
         kinetic={{ variant: "signal", intensity: "low", density: "sparse", placement: "center" }} />
-      <Section kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }}>
-        <ButtonLink href="/">Return to homepage</ButtonLink>
+      <Section className="content-page-section" kinetic={{ variant: "convergence", intensity: "low", density: "sparse", placement: "right" }}>
+        <Container>
+          <div className="hero-section__actions" style={{ marginTop: 0 }}>
+            <ButtonLink href="/">Return to homepage</ButtonLink>
+            <ButtonLink href="/products/" variant="secondary">Browse products</ButtonLink>
+            <ButtonLink href="/search/" variant="secondary">Search the showroom</ButtonLink>
+          </div>
+        </Container>
       </Section>
     </>
   );
