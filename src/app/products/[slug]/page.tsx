@@ -17,6 +17,7 @@ import { ShareActions } from "@/components/silva/share-actions";
 import { detailParams } from "@/lib/publication";
 import { breadcrumbs } from "@/lib/structured-data";
 import { formatSpecification, missingSpecification, productHref, selectionHref, specificationFields } from "@/lib/product-discovery";
+import { toTitleCase } from "@/lib/typography";
 
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -89,7 +90,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
             <p className="section-heading__eyebrow product-detail-hero__eyebrow">
               {product.isPlaceholder ? "Product information placeholder" : product.category}
             </p>
-            <h1 className="product-detail-hero__title">{product.name}</h1>
+            <h1 className="product-detail-hero__title">{toTitleCase(product.name)}</h1>
           </div>
           <p className="product-detail-hero__description">{product.shortDescription}</p>
         </Container>
@@ -115,7 +116,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
             <div className="product-detail__copy" data-reveal="right">
               <p className="eyebrow">{product.category}</p>
-              <h2>{product.name}</h2>
+              <h2>{toTitleCase(product.name)}</h2>
               <p className="product-detail__lead">{product.shortDescription}</p>
               {product.priceLabel ? <p className="product-detail__price">{product.priceLabel}</p> : null}
 
@@ -130,7 +131,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
               {product.isPlaceholder ? (
                 <aside className="product-detail__pending">
-                  <h3>Product details pending</h3>
+                  <h3>Product Details Pending</h3>
                   <p>
                     MLN has not yet supplied approved product information for publication. Technical
                     specifications, performance claims, pricing, certifications, and warranty details
@@ -146,11 +147,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                   </div>
                   <div className="product-detail__actions">
                     <ButtonLink href="/products" transitionTypes={["nav-back"]} variant="secondary">Back to Products</ButtonLink>
-                    <ButtonLink href={selectionHref("/contact/", [productId])} variant="primary">Ask about this product</ButtonLink>
+                    <ButtonLink href={selectionHref("/contact/", [productId])} variant="primary">Ask About This Product</ButtonLink>
                   </div>
                   <div className="silva-actions silva-product-actions">
                     {variants.length === 0 ? <ShortlistButton id={productId} title={product.name} validIds={validIds} showViewLink /> : null}
-                    <a href={selectionHref("/products/compare/", variants.length > 0 ? variants.slice(0, 4).map((variant) => `${productId}~${variant.id}`) : [productId])}>{variants.length > 0 ? "Compare variants" : "Compare product"}</a>
+                    <a href={selectionHref("/products/compare/", variants.length > 0 ? variants.slice(0, 4).map((variant) => `${productId}~${variant.id}`) : [productId])}>{variants.length > 0 ? "Compare Variants" : "Compare Product"}</a>
                     <ShareActions title={product.name} path={productHref(slug)} />
                   </div>
                 </>
@@ -159,7 +160,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
           </div>
           {!product.isPlaceholder && <div className="silva-product-facts silva-content">
             <section className="silva-panel" aria-labelledby="product-specifications">
-              <h2 id="product-specifications">Documented specifications</h2>
+              <h2 id="product-specifications">Documented Specifications</h2>
               <dl>{mainFields.map((field) => <div key={field.id}>
                 <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: product.specifications ?? {} }, field)}</dd>
               </div>)}
@@ -174,13 +175,13 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                   </div>)}</dl>
                   <div className="silva-actions">
                     <ShortlistButton id={id} title={`${product.name} ${variant.name}`} validIds={validIds} showViewLink />
-                    <a href={selectionHref("/contact/", [id])}>Ask about {variant.name}</a>
+                    <a href={selectionHref("/contact/", [id])}>Ask About {variant.name}</a>
                   </div>
                 </li>;
               })}</ul>}
             </section>
             <section className="silva-panel" id="product-resources" aria-labelledby="product-resources-heading">
-              <h2 id="product-resources-heading">Product resources</h2>
+              <h2 id="product-resources-heading">Product Resources</h2>
               {resources.length ? <ul className="silva-list">{resources.map((resource) => <li key={resource.id}>
                 <Link href={`/resources/${resource.routeSlug ?? resource.id}/`}>{resource.title}</Link>
               </li>)}</ul> : <p>Approved documents for this product are pending.</p>}
@@ -195,7 +196,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
           <Container>
             <div className="section-heading related-products__heading">
               <p className="section-heading__eyebrow">Product collection</p>
-              <h2 className="section-heading__title">{slug === "cardiovolt-food-supplement" ? "More products from MLN" : "Explore the VoltShield collection"}</h2>
+              <h2 className="section-heading__title">{slug === "cardiovolt-food-supplement" ? "More Products from MLN" : "Explore the VoltShield Collection"}</h2>
             </div>
             <div className="related-products-grid">
               {siblings.map((sibling) => (
@@ -215,7 +216,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                     </div>
                   )}
                   <p className="eyebrow">{sibling.category}</p>
-                  <h3 className="related-product__title">{sibling.name}</h3>
+                  <h3 className="related-product__title">{toTitleCase(sibling.name)}</h3>
                   <p className="related-product__description">{sibling.shortDescription}</p>
                   <ButtonLink href={`/products/${sibling.slug}`} variant="secondary" size="small">
                     View Details

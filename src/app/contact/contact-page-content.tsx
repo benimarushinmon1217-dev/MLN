@@ -5,6 +5,7 @@ import { Section } from "@/components/ui/section";
 import { getProductDiscovery, getPublicContentSource, getVerifiedChannels } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
 import { CustomerContact } from "@/components/silva/customer-contact";
+import { toTitleCase } from "@/lib/typography";
 
 export function ContactPageContent() {
   const content = getPublicContentSource().getContactPage();
@@ -17,7 +18,7 @@ export function ContactPageContent() {
         <KineticGeometry variant="convergence" intensity="low" density="sparse" placement="right" />
         <Container size="narrow" className="page-hero__inner">
           <p className="section-heading__eyebrow page-hero__eyebrow">{content.hero.eyebrow}</p>
-          <h1 className="page-hero__title">{content.hero.title}</h1>
+          <h1 className="page-hero__title">{toTitleCase(content.hero.title)}</h1>
           <p className="page-hero__description">{content.hero.description}</p>
         </Container>
       </section>
@@ -28,7 +29,7 @@ export function ContactPageContent() {
             <div className="contact-grid">
               <div className="contact-information">
                 <p className="content-label">{content.information.label}</p>
-                <h2>{content.information.title}</h2>
+                <h2>{toTitleCase(content.information.title)}</h2>
                 <p>{content.information.description}</p>
                 <dl className="contact-information__list">
                   {content.information.fields.map((item) => (
@@ -49,7 +50,7 @@ export function ContactPageContent() {
               </div>
               <div className="contact-facebook-panel" id="official-channels">
                 <p className="content-label">{content.facebook.label}</p>
-                <h2>{content.facebook.title}</h2>
+                <h2>{toTitleCase(content.facebook.title)}</h2>
                 <p>{content.facebook.description}</p>
                 <a
                   aria-label={content.facebook.title + " (opens in a new tab)"}

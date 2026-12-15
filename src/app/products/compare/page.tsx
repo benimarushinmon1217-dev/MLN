@@ -3,7 +3,7 @@ import { ProductComparison } from "@/components/silva/product-tools";
 import { getProductDiscovery } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-const title = "Compare products";
+const title = "Compare Products";
 const description = "Compare documented specifications, explore product details and prepare questions for MLN.";
 export const metadata = createPageMetadata({ title, description, pathname: "/products/compare/" });
 

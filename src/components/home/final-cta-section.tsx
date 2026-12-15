@@ -4,6 +4,7 @@ import { StaticSection } from "@/components/ui/static-section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
 import { safeContentLink } from "@/lib/publication";
+import { toTitleCase } from "@/lib/typography";
 
 export function FinalCtaSection() {
   const { finalCta } = getPublicContentSource().getHomepage();
@@ -17,17 +18,17 @@ export function FinalCtaSection() {
         <Reveal direction="left">
           <div className="home-final-cta__copy">
             <p className="section-heading__eyebrow">{finalCta.eyebrow}</p>
-            <h2>{finalCta.title}</h2>
+            <h2>{toTitleCase(finalCta.title)}</h2>
             <p>{canUsePrimary ? finalCta.description : "Find corporate office information and confirmed ways to reach Modern Life Network Incorporated."}</p>
           </div>
         </Reveal>
         <Reveal direction="right">
           <div className="home-final-cta__actions">
             <ButtonLink href={primary.href} variant="primary" size="large">
-              {primary.label}
+              {toTitleCase(primary.label)}
             </ButtonLink>
             <ButtonLink href={finalCta.actions[1].href} variant="secondary" size="large">
-              {finalCta.actions[1].label}
+              {toTitleCase(finalCta.actions[1].label)}
             </ButtonLink>
           </div>
         </Reveal>

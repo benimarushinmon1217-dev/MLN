@@ -16,7 +16,7 @@ export function CustomerContact({ choices, channels }: { choices: InquiryChoice[
   return <div className="silva-content">
     {adjusted && <p role="status" className="silva-notice">Some inquiry references are unavailable.</p>}
     {inquiry && <section aria-labelledby="inquiry-reference-title">
-      <h3 id="inquiry-reference-title">Product inquiry reference</h3>
+      <h3 id="inquiry-reference-title">Product Inquiry Reference</h3>
       <ul className="silva-list">{selection.map((choice) => <li key={choice.id}><a href={choice.href}>{choice.title}</a></li>)}</ul>
       <p className="silva-meta">Copy your product summary below, then paste it into your Facebook message to MLN.</p>
       <CopyText text={inquiry.body} label="Copy product summary" />

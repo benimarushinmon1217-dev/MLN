@@ -15,8 +15,8 @@ export function ShortlistButton({ id, title, validIds, showViewLink = false }: {
   return <>
     <button type="button" className="silva-button" aria-pressed={isSaved}
       aria-label={`Save to shortlist: ${title}`} disabled={full} title={full ? "Shortlist is full" : undefined}
-      onClick={() => toggle(id)}>{isSaved ? "Saved to shortlist" : full ? "Shortlist full" : "Save to shortlist"}</button>
-    {showViewLink && isSaved && <Link href="/products/shortlist/" prefetch={false}>View shortlist ({saved.length})</Link>}
+      onClick={() => toggle(id)}>{isSaved ? "Saved to Shortlist" : full ? "Shortlist Full" : "Save to Shortlist"}</button>
+    {showViewLink && isSaved && <Link href="/products/shortlist/" prefetch={false}>View Shortlist ({saved.length})</Link>}
   </>;
 }
 

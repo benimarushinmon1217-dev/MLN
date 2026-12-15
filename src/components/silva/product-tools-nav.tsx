@@ -5,10 +5,10 @@ import { ShortlistNavCount } from "./shortlist-button";
 export type ProductToolsPage = "products" | "detail" | "finder" | "compare" | "shortlist" | "resources";
 
 const productToolTabs: Array<{ id: Exclude<ProductToolsPage, "products" | "detail">; href: string; label: string }> = [
-  { id: "finder", href: "/products/finder/", label: "Product finder" },
-  { id: "compare", href: "/products/compare/", label: "Compare products" },
-  { id: "shortlist", href: "/products/shortlist/", label: "Your shortlist" },
-  { id: "resources", href: "/resources/", label: "Product resources" },
+  { id: "finder", href: "/products/finder/", label: "Product Finder" },
+  { id: "compare", href: "/products/compare/", label: "Compare Products" },
+  { id: "shortlist", href: "/products/shortlist/", label: "Your Shortlist" },
+  { id: "resources", href: "/resources/", label: "Product Resources" },
 ];
 
 export function ProductToolsNav({ active }: { active: ProductToolsPage }) {
@@ -23,7 +23,7 @@ export function ProductToolsNav({ active }: { active: ProductToolsPage }) {
         prefetch={false}
       >
         {active !== "products" && <span aria-hidden="true">←</span>}
-        <span>All products</span>
+        <span>All Products</span>
       </Link>
       {productToolTabs.map((tab) => (
         <Link

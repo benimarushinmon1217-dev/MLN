@@ -3,7 +3,7 @@ import { ProductFinder } from "@/components/silva/product-tools";
 import { getProductDiscovery } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 
-const title = "Product finder";
+const title = "Product Finder";
 const description = "Explore the MLN collection by product category and documented specifications.";
 export const metadata = createPageMetadata({ title, description, pathname: "/products/finder/" });
 

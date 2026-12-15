@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Service } from "@/types/content";
+import { toTitleCase } from "@/lib/typography";
 
 type ServiceCardProps = {
   service: Service;
@@ -18,7 +19,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       <div className="service-card__content">
         <span aria-hidden="true" className="service-card__number">{service.iconLabel}</span>
         {service.isSample ? <p className="service-card__badge">Sample content</p> : null}
-        <h3 className="service-card__title">{service.name}</h3>
+        <h3 className="service-card__title">{toTitleCase(service.name)}</h3>
         <p className="service-card__description">{service.shortDescription}</p>
         {service.priceLabel ? <p className="service-card__price">{service.priceLabel}</p> : null}
       </div>

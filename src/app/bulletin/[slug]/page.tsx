@@ -123,7 +123,7 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
               <ApprovedBody body={entry.body} markdown={entry.bodyFormat === "markdown"} />
               {relatedProducts.length || relatedResources.length ? (
                 <section aria-labelledby="bulletin-related-heading">
-                  <h2 id="bulletin-related-heading">Related information</h2>
+                  <h2 id="bulletin-related-heading">Related Information</h2>
                   <ul>
                     {relatedProducts.map((item) => <li key={item.slug}><a href={`/products/${item.slug}/`}>{item.name}</a></li>)}
                     {relatedResources.map((item) => <li key={item.id}><a href={`/resources/${item.routeSlug ?? item.id}/`}>{item.title}</a></li>)}
@@ -131,7 +131,7 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
                 </section>
               ) : null}
               {relatedAnnouncements.length > 0 && <section aria-labelledby="bulletin-more-heading" className="silva-content">
-                <h2 id="bulletin-more-heading">Related announcements</h2>
+                <h2 id="bulletin-more-heading">Related Announcements</h2>
                 <ul className="silva-list">{relatedAnnouncements.map((item) => <li key={item.slug}><a href={`/bulletin/${item.slug}/`}>{item.title}</a></li>)}</ul>
               </section>}
               <div className="detail-actions">

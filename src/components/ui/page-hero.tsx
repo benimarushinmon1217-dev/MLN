@@ -1,5 +1,6 @@
 import { Container } from "@/components/ui/container";
 import { KineticGeometry, type KineticGeometryProps } from "@/components/ui/kinetic-geometry";
+import { toTitleCase } from "@/lib/typography";
 
 type PageHeroProps = {
   eyebrow: string;
@@ -17,7 +18,7 @@ export function PageHero({ eyebrow, title, description, className, kinetic }: Pa
       {kinetic ? <KineticGeometry {...kinetic} /> : null}
       <Container size="narrow" className="page-hero__inner">
         <p className="section-heading__eyebrow page-hero__eyebrow">{eyebrow}</p>
-        <h1 className="page-hero__title">{title}</h1>
+        <h1 className="page-hero__title">{toTitleCase(title)}</h1>
         <p className="page-hero__description">{description}</p>
       </Container>
     </section>

@@ -4,6 +4,7 @@ import { KineticGeometry } from "@/components/ui/kinetic-geometry";
 import { Section } from "@/components/ui/section";
 import { getPublicContentSource } from "@/lib/content-source";
 import { Reveal } from "@/components/ui/reveal";
+import { toTitleCase } from "@/lib/typography";
 
 export function BulletinPageContent() {
   const contentSource = getPublicContentSource();
@@ -18,7 +19,7 @@ export function BulletinPageContent() {
         <KineticGeometry variant="editorial" intensity="low" density="sparse" placement="right" />
         <Container size="narrow" className="page-hero__inner">
           <p className="section-heading__eyebrow page-hero__eyebrow">{content.eyebrow}</p>
-          <h1 className="page-hero__title">{content.title}</h1>
+          <h1 className="page-hero__title">{toTitleCase(content.title)}</h1>
           <p className="page-hero__description">{content.description}</p>
         </Container>
       </section>

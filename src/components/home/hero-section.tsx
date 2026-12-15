@@ -5,6 +5,7 @@ import { getPublicContentSource } from "@/lib/content-source";
 import { resolveHeroPackshotAssets } from "@/lib/optional-owner-assets";
 import { HeroVideoDock } from "./hero-mini-player";
 import { HeroProductShowcase } from "./hero-product-showcase";
+import { toTitleCase } from "@/lib/typography";
 
 export function HeroSection() {
   const { hero, visibility } = getPublicContentSource().getHomepage();
@@ -40,8 +41,8 @@ export function HeroSection() {
             </p>
           ) : null}
           <div className="hero-section__actions">
-            <ButtonLink href={hero.actions[0].href} size="large">{hero.actions[0].label}</ButtonLink>
-            <ButtonLink href={hero.actions[1].href} variant="secondary" size="large">{hero.actions[1].label}</ButtonLink>
+            <ButtonLink href={hero.actions[0].href} size="large">{toTitleCase(hero.actions[0].label)}</ButtonLink>
+            <ButtonLink href={hero.actions[1].href} variant="secondary" size="large">{toTitleCase(hero.actions[1].label)}</ButtonLink>
           </div>
           <HeroVideoDock />
         </div>
