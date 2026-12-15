@@ -312,12 +312,23 @@ function openBrowser(url) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const studio = await startStudio();
+    const rawPort = process.env.MLN_STUDIO_PORT?.trim();
+    const port = rawPort ? Number(rawPort) : 0;
+    if (rawPort && (!Number.isInteger(port) || port < 0 || port > 65535)) {
+      throw new AtlasError("MLN_STUDIO_PORT must be an integer between 0 and 65535.", 400);
+    }
+    const studio = await startStudio({ port });
     console.log(`MLN Content Studio\nOpen this one-time link within 10 minutes: ${studio.loginUrl}`);
     if (process.argv.includes("--open")) openBrowser(studio.loginUrl);
     for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, async () => { await studio.close(); });
   } catch (error) {
-    console.error(cleanLog(error.message));
+    if (error?.code === "EADDRINUSE") {
+      console.error(`Port ${process.env.MLN_STUDIO_PORT || "selected"} on 127.0.0.1 is already in use. Close the conflicting program or unset MLN_STUDIO_PORT.`);
+    } else if (error?.status === 409) {
+      console.error(`${cleanLog(error.message)} Close the other Content Studio window before starting a new session.`);
+    } else {
+      console.error(cleanLog(error.message));
+    }
     process.exitCode = 1;
   }
 }
