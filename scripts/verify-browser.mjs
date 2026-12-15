@@ -282,7 +282,14 @@ const interactions = async (browser) => {
   assert.equal(await page.getByRole("main").getByRole("link", { name: "Search the showroom" }).getAttribute("href"), "/search/");
   await page.getByRole("link", { name: "Return to homepage" }).click();
   await page.waitForURL(site.origin + "/");
-  report.interactions.push("resource center, external link markup, and 404 recovery");
+
+  await open(page, "/products/compare/");
+  const compareLabels = await page.locator("fieldset.silva-checklist label span").allInnerTexts();
+  const expectedCompareLabels = approved.products
+    .filter((p) => !p.isPlaceholder && (p.publication ?? "published") === "published" && p.showInListings !== false)
+    .flatMap((p) => (p.variants?.length ? p.variants.map((v) => v.name) : [p.name]));
+  assert.deepEqual(compareLabels.map((s) => s.trim()), expectedCompareLabels, "Compare Products renders only eligible variants and standalone products");
+  report.interactions.push("resource center, external link markup, 404 recovery, and rendered comparison eligibility");
   await page.close();
 
   const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });

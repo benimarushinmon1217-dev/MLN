@@ -49,12 +49,13 @@ test("search indexes every public kind and ranks normalized capacitance queries"
 
 test("comparison keeps stable IDs, explicit missing readings and units", () => {
   const choices = productChoices([product]);
-  assert.equal(choices.length, 4);
-  assert.equal(choices[2].id, "test-hardware~60-uf");
-  assert.equal(formatSpecification(choices[2], specificationFields[0]), "60 µF");
-  assert.equal(formatSpecification(choices[2], specificationFields[1]), missingSpecification);
-  assert.equal(formatSpecification(choices[2], specificationFields[5]), "Not applicable");
-  assert.equal(productChoices([{ ...product, slug: "renamed-hardware" }])[2].id, choices[2].id);
+  assert.equal(choices.length, 3);
+  assert.equal(choices[1].id, "test-hardware~60-uf");
+  assert.equal(choices[1].title, "60 µF");
+  assert.equal(formatSpecification(choices[1], specificationFields[0]), "60 µF");
+  assert.equal(formatSpecification(choices[1], specificationFields[1]), missingSpecification);
+  assert.equal(formatSpecification(choices[1], specificationFields[5]), "Not applicable");
+  assert.equal(productChoices([{ ...product, slug: "renamed-hardware" }])[1].id, choices[1].id);
 });
 
 test("finder only matches documented attributes and validates approved guidance references", () => {
@@ -62,22 +63,22 @@ test("finder only matches documented attributes and validates approved guidance 
   assert.deepEqual(finderChoices(choices, new URLSearchParams("category=hardware&capacitance=120"), []).results.map(({ id }) => id), ["test-hardware~120-uf"]);
   assert.equal(finderChoices(choices, new URLSearchParams("capacitance=6e1&guide=old"), []).adjusted, true);
   const valid = new Set(choices.map(({ id }) => id));
-  const rule = { id: "approved-fixture", label: "Fixture rule", explanation: "Fixture criteria", publication: "published" as const, selectionIds: [choices[2].id] };
+  const rule = { id: "approved-fixture", label: "Fixture rule", explanation: "Fixture criteria", publication: "published" as const, selectionIds: [choices[1].id] };
   assert.equal(approvedRules([rule, { ...rule, publication: "draft" }], valid).length, 1);
   assert.throws(() => approvedRules([{ ...rule, selectionIds: ["unknown"] }], valid));
-  assert.equal(finderChoices(choices, new URLSearchParams("guide=approved-fixture"), [rule]).results[0].id, choices[2].id);
+  assert.equal(finderChoices(choices, new URLSearchParams("guide=approved-fixture"), [rule]).results[0].id, choices[1].id);
 });
 
-test("shortlist storage and share URLs reject malformed and obsolete entries", () => {
+test("shortlist storage and share URLs reject malformed, parent-family, and obsolete entries", () => {
   const ids = new Set(productChoices([product]).map(({ id }) => id));
-  const saved = parseShortlist('["test-hardware","invalid",25,"test-hardware","test-hardware~120-uf"]', ids);
-  assert.deepEqual(saved, ["test-hardware", "test-hardware~120-uf"]);
+  const saved = parseShortlist('["test-hardware","invalid",25,"test-hardware~60-uf","test-hardware~120-uf"]', ids);
+  assert.deepEqual(saved, ["test-hardware~60-uf", "test-hardware~120-uf"]);
   assert.deepEqual(parseShortlist('{"wrong":true}', ids), []);
   assert.deepEqual(parseShortlist("[invalid", ids), []);
   const link = new URL(selectionHref("/products/shortlist/", saved), "https://example.invalid");
   assert.deepEqual(productSelectionIds(link.searchParams, ids, compareLimit), { ids: saved, adjusted: false });
-  assert.deepEqual(productSelectionIds(new URLSearchParams("items=bad&items=test-hardware"), ids, compareLimit), { ids: [], adjusted: true });
-  assert.deepEqual(productSelectionIds(new URLSearchParams("items=bad,test-hardware"), ids, compareLimit), { ids: ["test-hardware"], adjusted: true });
+  assert.deepEqual(productSelectionIds(new URLSearchParams("items=bad&items=test-hardware~60-uf"), ids, compareLimit), { ids: [], adjusted: true });
+  assert.deepEqual(productSelectionIds(new URLSearchParams("items=test-hardware,test-hardware~60-uf"), ids, compareLimit), { ids: ["test-hardware~60-uf"], adjusted: true });
 });
 
 test("resource filters and printable specifications consume shared records without invented values", () => {
@@ -95,7 +96,7 @@ test("resource filters and printable specifications consume shared records witho
 
 test("contact actions accept verified channel formats and encode published product summaries", () => {
   const mail = { id: "test-email", label: "Test email", kind: "email" as const, value: "fixture@example.invalid", verified: true };
-  const resource = inquiryDetails(productChoices([product]).slice(1, 2), "https://example.invalid");
+  const resource = inquiryDetails(productChoices([product]).slice(0, 1), "https://example.invalid");
   const href = new URL(channelHref(mail, resource) ?? "https://example.invalid");
   assert.equal(href.protocol, "mailto:");
   assert.equal(href.searchParams.get("subject"), resource.subject);
@@ -131,14 +132,14 @@ test("canonical social-card destinations are deterministic and selection URLs us
 
 test("comparison rows, summary metrics, shortlist reordering, merging, and share URLs preserve safety bounds", () => {
   const choices = productChoices([product]);
-  const rows = compareRows([choices[1], choices[2]]);
+  const rows = compareRows([choices[0], choices[1]]);
   const summary = comparisonSummary(rows, 2);
   assert.equal(summary.itemCount, 2);
   assert.equal(rows[0].id, "capacitance");
   assert.equal(rows[0].differs, true);
   assert.equal(summary.differingRows, 1);
   assert.ok(summary.pendingCells > 0);
-  assert.equal(summaryFact(choices[2]), "60 µF documented capacitance");
+  assert.equal(summaryFact(choices[1]), "60 µF documented capacitance");
   assert.equal(summaryFact({ kind: "supplement", specifications: {} }), `Specifications: ${missingSpecification}`);
 
   assert.deepEqual(moveSelectionItem(["a", "b", "c"], "b", "up"), ["b", "a", "c"]);
@@ -149,8 +150,8 @@ test("comparison rows, summary metrics, shortlist reordering, merging, and share
   const merged = mergeSelectionIds([choices[0].id], [choices[0].id, choices[1].id, "bad", choices[2].id], valid, 2);
   assert.deepEqual(merged, { ids: [choices[0].id, choices[1].id], added: 1 });
 
-  assert.equal(comparisonHref([choices[1].id, choices[2].id], true), "/products/compare/?items=test-hardware%7E30-uf%2Ctest-hardware%7E60-uf&diff=1");
-  assert.equal(comparisonHref([choices[1].id], true), "/products/compare/?items=test-hardware%7E30-uf");
+  assert.equal(comparisonHref([choices[0].id, choices[1].id], true), "/products/compare/?items=test-hardware%7E30-uf%2Ctest-hardware%7E60-uf&diff=1");
+  assert.equal(comparisonHref([choices[0].id], true), "/products/compare/?items=test-hardware%7E30-uf");
   assert.equal(comparisonHref([]), "/products/compare/");
 });
 
@@ -201,8 +202,8 @@ test("POLARIS 7.5 SILVA compatibility: extreme product lengths, missing specs/me
   assert.equal(visible.length, 3);
 
   const choices = productChoices(visible);
-  assert.equal(choices.length, 9);
-  assert.equal(formatSpecification(choices[7], specificationFields[1]), missingSpecification);
+  assert.equal(choices.length, 8);
+  assert.equal(formatSpecification(choices[6], specificationFields[1]), missingSpecification);
   const tableRows = compareRows(choices.slice(0, 4));
   assert.ok(tableRows.length > 0);
   const invalidCap = finderChoices(choices, new URLSearchParams("capacitance=999"), []);
@@ -239,7 +240,7 @@ test("VELOCITY search and finder scale deterministically on synthetic 200-produc
     })),
   }));
   const choices = productChoices(catalog);
-  assert.equal(choices.length, 800);
+  assert.equal(choices.length, 600);
   const index = buildSearchIndex({ products: catalog, services: [], bulletins: [], resources: [], company: [] });
   const startedAt = performance.now();
   const hits = searchEntries(index, "Regulator 142 60uF");

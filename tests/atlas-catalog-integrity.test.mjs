@@ -157,3 +157,46 @@ test("Catalog Integrity (Scenarios G-N, R): rejects dangling related, featured, 
   };
   assert.ok(validateCatalogIntegrity(badRule).some((e) => e.includes("selectionRules[rule-bad-unlisted]")));
 });
+
+test("Catalog Integrity (Variant-level comparison eligibility): multi-variant families emit only variants with concise labels; standalone products emit 1 option", async () => {
+  const { parseShortlist, productChoices, productSelectionIds } = await import("../.test-dist/src/lib/product-discovery.js");
+  const base = await loadApprovedBaseline();
+  const volt = { ...structuredClone(base.products.find((p) => (p.variants?.length ?? 0) === 3)), isPlaceholder: false, publication: "published", showInListings: true };
+  const cardio = { ...structuredClone(base.products.find((p) => (p.variants?.length ?? 0) === 0)), isPlaceholder: false, publication: "published", showInListings: true };
+  assert.ok(volt && cardio);
+
+  // 1. 3-variant family -> 3 candidates with concise labels (no parent family repetition)
+  const familyChoices = productChoices([volt]);
+  assert.equal(familyChoices.length, 3);
+  assert.deepEqual(
+    familyChoices.map((c) => c.title),
+    volt.variants.map((v) => v.name),
+  );
+  assert.equal(familyChoices.some((c) => c.id === volt.id), false);
+
+  // 2. Standalone product -> 1 candidate
+  const standaloneChoices = productChoices([cardio]);
+  assert.equal(standaloneChoices.length, 1);
+  assert.equal(standaloneChoices[0].id, cardio.id);
+  assert.equal(standaloneChoices[0].title, cardio.name);
+
+  // 3. Mixed catalog -> 4 candidates total
+  const mixedChoices = productChoices([volt, cardio]);
+  assert.equal(mixedChoices.length, 4);
+
+  // 4. Generic parent family ID rejected in URL params & stale browser shortlist
+  const validSet = new Set(mixedChoices.map((c) => c.id));
+  assert.deepEqual(parseShortlist(JSON.stringify([volt.id, cardio.id]), validSet), [cardio.id]);
+  assert.deepEqual(
+    productSelectionIds(new URLSearchParams(`items=${volt.id},${mixedChoices[0].id}`), validSet, 4),
+    { ids: [mixedChoices[0].id], adjusted: true },
+  );
+
+  // 5. Removing a variant removes its candidate
+  const reducedVolt = { ...volt, variants: volt.variants.slice(0, 2) };
+  assert.equal(productChoices([reducedVolt, cardio]).length, 3);
+
+  // 6. Unlisting a family excludes its variants from listedPublishedProducts -> discovery
+  const unlistedVolt = { ...volt, showInListings: false };
+  assert.equal(productChoices(listedPublishedProducts([unlistedVolt, cardio])).length, 1);
+});
