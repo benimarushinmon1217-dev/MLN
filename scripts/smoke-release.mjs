@@ -18,12 +18,17 @@ try {
     assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin", path);
     await response.body.cancel();
   }
-  for (const [encoding, path] of [["br;q=1, gzip;q=0", "/"], ["gzip;q=1, br;q=0", "/sitemap.xml"]]) {
+  for (const [encoding, path] of [
+    ["br;q=1, gzip;q=0", "/"],
+    ["br;q=1, gzip;q=0", "/products/"],
+    ["gzip;q=1, br;q=0", "/search/"],
+    ["gzip;q=1, br;q=0", "/sitemap.xml"],
+  ]) {
     const response = await fetch(site.origin + path, { headers: { "accept-encoding": encoding } });
     const expected = encoding.startsWith("br") ? "br" : "gzip";
     assert.equal(response.headers.get("content-encoding"), expected, path);
     assert.match(response.headers.get("vary"), /accept-encoding/i, path);
-    assert.match(await response.text(), path === "/" ? /<html/ : /<urlset/);
+    assert.match(await response.text(), path === "/sitemap.xml" ? /<urlset/ : /<html/);
   }
   const missing = ["/admin/", "/admin/login/", "/api/admin/content", "/api/inquiries", "/studio/",
     "/.atlas/", "/.env.local", "/supabase/", "/_headers", "/_not-found/",

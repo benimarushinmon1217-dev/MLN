@@ -68,6 +68,7 @@ export function ScrollEffects() {
     }
 
     function scheduleKineticParallax() {
+      if (activeKineticSections.size === 0 && parallaxOffsets.size === 0) return;
       measureParallax = true;
       if (!parallaxFrame) parallaxFrame = window.requestAnimationFrame(updateKineticParallax);
     }
@@ -111,18 +112,35 @@ export function ScrollEffects() {
       node.querySelectorAll(MOTION_TARGETS).forEach(visit);
     }
 
-    function register(element: Element) {
-      if (element.matches("[data-reveal]") && revealObserver && !revealTargets.has(element) && !element.classList.contains("is-revealed")) {
-        // Prepare only offscreen content; initial viewport and no-JS content stay visible.
-        if (!reducedMotion.matches && !root.hasAttribute("data-motion-paused") && element.getBoundingClientRect().top >= window.innerHeight) {
-          element.classList.add("is-reveal-pending");
+    function registerElements(elements: Iterable<Element>) {
+      const revealCandidates: Element[] = [];
+      const motionCandidates: Element[] = [];
+      for (const element of elements) {
+        if (element.matches("[data-reveal]") && revealObserver && !revealTargets.has(element) && !element.classList.contains("is-revealed")) {
+          revealCandidates.push(element);
         }
-        revealTargets.add(element);
-        revealObserver.observe(element);
+        if (element.matches(MOTION_SECTIONS) && motionObserver && !motionTargets.has(element)) {
+          motionCandidates.push(element);
+        }
       }
-      if (element.matches(MOTION_SECTIONS) && motionObserver && !motionTargets.has(element)) {
+
+      // Batch layout reads before mutating classes to prevent forced synchronous layouts.
+      const shouldHideOffscreen = !reducedMotion.matches && !root.hasAttribute("data-motion-paused");
+      const viewportHeight = shouldHideOffscreen ? window.innerHeight : 0;
+      const offscreenReveals = shouldHideOffscreen
+        ? revealCandidates.filter((element) => element.getBoundingClientRect().top >= viewportHeight)
+        : [];
+
+      for (const element of offscreenReveals) {
+        element.classList.add("is-reveal-pending");
+      }
+      for (const element of revealCandidates) {
+        revealTargets.add(element);
+        revealObserver!.observe(element);
+      }
+      for (const element of motionCandidates) {
         motionTargets.add(element);
-        motionObserver.observe(element);
+        motionObserver!.observe(element);
       }
     }
 
@@ -140,13 +158,15 @@ export function ScrollEffects() {
       }
     }
 
-    main.querySelectorAll("[data-reveal], " + MOTION_SECTIONS).forEach(register);
+    registerElements(main.querySelectorAll("[data-reveal], " + MOTION_SECTIONS));
 
     const routeObserver = new MutationObserver((records) => {
+      const added: Element[] = [];
       for (const record of records) {
-        record.addedNodes.forEach((node) => visitTargets(node, register));
+        record.addedNodes.forEach((node) => visitTargets(node, (element) => added.push(element)));
         record.removedNodes.forEach((node) => visitTargets(node, unregister));
       }
+      if (added.length) registerElements(added);
     });
     routeObserver.observe(main, { childList: true, subtree: true });
 

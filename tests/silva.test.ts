@@ -219,3 +219,34 @@ test("POLARIS 7.5 SILVA compatibility: extreme product lengths, missing specs/me
   assert.equal(searchEntries(index, "120uF")[0].href, "/products/long-hardware/#variant-120-uf");
   assert.match(inquiryDetails(choices.slice(1, 3), "https://example.invalid").body, /Heavy Duty/);
 });
+
+test("VELOCITY search and finder scale deterministically on synthetic 200-product catalog", () => {
+  const catalog: Product[] = Array.from({ length: 200 }, (_, i) => ({
+    id: `synth-product-${i}`,
+    slug: `synth-product-${i}`,
+    name: `Synthetic Regulator ${i}`,
+    shortDescription: `Power factor stabilizing assembly unit ${i} for commercial feeders.`,
+    category: i % 2 === 0 ? "Electrical power management" : "Industrial conditioning",
+    categoryId: i % 2 === 0 ? "power-management" : "conditioning",
+    kind: "electrical",
+    image: null,
+    isPlaceholder: false,
+    publication: "published",
+    variants: [30, 60, 120].map((uf) => ({
+      id: `${uf}-uf`,
+      name: `${uf} µF Unit`,
+      specifications: { capacitance: uf },
+    })),
+  }));
+  const choices = productChoices(catalog);
+  assert.equal(choices.length, 800);
+  const index = buildSearchIndex({ products: catalog, services: [], bulletins: [], resources: [], company: [] });
+  const startedAt = performance.now();
+  const hits = searchEntries(index, "Regulator 142 60uF");
+  const repeatHits = searchEntries(index, "Regulator 88 120uF");
+  const elapsedMs = performance.now() - startedAt;
+  assert.equal(hits[0].href, "/products/synth-product-142/#variant-60-uf");
+  assert.equal(repeatHits[0].href, "/products/synth-product-88/#variant-120-uf");
+  assert.ok(elapsedMs < 500, `Expected synthetic 800-choice search scaling under 500ms, took ${elapsedMs.toFixed(1)}ms`);
+  assert.equal(finderChoices(choices, new URLSearchParams("category=power-management&capacitance=60"), []).results.length, 100);
+});

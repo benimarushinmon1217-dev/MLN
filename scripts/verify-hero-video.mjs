@@ -148,8 +148,15 @@ export async function verifyVideoFeed(browser, { open, observe, evidence, report
       reducedMotion: motion,
     });
     observe(page, `video feed ${motion}`);
+    const initialMediaRequests = [];
+    const onInitialRequest = (request) => {
+      if (/\.mp4(?:\?|$)/iu.test(request.url())) initialMediaRequests.push(request.url());
+    };
+    page.on("request", onInitialRequest);
     try {
       await open(page, "/");
+      assert.equal(initialMediaRequests.length, 0, `No MP4 media requests should fire before opening the video modal (${motion}): ${initialMediaRequests.join(", ")}`);
+      page.off("request", onInitialRequest);
       const trigger = page.getByRole("button", { name: /open the modern life network video/iu });
       const dialog = page.getByRole("dialog");
       const feed = dialog.locator(".mln-video-feed");

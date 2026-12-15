@@ -37,6 +37,18 @@ export function PromoVideo({ active = true, orientation, poster, src, title }: P
     };
   }, [active]);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    return () => {
+      if (!video) return;
+      video.pause();
+      for (const source of video.querySelectorAll("source")) {
+        source.removeAttribute("src");
+      }
+      video.load();
+    };
+  }, []);
+
   return (
     <video
       ref={videoRef}
@@ -45,7 +57,7 @@ export function PromoVideo({ active = true, orientation, poster, src, title }: P
       autoPlay={active}
       controls
       playsInline
-      preload={active ? "auto" : "metadata"}
+      preload={active ? "metadata" : "none"}
       poster={poster}
     >
       <source src={src} type="video/mp4" />

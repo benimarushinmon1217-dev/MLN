@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { searchEntries, searchKinds, type SearchEntry, type SearchKind } from "@/lib/showroom-search";
 import { updateSelectionUrl, useHydrated, useSelectionParams } from "./browser-state";
 
@@ -11,7 +11,7 @@ export function SiteSearch({ entries, suggestions }: { entries: SearchEntry[]; s
   const [draftQuery, setDraftQuery] = useState<string>();
   const query = draftQuery ?? initialQuery;
   const [kind, setKind] = useState<SearchKind>();
-  const matches = searchEntries(entries, query, kind);
+  const matches = useMemo(() => searchEntries(entries, query, kind), [entries, query, kind]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
