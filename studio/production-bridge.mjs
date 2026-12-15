@@ -11,6 +11,7 @@ import { stageInstalledDependencies } from "./publishing.mjs";
 import {
   createCloudflareStaticAssetsAdapter, createSimulationAdapter, evaluateHostingCompatibility, ROLLBACK_SCENARIOS, SIMULATION_SCENARIOS,
 } from "./deployment-adapters.mjs";
+import { assertRegularDirectory, signCandidate, verifyAttestation } from "./attestation.mjs";
 
 export const RELEASE_STATES = Object.freeze({
   UNCONFIGURED: "UNCONFIGURED",
@@ -199,6 +200,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       routeInventory: manifest.routeInventory,
       mediaCount: manifest.mediaCount,
       artifactDigest: manifest.artifactDigest,
+      attestation: manifest.attestation ?? null,
       status: manifest.status,
       stages: manifest.stages,
     };
@@ -340,6 +342,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         stages,
       };
       await saveJson(path.join(candDir, "manifest.json"), manifest);
+      const attestation = await signCandidate({ prodDir, candDir, manifest });
+      manifest.attestation = attestation;
 
       // Record state transition safely in ledger
       const nextProdState = RELEASE_STATES.CANDIDATE_VERIFIED;
@@ -382,41 +386,74 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     const currentApprovedDigest = digest(json(approved));
     const stale = currentApprovedDigest !== manifest.approvedContentDigest;
 
-    const actualNames = new Set(await filesUnder(artifactDir).catch(() => []));
-    const expectedMap = new Map((manifest.files ?? []).map((f) => [f.name, f]));
     const missingFiles = [];
     const extraFiles = [];
     const modifiedFiles = [];
+    const securityIssues = [];
 
-    for (const [name, expected] of expectedMap.entries()) {
-      if (!actualNames.has(name)) {
-        missingFiles.push(name);
-        continue;
+    let actualNames = new Set();
+    let artifactSafe = true;
+    try {
+      await assertRegularDirectory(candidatesDir, candDir, "candidate directory");
+      await assertRegularDirectory(candDir, artifactDir, "candidate artifact directory");
+      actualNames = new Set(await filesUnder(artifactDir));
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        actualNames = new Set();
+      } else {
+        artifactSafe = false;
+        securityIssues.push(error.message);
       }
-      const data = await readFile(path.join(artifactDir, ...name.split("/")));
-      if (fileSha256(data) !== expected.sha256) modifiedFiles.push(name);
-    }
-    for (const actual of actualNames) {
-      if (!expectedMap.has(actual)) extraFiles.push(actual);
     }
 
-    const tampered = missingFiles.length > 0 || extraFiles.length > 0 || modifiedFiles.length > 0;
-    const issues = [];
+    const expectedMap = new Map((manifest.files ?? []).map((f) => [f.name, f]));
+    if (artifactSafe) {
+      for (const [name, expected] of expectedMap.entries()) {
+        if (!actualNames.has(name)) {
+          missingFiles.push(name);
+          continue;
+        }
+        try {
+          const verifiedPath = await regularFile(artifactDir, name);
+          const data = await readFile(verifiedPath);
+          if (fileSha256(data) !== expected.sha256) modifiedFiles.push(name);
+        } catch (error) {
+          securityIssues.push(`Artifact file "${name}" failed containment check: ${error.message}`);
+        }
+      }
+      for (const actual of actualNames) {
+        if (!expectedMap.has(actual)) extraFiles.push(actual);
+      }
+    }
+
+    const attestation = await verifyAttestation({ prodDir, candDir, manifest });
+    const attestationFailed = attestation.present && !attestation.verified;
+    const tampered =
+      missingFiles.length > 0 ||
+      extraFiles.length > 0 ||
+      modifiedFiles.length > 0 ||
+      securityIssues.length > 0 ||
+      attestationFailed;
+
+    const issues = [...securityIssues];
     if (stale) issues.push("Approved site content changed after this candidate was built; prepare a fresh release candidate.");
     if (missingFiles.length) issues.push(`${missingFiles.length} file(s) missing from immutable candidate artifact.`);
     if (extraFiles.length) issues.push(`${extraFiles.length} unexpected extra file(s) detected inside candidate artifact.`);
     if (modifiedFiles.length) issues.push(`${modifiedFiles.length} file(s) failed SHA-256 integrity verification.`);
+    if (attestationFailed) issues.push(...attestation.issues);
 
     return {
       candidateId,
       valid: !stale && !tampered,
       stale,
       tampered,
+      attestationFailed,
+      attestation,
       missingFiles,
       extraFiles,
       modifiedFiles,
       issues,
-      manifest: sanitizeManifest(manifest, currentApprovedDigest),
+      manifest: sanitizeManifest({ ...manifest, attestation }, currentApprovedDigest),
     };
   }
 

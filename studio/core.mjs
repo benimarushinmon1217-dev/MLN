@@ -39,7 +39,9 @@ export async function saveJson(file, value) {
 }
 
 export function within(parent, target) {
-  const relative = path.relative(parent, target);
+  const left = process.platform === "win32" ? path.resolve(parent).toLowerCase() : path.resolve(parent);
+  const right = process.platform === "win32" ? path.resolve(target).toLowerCase() : path.resolve(target);
+  const relative = path.relative(left, right);
   return relative === "" || (!path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`));
 }
 
@@ -92,10 +94,18 @@ export async function lockState(state) {
 }
 
 export async function regularFile(base, relative) {
-  const target = path.resolve(base, relative);
-  if (!within(base, target) || target === base) throw new AtlasError("Invalid file location.");
+  const baseReal = await realpath(base);
+  const target = path.resolve(baseReal, relative);
+  if (!within(baseReal, target) || (process.platform === "win32" ? target.toLowerCase() === baseReal.toLowerCase() : target === baseReal)) {
+    throw new AtlasError("Invalid file location.");
+  }
+  const linkInfo = await lstat(target);
+  if (linkInfo.isSymbolicLink() || !linkInfo.isFile()) {
+    throw new AtlasError("File must be regular and inside storage.");
+  }
   const actual = await realpath(target);
-  if (path.relative(target, actual) || !(await lstat(actual)).isFile()) {
+  const same = process.platform === "win32" ? actual.toLowerCase() === target.toLowerCase() : actual === target;
+  if (!same || !within(baseReal, actual)) {
     throw new AtlasError("File must be regular and inside storage.");
   }
   return actual;
@@ -132,6 +142,7 @@ export function cleanLog(value) {
     if (val && val.length >= 8) output = output.replaceAll(val, "[redacted]");
   }
   return output
+    .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, "[redacted-private-key]")
     .replace(/https?:\/\/[^/@\s]+:[^/@\s]+@/gi, "https://[redacted]@")
     .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]+|sb_secret_[A-Za-z0-9_-]+|cfut_[A-Za-z0-9_-]+)\b/g, "[redacted]")
     .replace(/\bv1\.0-[A-Za-z0-9._-]{16,}\b/g, "[redacted]")
