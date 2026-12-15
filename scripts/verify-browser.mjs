@@ -106,10 +106,19 @@ const interactions = async (browser) => {
     reducedMotion: "reduce", hasTouch: true, isMobile: true });
   observe(page, "interactions");
   await open(page, "/");
+  for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Open navigation menu"]) {
+    const box = await page.getByLabel(label).boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44, `${label} mobile touch target (${box?.width}x${box?.height}) must be at least 44x44px`);
+  }
   await page.keyboard.press("Tab");
   assert.ok(await focus(page.getByRole("link", { name: "Skip to content" })));
   await page.keyboard.press("Enter");
   assert.ok(await focus(page.getByRole("main")));
+  const frontPreset = page.getByRole("button", { name: "Front view" });
+  await frontPreset.click();
+  assert.equal(await frontPreset.getAttribute("aria-pressed"), "true");
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.getByRole("button", { name: "Reset product zoom" }).click();
   const mobile = page.getByRole("button", { name: "Open navigation menu" });
   await mobile.tap();
   await page.getByRole("navigation", { name: "Mobile primary navigation" }).waitFor();
