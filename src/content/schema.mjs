@@ -1,4 +1,4 @@
-import { publishedBulletins, publishedProducts } from "../lib/publication-policy.mjs";
+import { listedPublishedProducts, publishedBulletins, publishedProducts } from "../lib/publication-policy.mjs";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const localPathPattern = /^\/(?:[a-zA-Z0-9][a-zA-Z0-9._-]*\/)*(?:[a-zA-Z0-9][a-zA-Z0-9._-]*)?$/;
@@ -291,7 +291,7 @@ export function validateContent(content) {
       errors.push(`${owner}: unsafe content link`);
       continue;
     }
-    if (target.startsWith("/")) {
+    if (target.startsWith("/") && !target.startsWith("//")) {
       const url = new URL(target, "https://atlas.invalid");
       const path = asDirectory(url.pathname);
       if (/^\/(products|bulletin|resources)\/[a-z0-9-]+\/$/.test(path) && !familyRoutes.has(path) &&
@@ -301,6 +301,53 @@ export function validateContent(content) {
       if (path === "/" && !sectionIsVisible(content, url.hash)) errors.push(`${owner}: links to a hidden homepage section`);
     } else if (target.startsWith("#") && owner.startsWith("content.homepage.") && !sectionIsVisible(content, target)) {
       errors.push(`${owner}: links to a hidden homepage section`);
+    }
+  }
+  errors.push(...validateCatalogIntegrity(content));
+  return errors;
+}
+
+export function validateCatalogIntegrity(content) {
+  const errors = [];
+  const activeProducts = publishedProducts(content.products ?? []);
+  const activeProductIds = new Set(activeProducts.map((item) => item.id));
+  const listedChoiceIds = new Set();
+  for (const product of listedPublishedProducts(content.products ?? [])) {
+    const pid = product.id ?? product.slug;
+    listedChoiceIds.add(pid);
+    for (const variant of product.variants ?? []) {
+      listedChoiceIds.add(`${pid}~${variant.id}`);
+    }
+  }
+
+  for (const featuredId of content.homepage?.featuredProductIds ?? []) {
+    if (!activeProductIds.has(featuredId)) {
+      errors.push(`content.homepage.featuredProductIds: references unpublished or unavailable product ${featuredId}`);
+    }
+  }
+  if (content.productsPage?.priceTableProductId && !activeProductIds.has(content.productsPage.priceTableProductId)) {
+    errors.push(`content.productsPage.priceTableProductId: references unpublished or unavailable product ${content.productsPage.priceTableProductId}`);
+  }
+  for (const bulletin of publishedBulletins(content.bulletins ?? [])) {
+    for (const pid of bulletin.productIds ?? []) {
+      if (!activeProductIds.has(pid)) {
+        errors.push(`content.bulletins[${bulletin.id}].productIds: references unpublished or unavailable product ${pid}`);
+      }
+    }
+  }
+  for (const resource of content.resources ?? []) {
+    for (const pid of resource.productIds ?? []) {
+      if (!activeProductIds.has(pid)) {
+        errors.push(`content.resources[${resource.id}].productIds: references unpublished or unavailable product ${pid}`);
+      }
+    }
+  }
+  for (const rule of content.settings?.silva?.selectionRules ?? []) {
+    if ((rule.publication ?? "published") !== "published") continue;
+    for (const selId of rule.selectionIds ?? []) {
+      if (!listedChoiceIds.has(selId)) {
+        errors.push(`content.settings.silva.selectionRules[${rule.id}]: references unlisted or unpublished selection ${selId}`);
+      }
     }
   }
   return errors;

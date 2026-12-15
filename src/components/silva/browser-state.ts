@@ -54,10 +54,11 @@ function subscribeShortlist(listener: () => void) {
   };
 }
 
-export function useSavedShortlistCount() {
+export function useSavedShortlistCount(validIds?: string[]) {
   const ready = useHydrated();
   const raw = useSyncExternalStore(subscribeShortlist, shortlistSnapshot, () => null);
   if (!ready || !raw) return 0;
+  if (validIds) return parseShortlist(raw, new Set(validIds)).length;
   try {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string" && item.length > 0).length : 0;
