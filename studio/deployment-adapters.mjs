@@ -1,3 +1,5 @@
+import { existsSync, lstatSync } from "node:fs";
+import path from "node:path";
 import { AtlasError, cleanLog, secureHttps, time } from "./core.mjs";
 
 export const HOSTING_LIMITS = Object.freeze({
@@ -27,7 +29,8 @@ export const ROLLBACK_SCENARIOS = Object.freeze([
   { id: "rollback_unsupported", label: "Provider target lacks retained previous version" },
 ]);
 
-export function evaluateHostingCompatibility(health) {
+export function evaluateHostingCompatibility(health, { target = "cloudflare-workers-static-assets" } = {}) {
+  const providerTarget = target === "cloudflare-pages" ? "cloudflare-pages" : "cloudflare-workers-static-assets";
   const files = Array.isArray(health?.files) ? health.files : [];
   const count = Number.isFinite(health?.count) ? health.count : files.length;
   const totalBytes = Number.isFinite(health?.bytes) ? health.bytes : files.reduce((sum, f) => sum + (f.bytes || 0), 0);
@@ -53,7 +56,7 @@ export function evaluateHostingCompatibility(health) {
 
   const videoAssets = files.filter((f) => /\.(?:mp4|webm)$/i.test(f.name))
     .map((f) => ({ path: f.name, bytes: f.bytes }));
-  if (videoAssets.length > 0) {
+  if (videoAssets.length > 0 && providerTarget !== "cloudflare-pages") {
     warnings.push(
       `Contains ${videoAssets.length} video file(s): Cloudflare Workers Static Assets natively returns 200 OK instead of 206 Partial Content for HTTP Range requests unless handled via a Worker range wrapper or Cloudflare Pages. Verify video playback & seeking during Mission 015.`,
     );
@@ -65,7 +68,7 @@ export function evaluateHostingCompatibility(health) {
   );
 
   return {
-    providerTarget: "cloudflare-workers-static-assets",
+    providerTarget,
     checkedAt: time(),
     compatible: blockingReasons.length === 0,
     fileCount: count,
@@ -358,6 +361,261 @@ export function createCloudflareStaticAssetsAdapter({ env = process.env, exec = 
       const argv = buildRollbackArgs({ versionId, projectName: settings.cloudflareProject });
       const raw = await exec(argv, { accountId: settings.cloudflareAccount });
       return interpretResult(raw);
+    },
+  };
+}
+
+const PAGES_PROJECT_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const PAGES_BRANCH_PATTERN = /^[a-zA-Z0-9._/-]{1,100}$/;
+
+export function createCloudflarePagesAdapter({ env = process.env, exec = null, allowLiveNetwork = false } = {}) {
+  function redactSecrets(text) {
+    let output = cleanLog(String(text || ""));
+    for (const key of ["ATLAS_CF_API_TOKEN", "CLOUDFLARE_API_TOKEN"]) {
+      const val = env[key];
+      if (val && val.trim().length >= 8) {
+        output = output.replaceAll(val.trim(), `[REDACTED:${key}]`);
+      }
+    }
+    return output;
+  }
+
+  function validateProjectName(projectName) {
+    if (typeof projectName !== "string" || !PAGES_PROJECT_PATTERN.test(projectName)) {
+      throw new AtlasError(
+        "Invalid Cloudflare Pages project name. Use 1-63 lowercase letters, numbers, or hyphens without leading/trailing hyphens.",
+        400,
+      );
+    }
+    return projectName;
+  }
+
+  function validateBranchName(branch) {
+    if (
+      typeof branch !== "string"
+      || !PAGES_BRANCH_PATTERN.test(branch)
+      || branch.startsWith("-")
+      || branch.includes("..")
+    ) {
+      throw new AtlasError("Invalid Cloudflare Pages deployment branch name.", 400);
+    }
+    return branch;
+  }
+
+  function validateArtifactDir(artifactDir) {
+    if (typeof artifactDir !== "string" || !artifactDir.trim() || /[\0\r\n]/.test(artifactDir) || artifactDir.startsWith("-")) {
+      throw new AtlasError("Invalid static export artifact directory for Cloudflare Pages deploy.", 400);
+    }
+    if (!existsSync(artifactDir)) {
+      throw new AtlasError("Static export artifact directory does not exist.", 422);
+    }
+    const stat = lstatSync(artifactDir);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw new AtlasError("Static export artifact path must be a regular directory.", 422);
+    }
+    for (const required of ["index.html", "404.html", "_headers"]) {
+      const target = path.join(artifactDir, required);
+      if (!existsSync(target) || lstatSync(target).isSymbolicLink() || !lstatSync(target).isFile()) {
+        throw new AtlasError(`Static export artifact directory is missing required file "${required}".`, 422);
+      }
+    }
+    return artifactDir;
+  }
+
+  function validateCandidateForDeploy(candidate, currentApprovedDigest = null) {
+    if (!candidate || typeof candidate !== "object") {
+      throw new AtlasError("Verified release candidate manifest is required for Cloudflare Pages deployment.", 422);
+    }
+    if (candidate.stale) {
+      throw new AtlasError("Release candidate is stale relative to approved content.", 409);
+    }
+    if (currentApprovedDigest && candidate.approvedContentDigest !== currentApprovedDigest) {
+      throw new AtlasError("Release candidate approvedContentDigest does not match current approved content.", 409);
+    }
+    if (!candidate.artifactDigest || !candidate.approvedContentDigest) {
+      throw new AtlasError("Release candidate is missing required content or artifact digests.", 422);
+    }
+    if (!candidate.attestation || !candidate.attestation.signature || candidate.attestation.algorithm !== "Ed25519") {
+      throw new AtlasError("Release candidate is missing a valid Ed25519 workstation attestation.", 422);
+    }
+  }
+
+  function inspectConfig(settings = {}) {
+    const missing = [];
+    let originValid = false;
+    try {
+      const parsed = secureHttps(settings.siteOrigin || "", { originOnly: true });
+      originValid = !parsed.hostname.endsWith(".invalid") && !parsed.hostname.endsWith(".example");
+    } catch { /* reported below */ }
+
+    const projectValid = Boolean(settings.cloudflareProject && PAGES_PROJECT_PATTERN.test(settings.cloudflareProject));
+    if (!originValid) missing.push("Authorized production HTTPS domain (siteOrigin)");
+    if (!settings.cloudflareAccount) missing.push("Cloudflare Account ID");
+    if (!projectValid) missing.push("Valid Cloudflare Pages project name");
+    if (settings.deploymentMode !== "git" && settings.deploymentMode !== "cloudflare-pages") {
+      missing.push("Owner-authorized live deployment activation (currently holding/disabled)");
+    }
+
+    return {
+      configured: missing.length === 0,
+      originValid,
+      hasAccount: Boolean(settings.cloudflareAccount),
+      hasProject: projectValid,
+      deploymentMode: settings.deploymentMode || "disabled",
+      missing,
+    };
+  }
+
+  function checkCredentials() {
+    const source = env.ATLAS_CF_API_TOKEN ? "ATLAS_CF_API_TOKEN"
+      : env.CLOUDFLARE_API_TOKEN ? "CLOUDFLARE_API_TOKEN"
+        : null;
+    const tokenValue = source ? env[source] : "";
+    const present = Boolean(tokenValue && tokenValue.trim().length >= 16);
+    return {
+      present,
+      source: present ? source : null,
+      masked: present ? `[configured:${source}]` : null,
+    };
+  }
+
+  function buildWranglerConfigPreview({ settings = {} } = {}) {
+    const name = settings.cloudflareProject && PAGES_PROJECT_PATTERN.test(settings.cloudflareProject)
+      ? settings.cloudflareProject
+      : "mln-corporate-showroom";
+    return {
+      name,
+      compatibility_date: "2026-12-01",
+      pages_build_output_dir: "./out",
+    };
+  }
+
+  function buildDeployArgs({ artifactDir, projectName, branch = "main" }) {
+    if (!artifactDir || typeof artifactDir !== "string" || /[\0\r\n]/.test(artifactDir) || artifactDir.startsWith("-")) {
+      throw new AtlasError("Valid artifact directory is required for Cloudflare Pages deploy command.", 400);
+    }
+    const validProject = validateProjectName(projectName);
+    const validBranch = validateBranchName(branch);
+    return ["wrangler", "pages", "deploy", artifactDir, "--project-name", validProject, "--branch", validBranch];
+  }
+
+  function interpretResult(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return {
+        ok: false,
+        targetState: "REMOTE_STATE_UNKNOWN",
+        failureKind: "malformed_response",
+        reconciliationRequired: true,
+        retrySafe: false,
+        message: "Empty or malformed Cloudflare Pages CLI output.",
+      };
+    }
+    const deploymentId = raw.deploymentId || raw.id || null;
+    if (raw.exitCode === 0 && (deploymentId || raw.url)) {
+      return {
+        ok: true,
+        targetState: "VERIFYING_REMOTE",
+        deploymentId: deploymentId || `pages-${Date.now().toString(36)}`,
+        versionId: raw.versionId || deploymentId || null,
+        url: raw.url || null,
+      };
+    }
+    return {
+      ok: false,
+      targetState: raw.uncertain ? "REMOTE_STATE_UNKNOWN" : "FAILED",
+      failureKind: raw.failureKind || "provider_rejection",
+      reconciliationRequired: Boolean(raw.uncertain),
+      retrySafe: !raw.uncertain,
+      message: redactSecrets(raw.error || "Cloudflare Pages deployment did not complete cleanly."),
+    };
+  }
+
+  function assertExecutionAllowed(settings = {}) {
+    if (settings?.holdingMode === true || settings?.productionEnabled === false) {
+      throw new AtlasError(
+        "Live Cloudflare Pages deployment is blocked while Pre-Launch Holding Mode is active.",
+        403,
+      );
+    }
+    if (typeof exec === "function" && !allowLiveNetwork) return;
+    throw new AtlasError(
+      "Live external Cloudflare Pages deployment is blocked by Pre-Launch Holding Mode safeguards. Use local simulation or await explicit owner launch authorization.",
+      403,
+    );
+  }
+
+  return {
+    id: "cloudflare-pages",
+    displayName: "Cloudflare Pages Direct Upload (Pre-Launch Contract)",
+    isSimulated: false,
+    inspectConfig,
+    checkReadiness(status, settings) {
+      const cfg = inspectConfig(settings);
+      const creds = checkCredentials();
+      const blockers = [...cfg.missing];
+      if (!creds.present) blockers.push("Scoped Cloudflare API token in workstation environment (ATLAS_CF_API_TOKEN)");
+      if (!status?.hasCandidate) blockers.push("Verified local release candidate");
+      return { ready: blockers.length === 0, blockers };
+    },
+    checkCredentials,
+    checkCompatibility(health) {
+      return evaluateHostingCompatibility(health, { target: "cloudflare-pages" });
+    },
+    buildWranglerConfigPreview,
+    buildDeployArgs,
+    interpretResult,
+    async initiateDeploy({ artifactDir, candidate, settings = {}, currentApprovedDigest = null, branch = "main" }) {
+      assertExecutionAllowed(settings);
+      const cfg = inspectConfig(settings);
+      const creds = checkCredentials();
+      if (!cfg.configured) throw new AtlasError(`Configuration incomplete: ${cfg.missing.join(", ")}`, 400);
+      if (!creds.present) throw new AtlasError("Missing Cloudflare API credentials in environment.", 401);
+      validateArtifactDir(artifactDir);
+      validateCandidateForDeploy(candidate, currentApprovedDigest);
+      const argv = buildDeployArgs({ artifactDir, projectName: settings.cloudflareProject, branch });
+      try {
+        const raw = await exec(argv, { accountId: settings.cloudflareAccount, branch });
+        return interpretResult(raw);
+      } catch (error) {
+        return {
+          ok: false,
+          targetState: "REMOTE_STATE_UNKNOWN",
+          failureKind: "network_failure",
+          reconciliationRequired: true,
+          retrySafe: false,
+          message: redactSecrets(error?.message || "Cloudflare Pages CLI execution interrupted; remote state unknown."),
+        };
+      }
+    },
+    async verifyRemote({ settings = {} } = {}) {
+      assertExecutionAllowed(settings);
+      throw new AtlasError("Live remote verification is deferred until explicit launch authorization.", 403);
+    },
+    getDeploymentIdentity(deployResult) {
+      return {
+        deploymentId: deployResult?.deploymentId || null,
+        versionId: deployResult?.versionId || null,
+        url: deployResult?.url || null,
+        simulated: false,
+      };
+    },
+    prepareRollback({ targetDeployment } = {}) {
+      return {
+        supported: false,
+        failureKind: "rollback_unsupported",
+        targetDeploymentId: targetDeployment?.deploymentId || null,
+        message: "Cloudflare Pages Direct Upload does not support in-place CLI rollback; re-deploy a verified prior release candidate.",
+      };
+    },
+    async executeRollback({ settings = {} } = {}) {
+      assertExecutionAllowed(settings);
+      return {
+        ok: false,
+        targetState: "FAILED",
+        failureKind: "rollback_unsupported",
+        reconciliationRequired: false,
+        message: "Cloudflare Pages Direct Upload does not support in-place CLI rollback; re-deploy a verified prior release candidate or roll back in Cloudflare Pages dashboard.",
+      };
     },
   };
 }

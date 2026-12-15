@@ -9,7 +9,7 @@ import { assertContent, assertExport, inspectExport } from "./health.mjs";
 import { validateContent } from "../src/content/schema.mjs";
 import { stageInstalledDependencies } from "./publishing.mjs";
 import {
-  createCloudflareStaticAssetsAdapter, createSimulationAdapter, evaluateHostingCompatibility, ROLLBACK_SCENARIOS, SIMULATION_SCENARIOS,
+  createCloudflarePagesAdapter, createCloudflareStaticAssetsAdapter, createSimulationAdapter, evaluateHostingCompatibility, ROLLBACK_SCENARIOS, SIMULATION_SCENARIOS,
 } from "./deployment-adapters.mjs";
 import {
   assertRegularDirectory, getWorkstationKeyStatus, rotateWorkstationKey, signCandidate, verifyAttestation,
@@ -153,12 +153,14 @@ async function readSourceIdentity(root) {
   }
 }
 
-export function createProductionBridge({ root, state, drafts, config, media, adapter: customCloudflareAdapter } = {}) {
+export function createProductionBridge({ root, state, drafts, config, media, adapter: customCloudflareAdapter, adapterTarget } = {}) {
   const prodDir = path.join(state, "production");
   const stateFile = path.join(prodDir, "state.json");
   const candidatesDir = path.join(prodDir, "candidates");
   const simAdapter = createSimulationAdapter();
-  const cfAdapter = customCloudflareAdapter ?? createCloudflareStaticAssetsAdapter();
+  const pagesAdapter = createCloudflarePagesAdapter();
+  const cfAdapter = customCloudflareAdapter
+    ?? (adapterTarget === "cloudflare-pages" ? pagesAdapter : createCloudflareStaticAssetsAdapter());
 
   async function readLedger() {
     let raw;
@@ -730,6 +732,21 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
           ...(!cfCreds.present ? ["Scoped Cloudflare API token in workstation environment"] : []),
         ],
         wranglerConfigPreview: cfAdapter.buildWranglerConfigPreview({ settings }),
+        pages: (() => {
+          const pagesCfg = pagesAdapter.inspectConfig(settings);
+          const pagesCreds = pagesAdapter.checkCredentials();
+          return {
+            adapterId: pagesAdapter.id,
+            displayName: pagesAdapter.displayName,
+            configured: pagesCfg.configured,
+            originValid: pagesCfg.originValid,
+            hasAccount: pagesCfg.hasAccount,
+            hasProject: pagesCfg.hasProject,
+            credentialsPresent: pagesCreds.present,
+            credentialSource: pagesCreds.source,
+            wranglerConfigPreview: pagesAdapter.buildWranglerConfigPreview({ settings }),
+          };
+        })(),
       },
     };
   }

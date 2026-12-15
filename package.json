@@ -10,7 +10,7 @@
     "start": "serve out",
     "start:headers": "node scripts/serve-static.mjs",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js .test-dist/tests/silva.test.js .test-dist/tests/typography.test.js tests/foundation.test.mjs && npm run test:atlas",
+    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/static.test.js .test-dist/tests/silva.test.js .test-dist/tests/typography.test.js tests/foundation.test.mjs tests/export-image-optimization.test.mjs && npm run test:atlas",
     "test:atlas": "node --test tests/atlas-*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "studio": "node studio/server.mjs --open",
