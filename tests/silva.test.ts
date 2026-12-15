@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { announcementFeed } from "../src/lib/announcement-feed";
+import { serializeJsonLd } from "../src/lib/json-ld";
 import { inquiryDetails } from "../src/lib/inquiry";
 import {
   compareLimit, compareRows, comparisonHref, comparisonSummary, finderChoices, formatSpecification,
@@ -151,4 +152,23 @@ test("comparison rows, summary metrics, shortlist reordering, merging, and share
   assert.equal(comparisonHref([choices[1].id, choices[2].id], true), "/products/compare/?items=test-hardware%7E30-uf%2Ctest-hardware%7E60-uf&diff=1");
   assert.equal(comparisonHref([choices[1].id], true), "/products/compare/?items=test-hardware%7E30-uf");
   assert.equal(comparisonHref([]), "/products/compare/");
+});
+
+test("AEGIS public surface: serializeJsonLd escapes script/HTML/line-terminator hazards and shortlist rejects poisoned inputs", () => {
+  const payload = {
+    name: "</script><script>alert(1)</script><!-- --> & test",
+    sep: "a\u2028b\u2029c",
+  };
+  const serialized = serializeJsonLd(payload);
+  assert.ok(!serialized.includes("<"));
+  assert.ok(!serialized.includes(">"));
+  assert.ok(!serialized.includes("&"));
+  assert.ok(!serialized.includes("\u2028"));
+  assert.ok(!serialized.includes("\u2029"));
+  assert.deepEqual(JSON.parse(serialized), payload);
+
+  const valid = new Set(["voltshield"]);
+  assert.deepEqual(parseShortlist('["__proto__","constructor","<script>alert(1)</script>","voltshield"]', valid), ["voltshield"]);
+  assert.deepEqual(parseShortlist("[" + '"voltshield",'.repeat(1000) + "]", valid), []);
+  assert.deepEqual(mergeSelectionIds([], ["__proto__", "toString", "voltshield"], valid, 10), { ids: ["voltshield"], added: 1 });
 });
