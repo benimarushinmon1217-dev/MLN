@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -12,8 +13,16 @@ const types = {
   ".woff2": "font/woff2", ".mp4": "video/mp4", ".webm": "video/webm", ".pdf": "application/pdf",
 };
 
+export function safeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const left = Buffer.from(a, "utf8");
+  const right = Buffer.from(b, "utf8");
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
 export function hasCookie(request, name, value) {
-  return (request.headers.cookie ?? "").split(";").some((part) => part.trim() === `${name}=${value}`);
+  const expected = `${name}=${value}`;
+  return (request.headers.cookie ?? "").split(";").some((part) => safeEqual(part.trim(), expected));
 }
 
 export function boundHost(request, server) {

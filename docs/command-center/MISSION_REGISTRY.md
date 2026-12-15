@@ -13,7 +13,8 @@
 | **013** | ATLAS 2.0 Operator Experience Transformation | Core Engineering | Resolved `DEF-01`–`DEF-17`, redesigned guided Studio UI | [mission-013-report.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/mission-013-report.md) |
 | **014** | ATLAS Production Bridge & Pre-Launch Holding Mode | Core Engineering | Candidates, simulation adapter, compatibility checks | [mission-014-report.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/mission-014-report.md) |
 | **014-C** | Engineering Consolidation & AEGIS Preparation | **MAIN COMMAND CENTER** | Governance, `C014-DEF-01` fix, isolated Git consolidation | [mission-014c-report.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/mission-014c-report.md) |
-| **015–017** | Cybersecurity Engineering | **AEGIS** | Standby — Next authorized mission | [aegis/ACTIVATION_HANDOVER.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/command-center/aegis/ACTIVATION_HANDOVER.md) |
+| **015** | AEGIS Threat Model Audit & Defensive Hardening | **AEGIS** | `TM-01`–`TM-06` audit, `timingSafeEqual` & `Sec-Fetch-Site` hardening, security regression tests | [mission-015-report.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/mission-015-report.md) |
+| **016–017** | AEGIS Attestation & Supply-Chain Hardening | **AEGIS** | Standby — Next (`SEC-01` candidate attestation & follow-on audit) | [aegis/SECURITY_REGISTER.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/command-center/aegis/SECURITY_REGISTER.md) |
 | **018–020** | Resilience & Disaster Recovery | **SENTINEL** | Standby | [sentinel/CHARTER.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/command-center/sentinel/CHARTER.md) |
 | **021–023** | Product Refinement & CX Polish | **POLARIS** | Standby | [polaris/CHARTER.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/command-center/polaris/CHARTER.md) |
 | **024–030** | Perf/Compat, Handover, Audit, RC Consolidation | **MAIN COMMAND CENTER** | Standby | [MASTER_ROADMAP.md](file:///D:/Ramoel/PORTFOLIO/MLN/docs/command-center/MASTER_ROADMAP.md) |
