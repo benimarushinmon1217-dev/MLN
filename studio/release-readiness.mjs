@@ -2,6 +2,7 @@ import { inspectReferences, validateContent } from "../src/content/schema.mjs";
 import { planPublicFiles } from "../scripts/public-files.mjs";
 import { projection } from "./drafts.mjs";
 import { freshness } from "./health.mjs";
+import { inspectWorkspaceFreshness } from "./freshness.mjs";
 import { time } from "./core.mjs";
 
 function summarizeScope(checks, scopes) {
@@ -295,10 +296,60 @@ export function createReleaseReadiness({
         }
       : null;
 
+    const workspaceFreshness = await inspectWorkspaceFreshness({ root, productionBridge, allowFetch: false }).catch(() => null);
+    if (workspaceFreshness) {
+      if (workspaceFreshness.hasGit && (workspaceFreshness.syncStatus === "behind" || workspaceFreshness.syncStatus === "diverged")) {
+        checks.push({
+          id: "workstation-engineering-freshness",
+          category: "Operations",
+          scope: "both",
+          status: "block",
+          title: "Workstation engineering synchronization",
+          explanation: `Local workspace is ${workspaceFreshness.syncStatus} relative to origin/main (${workspaceFreshness.behindCount ?? "?"} commit(s) behind). Run the controlled update workflow before treating this workspace as release-ready.`,
+          actionRoute: "#operations",
+        });
+      } else {
+        checks.push({
+          id: "workstation-engineering-freshness",
+          category: "Operations",
+          scope: "both",
+          status: "pass",
+          title: "Workstation engineering synchronization",
+          explanation: workspaceFreshness.hasGit
+            ? `Workspace engineering matches origin/main (${workspaceFreshness.syncStatus}).`
+            : "Non-Git restored workspace verified locally.",
+          actionRoute: "#operations",
+        });
+      }
+
+      if (workspaceFreshness.previewBuild.exists && workspaceFreshness.previewBuild.staleRelativeToApproved) {
+        checks.push({
+          id: "preview-build-freshness",
+          category: "Operations",
+          scope: "both",
+          status: "block",
+          title: "Preview export freshness",
+          explanation: "Approved content was modified after the latest preview export; rebuild preview before validation.",
+          actionRoute: "#publishing",
+        });
+      } else if (!workspaceFreshness.previewBuild.exists) {
+        checks.push({
+          id: "preview-build-freshness",
+          category: "Operations",
+          scope: "production",
+          status: "block",
+          title: "Preview export freshness",
+          explanation: "No local static export (out/index.html) is present in this workspace yet.",
+          actionRoute: "#publishing",
+        });
+      }
+    }
+
     return {
       schemaVersion: 1,
       evaluatedAt: time(),
       readOnly: true,
+      freshness: workspaceFreshness,
       previewReadiness,
       productionReadiness,
       summary: {

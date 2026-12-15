@@ -1,5 +1,6 @@
 import { createServices } from "./server.mjs";
 import { cleanLog, command, git, lockState, saveJson } from "./core.mjs";
+import { inspectWorkspaceFreshness } from "./freshness.mjs";
 import path from "node:path";
 
 try {
@@ -32,6 +33,7 @@ try {
       } catch (error) {
         ledgerError = cleanLog(error.message);
       }
+      const freshness = await inspectWorkspaceFreshness({ root, state, productionBridge, allowFetch: false });
       const summary = {
         node: process.version,
         platform: process.platform,
@@ -47,8 +49,13 @@ try {
         approvedValid: bridge ? bridge.currentApprovedValid : false,
         attestationKeyInitialized: Boolean(bridge?.attestationKey?.initialized),
         missingCloudflarePrerequisites: bridge ? bridge.cloudflare.missingPrerequisites : [],
+        freshness,
       };
       console.log(JSON.stringify(summary, null, 2));
+    } else if (action === "freshness") {
+      const allowFetch = process.argv.includes("--fetch");
+      const freshness = await inspectWorkspaceFreshness({ root, state, productionBridge, allowFetch });
+      console.log(JSON.stringify(freshness, null, 2));
     } else if (action === "tick") {
       const result = await schedules.tick();
       console.log(JSON.stringify(result.map(({ id, revision, state }) => ({ id, revision, state }))));
