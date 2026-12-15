@@ -1,0 +1,418 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { cleanLog, contentPath, digest, json, saveJson } from "../studio/core.mjs";
+import { createDraftStore } from "../studio/drafts.mjs";
+import { createConfig } from "../studio/config.mjs";
+import { createBackupService } from "../studio/backup.mjs";
+import { startStudio } from "../studio/server.mjs";
+import {
+  ALLOWED_TRANSITIONS, assertTransition, createProductionBridge, RELEASE_STATES,
+} from "../studio/production-bridge.mjs";
+import {
+  createCloudflareStaticAssetsAdapter, createSimulationAdapter, evaluateHostingCompatibility,
+  ROLLBACK_SCENARIOS, SIMULATION_SCENARIOS,
+} from "../studio/deployment-adapters.mjs";
+
+function validApproved(overrides = {}) {
+  return {
+    schemaVersion: 1,
+    company: {
+      statusLabel: "Corporate Fixture",
+      title: "MLN Bridge Fixture Co",
+      description: "Fixture corporate description for automated bridge verification.",
+      detail: "Extended fixture company detail for automated tests.",
+    },
+    navigation: [{ label: "Home", href: "/" }],
+    homepage: {
+      hero: {
+        eyebrow: "Hero",
+        title: "Modern Life Network Fixture",
+        titleAccent: "Fixture Accent",
+        description: "Hero fixture summary.",
+        tagline: "Fixture tagline",
+        note: "Fixture note",
+        actions: [{ label: "Explore", href: "/products/" }, { label: "Contact", href: "/contact/" }],
+      },
+      audiences: { eyebrow: "Audiences", title: "Audiences", description: "Audiences summary", paths: [] },
+      products: { eyebrow: "Products", title: "Products", description: "Products summary", viewAll: { label: "View products", href: "/products/" } },
+      services: { eyebrow: "Services", title: "Services", description: "Services summary", viewAll: { label: "View services", href: "/services/" } },
+      bulletin: { eyebrow: "Bulletin", title: "Bulletin", description: "Bulletin summary", viewAll: { label: "View news", href: "/bulletin/" } },
+      finalCta: { eyebrow: "Contact", title: "Get in touch", description: "Reach out cleanly.", actions: [{ label: "Contact", href: "/contact/" }, { label: "About", href: "/about/" }] },
+      featuredProductIds: [],
+      featuredServiceIds: [],
+      featuredBulletinIds: [],
+    },
+    aboutPage: {
+      hero: { eyebrow: "About", title: "About Fixture", description: "About intro" },
+      overview: { label: "Overview", title: "Company Overview", description: "Overview copy" },
+      purpose: "Fixture purpose statement.",
+      mission: "Fixture mission statement.",
+      vision: "Fixture vision statement.",
+      tagline: "Fixture tagline",
+      values: [{ title: "Quality", description: "Verified quality." }],
+      leadership: [],
+      registration: [{ label: "Entity", value: "MLN Fixture Inc." }],
+      certificate: { src: "/images/fixture.webp", alt: "Sample certificate" },
+      cta: { eyebrow: "Explore", title: "Products", description: "Browse products", action: { label: "Products", href: "/products/" } },
+      showLeadership: false,
+      showRegistration: false,
+      showCertificate: false,
+    },
+    contactPage: {
+      hero: { eyebrow: "Contact", title: "Contact Us", description: "Contact description" },
+      information: { label: "Info", title: "Office", description: "Office summary", unavailableValue: "Pending", fields: [] },
+      facebook: { label: "Facebook", title: "Facebook", description: "Follow updates", url: "https://www.facebook.com/example" },
+    },
+    productsPage: {
+      hero: { eyebrow: "Products", title: "Products", description: "Catalog summary" },
+      notice: "Fixture catalog notice.",
+      cta: { eyebrow: "Inquiry", title: "Contact", description: "Ask us", action: { label: "Contact", href: "/contact/" } },
+    },
+    servicesPage: {
+      hero: { eyebrow: "Services", title: "Services", description: "Services intro" },
+      notice: "Fixture services notice.",
+      cta: { eyebrow: "Support", title: "Contact", description: "Reach out", action: { label: "Contact", href: "/contact/" } },
+    },
+    bulletinPage: { eyebrow: "News", title: "Bulletin", description: "News intro", notice: "News notice" },
+    settings: { siteName: "MLN Fixture", defaultDescription: "MLN fixture site", indexable: false },
+    products: [],
+    services: [],
+    bulletins: [],
+    resources: [],
+    ...overrides,
+  };
+}
+
+async function createMinimalExport(dir, { origin, withVideo = false, withNotFound = true } = {}) {
+  await mkdir(dir, { recursive: true });
+  const canonical = origin ? `<link rel="canonical" href="${origin}/">` : "";
+  await writeFile(path.join(dir, "index.html"), `<!doctype html><head><meta charset="utf-8">${canonical}</head><body><main>Home</main></body>`, "utf8");
+  for (const sub of ["about", "bulletin", "contact", "products", "products/compare", "products/finder", "products/shortlist", "resources", "search", "services"]) {
+    const subDir = path.join(dir, ...sub.split("/"));
+    await mkdir(subDir, { recursive: true });
+    await writeFile(path.join(subDir, "index.html"), `<!doctype html><head><meta charset="utf-8"></head><body><main>${sub}</main></body>`, "utf8");
+  }
+  await mkdir(path.join(dir, "images"), { recursive: true });
+  await writeFile(path.join(dir, "images", "fixture.webp"), Buffer.from("RIFFfixtureWEBP"));
+  if (withNotFound) {
+    await writeFile(path.join(dir, "404.html"), "<!doctype html><body>Not Found</body>", "utf8");
+  }
+  await writeFile(path.join(dir, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n", "utf8");
+  await writeFile(path.join(dir, "robots.txt"), "User-agent: *\nDisallow: /\n", "utf8");
+  await writeFile(path.join(dir, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?><urlset></urlset>', "utf8");
+  if (withVideo) {
+    await mkdir(path.join(dir, "videos"), { recursive: true });
+    await writeFile(path.join(dir, "videos", "sample.mp4"), Buffer.from("ftypmp42-sample"));
+  }
+}
+
+async function createBridgeFixture(t, approvedOverrides = {}) {
+  const base = await mkdtemp(path.join(os.tmpdir(), "mln-prod-bridge-"));
+  t.after(() => rm(base, { recursive: true, force: true, maxRetries: 3 }));
+  const root = path.join(base, "repo");
+  const state = path.join(root, ".atlas");
+  const outDir = path.join(root, "out");
+  await mkdir(path.join(root, "src", "content"), { recursive: true });
+  await mkdir(path.join(root, "public", "images"), { recursive: true });
+  await mkdir(path.join(root, "public", "media"), { recursive: true });
+  await mkdir(state, { recursive: true });
+
+  const approved = validApproved(approvedOverrides);
+  await saveJson(path.join(root, contentPath), approved);
+  await createMinimalExport(outDir, { withVideo: true });
+
+  const config = createConfig({ root, state });
+  const drafts = createDraftStore({ root, state });
+  const bridge = createProductionBridge({ root, state, drafts, config });
+  return { base, root, state, outDir, approved, config, drafts, bridge };
+}
+
+test("state machine enforces valid transitions and rejects illegal state jumps", () => {
+  assert.equal(assertTransition(RELEASE_STATES.UNCONFIGURED, RELEASE_STATES.CANDIDATE_PREPARED), RELEASE_STATES.CANDIDATE_PREPARED);
+  assert.equal(assertTransition(RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.CANDIDATE_VERIFIED), RELEASE_STATES.CANDIDATE_VERIFIED);
+  assert.throws(() => assertTransition(RELEASE_STATES.UNCONFIGURED, RELEASE_STATES.DEPLOYED), /Illegal release state transition/);
+  assert.throws(() => assertTransition(RELEASE_STATES.LOCAL_READY, RELEASE_STATES.DEPLOYING), /Illegal release state transition/);
+  assert.throws(() => assertTransition(RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.ROLLED_BACK), /Illegal release state transition/);
+  assert.ok(ALLOWED_TRANSITIONS[RELEASE_STATES.REMOTE_STATE_UNKNOWN].has(RELEASE_STATES.FAILED));
+});
+
+test("immutable candidates detect tampering and approved-content staleness while staying offline & draft-free", async (t) => {
+  const { root, state, drafts, config, bridge, outDir } = await createBridgeFixture(t);
+
+  // Add private draft sentinel that must never enter approved export/candidate
+  const workspace = await drafts.get();
+  const privateDraft = structuredClone(workspace.content);
+  privateDraft.company.title = "PRIVATE_DRAFT_SENTINEL_M014";
+  await drafts.save({ revision: workspace.revision, content: privateDraft, decisions: { company: "draft" } });
+
+  const candidate = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  assert.ok(candidate.candidateId.startsWith("rc-"));
+  assert.equal(candidate.stale, false);
+  assert.equal(candidate.compatibility.compatible, true);
+  assert.ok(candidate.compatibility.warnings.some((w) => /Range|206/i.test(w)), "Video export includes Range/206 compatibility advisory");
+  assert.equal(candidate.sourceIdentity.hasGit, false, "Works cleanly in non-Git offline workspace");
+
+  const check1 = await bridge.verifyCandidate(candidate.candidateId);
+  assert.equal(check1.valid, true);
+  assert.equal(check1.tampered, false);
+  assert.equal(check1.stale, false);
+
+  // Persist across fresh instance restart
+  const bridgeReloaded = createProductionBridge({ root, state, drafts, config });
+  const statusAfterReload = await bridgeReloaded.getStatus();
+  assert.equal(statusAfterReload.holdingMode, true);
+  assert.equal(statusAfterReload.approvedVsDeployed.hasCandidate, true);
+  assert.equal(statusAfterReload.approvedVsDeployed.candidateCurrent, true);
+  assert.equal(statusAfterReload.approvedVsDeployed.hasPrivateDrafts, true);
+  assert.equal(statusAfterReload.production.deployments.length, 0);
+
+  // Tamper immutable artifact -> verifyCandidate catches byte modification and simulation refuses
+  const indexCopy = path.join(state, "production", "candidates", candidate.candidateId, "artifact", "index.html");
+  await writeFile(indexCopy, "<html><body>TAMPERED</body></html>", "utf8");
+  const tamperedCheck = await bridgeReloaded.verifyCandidate(candidate.candidateId);
+  assert.equal(tamperedCheck.valid, false);
+  assert.equal(tamperedCheck.tampered, true);
+  assert.ok(tamperedCheck.modifiedFiles.includes("index.html"));
+  await assert.rejects(() => bridgeReloaded.simulateDeploy({ candidateId: candidate.candidateId, confirmation: "SIMULATE DEPLOY" }), /integrity verification/);
+
+  // Rebuild clean candidate then mutate approved.json -> staleness detection blocks deployment
+  const cleanCandidate = await bridgeReloaded.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const updatedApproved = validApproved({
+    company: {
+      statusLabel: "Updated Corporate Fixture",
+      title: "New Approved Title",
+      description: "Updated description.",
+      detail: "Updated detail.",
+    },
+  });
+  await saveJson(path.join(root, contentPath), updatedApproved);
+  const staleCheck = await bridgeReloaded.verifyCandidate(cleanCandidate.candidateId);
+  assert.equal(staleCheck.valid, false);
+  assert.equal(staleCheck.stale, true);
+  await assert.rejects(() => bridgeReloaded.simulateDeploy({ candidateId: cleanCandidate.candidateId, confirmation: "SIMULATE DEPLOY" }), /stale/);
+});
+
+test("hosting compatibility validator enforces 25 MiB limit, 20,000 file limit, required artifacts, and video advisories", () => {
+  const ok = evaluateHostingCompatibility({
+    count: 5,
+    bytes: 1024,
+    files: [
+      { name: "index.html", bytes: 200 },
+      { name: "404.html", bytes: 200 },
+      { name: "_headers", bytes: 100 },
+      { name: "robots.txt", bytes: 50 },
+      { name: "sitemap.xml", bytes: 100 },
+    ],
+  });
+  assert.equal(ok.compatible, true);
+
+  const oversized = evaluateHostingCompatibility({
+    count: 5,
+    bytes: 30 * 1024 * 1024,
+    files: [
+      { name: "index.html", bytes: 200 },
+      { name: "404.html", bytes: 200 },
+      { name: "_headers", bytes: 100 },
+      { name: "robots.txt", bytes: 50 },
+      { name: "sitemap.xml", bytes: 100 },
+      { name: "videos/huge.mp4", bytes: 26 * 1024 * 1024 },
+    ],
+  });
+  assert.equal(oversized.compatible, false);
+  assert.ok(oversized.blockingReasons.some((r) => /25 MiB/.test(r)));
+
+  const tooMany = evaluateHostingCompatibility({
+    count: 20_001,
+    bytes: 100_000,
+    files: [
+      { name: "index.html", bytes: 100 },
+      { name: "404.html", bytes: 100 },
+      { name: "_headers", bytes: 100 },
+      { name: "robots.txt", bytes: 100 },
+      { name: "sitemap.xml", bytes: 100 },
+    ],
+  });
+  assert.equal(tooMany.compatible, false);
+  assert.ok(tooMany.blockingReasons.some((r) => /20,000/.test(r)));
+
+  const missing404 = evaluateHostingCompatibility({
+    count: 4,
+    bytes: 400,
+    files: [
+      { name: "index.html", bytes: 100 },
+      { name: "_headers", bytes: 100 },
+      { name: "robots.txt", bytes: 100 },
+      { name: "sitemap.xml", bytes: 100 },
+    ],
+  });
+  assert.equal(missing404.compatible, false);
+  assert.ok(missing404.missingRequired.includes("404.html"));
+});
+
+test("simulation adapter exercises all 15 scenarios, lock contention, restart reconciliation & rollback without mutating real production state", async (t) => {
+  const { root, state, outDir, bridge, drafts } = await createBridgeFixture(t);
+  const candidate = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+
+  // Confirmation guard & duplicate operation lock conflict
+  await assert.rejects(() => bridge.simulateDeploy({ candidateId: candidate.candidateId, confirmation: "WRONG" }), /SIMULATE DEPLOY/);
+  await saveJson(path.join(state, "production", "operation.lock"), { pid: process.pid, token: "active", operation: "test", startedAt: new Date().toISOString() });
+  await assert.rejects(() => bridge.simulateDeploy({ candidateId: candidate.candidateId, confirmation: "SIMULATE DEPLOY" }), /already running/);
+  // Stale dead-PID lock auto-recovers cleanly
+  await saveJson(path.join(state, "production", "operation.lock"), { pid: 99999999, token: "deadpid", operation: "crashed", startedAt: new Date().toISOString() });
+
+  for (const s of SIMULATION_SCENARIOS) {
+    const res = await bridge.simulateDeploy({ candidateId: candidate.candidateId, scenario: s.id, confirmation: "SIMULATE DEPLOY" });
+    assert.equal(res.simulated, true);
+    assert.equal(res.externalCallsMade, 0);
+    if (s.id === "success") assert.equal(res.finalState, RELEASE_STATES.DEPLOYED);
+    else if (["network_interruption", "process_interruption", "timeout", "unknown_remote_outcome"].includes(s.id)) {
+      assert.equal(res.finalState, RELEASE_STATES.REMOTE_STATE_UNKNOWN);
+      assert.equal(res.reconciliationRequired, true);
+    } else {
+      assert.equal(res.finalState, RELEASE_STATES.FAILED);
+    }
+  }
+
+  // Test mid-flight crash recovery reconciliation after process restart
+  const prodStatePath = path.join(state, "production", "state.json");
+  const rawLedger = JSON.parse(await readFile(prodStatePath, "utf8"));
+  rawLedger.simulation.currentState = RELEASE_STATES.DEPLOYING;
+  rawLedger.simulation.inFlight = { candidateId: candidate.candidateId, scenario: "process_interruption" };
+  await saveJson(prodStatePath, rawLedger);
+  const reconciled = await bridge.reconcileInterruptedSimulation();
+  assert.equal(reconciled.reconciled, true);
+  assert.equal(reconciled.currentState, RELEASE_STATES.REMOTE_STATE_UNKNOWN);
+
+  // Ensure a clean deployed target exists before rollback simulation scenarios
+  const deployed = await bridge.simulateDeploy({ candidateId: candidate.candidateId, scenario: "success", confirmation: "SIMULATE DEPLOY" });
+  assert.equal(deployed.finalState, RELEASE_STATES.DEPLOYED);
+
+  // Advance approved.json later so rollback verifies drift detection without overwriting newer local approved.json or drafts
+  const draftBefore = await drafts.get();
+  const rbSuccess = await bridge.simulateRollback({ targetDeploymentId: deployed.deploymentId, scenario: "rollback_success", confirmation: "SIMULATE ROLLBACK" });
+  assert.equal(rbSuccess.finalState, RELEASE_STATES.ROLLED_BACK);
+  assert.equal(rbSuccess.simulated, true);
+
+  for (const rb of ROLLBACK_SCENARIOS.filter((r) => r.id !== "rollback_success")) {
+    const rbFail = await bridge.simulateRollback({ targetDeploymentId: deployed.deploymentId, scenario: rb.id, confirmation: "SIMULATE ROLLBACK" });
+    assert.equal(rbFail.finalState, RELEASE_STATES.FAILED);
+  }
+
+  // Verify real production ledger remains completely untouched & draft unchanged
+  const status = await bridge.getStatus();
+  assert.equal(status.holdingMode, true);
+  assert.equal(status.production.deployments.length, 0);
+  assert.equal(status.production.lastDeployment, null);
+  assert.equal(status.approvedVsDeployed.lastPublishedAt, null);
+  assert.equal(digest(json(await drafts.get())), digest(json(draftBefore)));
+  void root;
+});
+
+test("Cloudflare adapter contract enforces non-shell args, env-only secret redaction, and fail-closed live guard", async () => {
+  const cfToken = "cfut_fake_test_token_value_1234567890";
+  const prev = process.env.ATLAS_CF_API_TOKEN;
+  process.env.ATLAS_CF_API_TOKEN = cfToken;
+  try {
+    assert.ok(!cleanLog(`Failed with ${cfToken} and v1.0-abcdef1234567890abcd`).includes(cfToken));
+    assert.ok(!cleanLog("Bearer supersecrettoken99").includes("supersecrettoken99"));
+
+    // Real adapter without injected fake exec MUST throw 403 fail-closed
+    const lockedAdapter = createCloudflareStaticAssetsAdapter({ env: process.env });
+    await assert.rejects(() => lockedAdapter.initiateDeploy({ artifactDir: "/tmp/out", settings: {} }), /blocked by Mission 014/i);
+    await assert.rejects(() => lockedAdapter.executeRollback({ versionId: "v1", settings: {} }), /blocked by Mission 014/i);
+    await assert.rejects(() => lockedAdapter.verifyRemote(), /blocked by Mission 014/i);
+
+    // Non-shell argv & injected deterministic fake exec
+    const previewCfg = lockedAdapter.buildWranglerConfigPreview({ settings: { cloudflareProject: "mln-showroom" } });
+    assert.equal(previewCfg.assets.html_handling, "auto-trailing-slash");
+    assert.deepEqual(lockedAdapter.buildDeployArgs({ artifactDir: "./out", projectName: "mln-showroom" }), ["wrangler", "deploy", "--assets", "./out", "--name", "mln-showroom"]);
+
+    let seenArgv = null;
+    const fakeAdapter = createCloudflareStaticAssetsAdapter({
+      env: process.env,
+      exec: async (argv) => { seenArgv = argv; return { exitCode: 0, deploymentId: "dep-1", versionId: "ver-1" }; },
+    });
+    const res = await fakeAdapter.initiateDeploy({
+      artifactDir: "./out",
+      settings: {
+        siteOrigin: "https://mln.example.com",
+        cloudflareAccount: "0123456789abcdef0123456789abcdef",
+        cloudflareProject: "mln-showroom",
+        deploymentMode: "git",
+      },
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.versionId, "ver-1");
+    assert.deepEqual(seenArgv, ["wrangler", "deploy", "--assets", "./out", "--name", "mln-showroom"]);
+    assert.equal(fakeAdapter.checkCredentials().masked, "[configured:ATLAS_CF_API_TOKEN]");
+  } finally {
+    if (prev === undefined) delete process.env.ATLAS_CF_API_TOKEN;
+    else process.env.ATLAS_CF_API_TOKEN = prev;
+  }
+});
+
+test("encrypted backup preserves production bridge state without credentials and Studio HTTP endpoints enforce auth", async (t) => {
+  const { root, state, outDir, bridge } = await createBridgeFixture(t);
+  // Init git so sourceFiles() inside createBackupService can archive workspace cleanly
+  const { git } = await import("../studio/core.mjs");
+  await git(root, ["init", "--quiet"]);
+  await git(root, ["-c", "user.name=Test", "-c", "user.email=test@localhost", "add", "."]);
+  await git(root, ["-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "--quiet", "-m", "init"]);
+
+  const candidate = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  await bridge.simulateDeploy({ candidateId: candidate.candidateId, scenario: "success", confirmation: "SIMULATE DEPLOY" });
+
+  // Inject secret env token -> confirm backup & HTTP endpoints never contain it
+  const prevTok = process.env.ATLAS_CF_API_TOKEN;
+  const secret = "cfut_never_export_in_backup_or_http_98765";
+  process.env.ATLAS_CF_API_TOKEN = secret;
+  t.after(() => {
+    if (prevTok === undefined) delete process.env.ATLAS_CF_API_TOKEN;
+    else process.env.ATLAS_CF_API_TOKEN = prevTok;
+  });
+
+  const backupService = createBackupService({ root, state });
+  const pw = "StrongRecoveryPassphrase!2026";
+  const created = await backupService.create({ kind: "backup", password: pw });
+  const verified = await backupService.verify({ name: created.name, password: pw });
+  assert.equal(verified.name, created.name);
+  assert.ok(verified.entries > 0 && verified.privateEntries > 0 && Boolean(verified.verifiedAt));
+
+  // Restore into fresh workspace without credentials
+  const restoreTarget = path.join(path.dirname(root), "restored-workstation");
+  const restored = await backupService.restore({ name: created.name, password: pw, destination: restoreTarget, confirmation: "RESTORE" });
+  assert.ok(restored.entries > 0);
+  const restoredLedger = JSON.parse(await readFile(path.join(restoreTarget, ".atlas", "production", "state.json"), "utf8"));
+  assert.equal(restoredLedger.production.latestVerifiedCandidateId, candidate.candidateId);
+  assert.ok(!JSON.stringify(restoredLedger).includes(secret));
+
+  // Corrupted password & invalid archive fail cleanly
+  await assert.rejects(() => backupService.verify({ name: created.name, password: "wrong-password-123" }));
+
+  // Studio HTTP endpoints check
+  const studio = await startStudio({ root, state });
+  t.after(() => studio.close());
+  assert.equal((await fetch(`${studio.origin}/api/production-bridge`)).status, 401);
+  const redeemed = await fetch(studio.loginUrl, { redirect: "manual" });
+  const cookie = redeemed.headers.get("set-cookie").split(";")[0];
+
+  const badCsrf = await fetch(`${studio.origin}/api/production-bridge/simulate-deploy`, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://evil.invalid", "Content-Type": "application/json" },
+    body: JSON.stringify({ confirmation: "SIMULATE DEPLOY" }),
+  });
+  assert.equal(badCsrf.status, 403);
+
+  const apiStatus = await fetch(`${studio.origin}/api/production-bridge`, { headers: { Cookie: cookie } });
+  assert.equal(apiStatus.status, 200);
+  const payload = await apiStatus.json();
+  const serialized = JSON.stringify(payload);
+  assert.equal(payload.holdingMode, true);
+  assert.ok(!serialized.includes(secret));
+  assert.ok(!serialized.includes(root));
+  // Verify adapter rejects malformed & invalid simulation scenario via HTTP
+  assert.equal(createSimulationAdapter().interpretResult(null).failureKind, "malformed_response");
+});

@@ -11,7 +11,7 @@ import { archivePath, readArchive, readPassword, writeArchive } from "./recovery
 const command = promisify(execFile);
 const safeArchiveName = /^atlas-(backup|handover)-(\d{8}T\d{9}Z)-[a-f\d]{8}\.(atlas|tar\.gz)$/u;
 const safeCheckpointName = /^draft-\d{8}T\d{9}Z-[a-f\d]{8}\.json$/u;
-const stateTrees = new Set(["draft-checkpoints", "media", "schedules", "releases", "draft-git"]);
+const stateTrees = new Set(["draft-checkpoints", "media", "schedules", "releases", "draft-git", "production"]);
 const excluded = new Set([
   ".git", ".atlas", ".next", ".test-dist", ".npm", ".ssh", ".aws", ".codex", ".agents", ".pnp",
   ".vercel", "node_modules", "out", "build", "dist", "coverage", "backups", "previews", "logs",
