@@ -120,8 +120,14 @@ export async function serveStatic({ directory = exportDirectory, port = 0 } = {}
       response.writeHead(308, { Location: pathname + "/" + search }).end();
       return;
     }
-    enableStaticCompression(request, response, pathname === "/" || routes.has(pathname) ||
-      /\.(?:html?|css|js|json|svg|txt|xml|webmanifest)$/i.test(pathname));
+    enableStaticCompression(
+      request,
+      response,
+      pathname === "/" ||
+        routes.has(pathname) ||
+        (pathname.endsWith("/") && routes.has(pathname.slice(0, -1))) ||
+        /\.(?:html?|css|js|json|svg|txt|xml|webmanifest)$/i.test(pathname),
+    );
     serveHandler(request, response, { public: directory, directoryListing: false, cleanUrls: true })
       .catch(() => { if (!response.headersSent) response.writeHead(500); response.end(); });
   });

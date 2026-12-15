@@ -1,7 +1,7 @@
 "use client";
 
 import { ApprovedImage } from "@/components/content/approved-image";
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { ContentImage } from "@/types/content";
 
 type DragState = {
@@ -34,6 +34,12 @@ export function HeroProductShowcase({
   const [dragging, setDragging] = useState(false);
   const [zoom, setZoom] = useState(1);
   const dragState = useRef<DragState | null>(null);
+  const dragFrame = useRef(0);
+  const pendingRotation = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => () => {
+    if (dragFrame.current) window.cancelAnimationFrame(dragFrame.current);
+  }, []);
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -51,15 +57,29 @@ export function HeroProductShowcase({
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const start = dragState.current;
     if (!start || start.pointerId !== event.pointerId) return;
-    setRotation({
+    pendingRotation.current = {
       x: clamp(start.rotationX - (event.clientY - start.startY) * 0.42, -65, 65),
       y: start.rotationY + (event.clientX - start.startX) * 0.62,
-    });
+    };
+    if (!dragFrame.current) {
+      dragFrame.current = window.requestAnimationFrame(() => {
+        dragFrame.current = 0;
+        if (pendingRotation.current) setRotation(pendingRotation.current);
+      });
+    }
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
     if (dragState.current?.pointerId !== event.pointerId) return;
     dragState.current = null;
+    if (dragFrame.current) {
+      window.cancelAnimationFrame(dragFrame.current);
+      dragFrame.current = 0;
+    }
+    if (pendingRotation.current) {
+      setRotation(pendingRotation.current);
+      pendingRotation.current = null;
+    }
     setDragging(false);
   }
 
@@ -107,7 +127,7 @@ export function HeroProductShowcase({
           </div>
           <div aria-hidden="true" className="hero-product-stage__face hero-product-stage__face--front reference-carton__front" title={image?.alt ?? "VoltShield retail carton containing the product"}>
             <span className="reference-carton__product-window">
-              <ApprovedImage alt="" src={windowUnitSrc} fill sizes="(max-width: 700px) 40vw, 15rem" className="reference-carton__product" loading="eager" />
+              <ApprovedImage alt="" src={windowUnitSrc} fill sizes="(max-width: 700px) 40vw, 15rem" className="reference-carton__product" loading="eager" fetchPriority="high" />
               <span className="reference-carton__glazing" />
             </span>
           </div>

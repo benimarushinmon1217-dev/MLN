@@ -2,7 +2,7 @@
 
 import { ApprovedImage } from "@/components/content/approved-image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   compareLimit, compareRows, comparisonHref, comparisonSummary, displayChoices, finderChoices,
   missingSpecification, productSelectionIds, selectionHref, shortlistLimit, summaryFact, type ProductChoice,
@@ -25,16 +25,19 @@ function SelectionActions({ ids, shortlist = false }: { ids: string[]; shortlist
 export function ProductComparison({ choices, defaultIds }: { choices: ProductChoice[]; defaultIds: string[] }) {
   const ready = useHydrated();
   const params = useSelectionParams();
-  const validIds = choices.map((choice) => choice.id);
-  const validated = productSelectionIds(params, new Set(validIds), compareLimit);
+  const validIds = useMemo(() => choices.map((choice) => choice.id), [choices]);
+  const validIdSet = useMemo(() => new Set(validIds), [validIds]);
+  const validated = useMemo(() => productSelectionIds(params, validIdSet, compareLimit), [params, validIdSet]);
   const shortlist = useShortlist(validIds);
-  const ids = params.get("items") === "" && params.getAll("items").length === 1 ? [] :
-    validated.ids.length ? validated.ids : defaultIds;
-  const compared = displayChoices(choices, ids);
+  const ids = useMemo(
+    () => (params.get("items") === "" && params.getAll("items").length === 1 ? [] : validated.ids.length ? validated.ids : defaultIds),
+    [defaultIds, params, validated.ids],
+  );
+  const compared = useMemo(() => displayChoices(choices, ids), [choices, ids]);
   const diffOnly = params.get("diff") === "1" && compared.length >= 2;
-  const rows = compareRows(compared);
-  const summary = comparisonSummary(rows, compared.length);
-  const visibleRows = diffOnly ? rows.filter((row) => row.differs) : rows;
+  const rows = useMemo(() => compareRows(compared), [compared]);
+  const summary = useMemo(() => comparisonSummary(rows, compared.length), [rows, compared.length]);
+  const visibleRows = useMemo(() => (diffOnly ? rows.filter((row) => row.differs) : rows), [diffOnly, rows]);
   const defaultsDiffer = ids.join(",") !== defaultIds.join(",");
 
   function syncUrl(nextIds: string[], nextDiff = diffOnly) {
