@@ -14,6 +14,12 @@ const report = { layouts: [], scans: [], interactions: [], kinetic: [], themePar
 const problems = [];
 const observe = (page, label) => {
   page.on("pageerror", (error) => problems.push(`${label}: ${error.message}`));
+  page.on("request", (request) => {
+    const url = request.url();
+    if (!url.startsWith(site.origin) && !url.startsWith("data:") && !url.startsWith("blob:")) {
+      problems.push(`${label}: unexpected external request ${url}`);
+    }
+  });
   page.on("console", (message) => {
     if (message.location().url === site.origin + "/missing-browser-page/" && message.text().includes("404")) return;
     if (message.type() === "error" || /content.security.policy/i.test(message.text())) {
@@ -286,7 +292,24 @@ const interactions = async (browser) => {
     assert.ok(await noJs.getByRole("main").isVisible(), route);
   }
   await noJs.close();
-  report.interactions.push("core content and interactive route fallbacks at 320 px with JavaScript disabled");
+
+  const restrictedStorage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  observe(restrictedStorage, "restricted localStorage");
+  await restrictedStorage.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Storage disabled in private mode", "SecurityError");
+      },
+    });
+  });
+  await open(restrictedStorage, "/products/electric-current-correctors/");
+  await restrictedStorage.getByRole("button", { name: "Toggle color theme" }).click();
+  await restrictedStorage.locator("[data-motion-toggle]").click();
+  await restrictedStorage.getByRole("button", { name: /shortlist/i }).first().click();
+  assert.match(await restrictedStorage.getByRole("button", { name: /shortlist/i }).first().textContent(), /Saved to shortlist/i);
+  await restrictedStorage.close();
+  report.interactions.push("core content and interactive route fallbacks at 320 px with JavaScript disabled, zero external requests, and restricted localStorage fallback");
 };
 
 const themeParityAcceptance = async (browser) => {

@@ -3793,6 +3793,7 @@ body {
   border-radius: 50%;
   transform: translate(-50%, -50%) rotate(-18deg);
   animation: hero-product-orbit 22s linear infinite;
+  pointer-events: none;
 }
 
 .hero-product-stage__orbit::before,

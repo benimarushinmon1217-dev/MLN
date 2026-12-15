@@ -165,6 +165,16 @@ export async function verifyVideoFeed(browser, { open, observe, evidence, report
       const nextBtn = nav.getByRole("button", { name: "Next video" });
       const pos = nav.getByRole("status", { name: "Video position" });
       const items = dialog.locator(".mln-video-feed__item");
+      if (motion === "no-preference") {
+        // Confirm mobile 390x844 video trigger is not intercepted by decorative hero orbit layers.
+        const mobilePage = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: "dark", reducedMotion: motion, isMobile: true, hasTouch: true });
+        observe(mobilePage, "mobile video trigger 390");
+        await open(mobilePage, "/");
+        await mobilePage.getByRole("button", { name: /open the modern life network video/iu }).click();
+        await mobilePage.locator("#hero-company-video-dialog[open]").waitFor();
+        await mobilePage.keyboard.press("Escape");
+        await mobilePage.close();
+      }
 
       // 1. Open modal, verify initial clip, native controls, playback, navigate to clip 2, Escape + focus recovery
       await trigger.click();
