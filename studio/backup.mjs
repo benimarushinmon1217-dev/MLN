@@ -50,6 +50,7 @@ function allowed(source) {
 function privatePath(source) {
   if (!allowed(source)) return false;
   const [prefix, ...rest] = source.split("/");
+  if (prefix === "production" && rest[0]?.toLowerCase() === "keys") return false;
   return !rest.length
     ? /^[a-z][a-z\d-]*\.json$/u.test(prefix) || stateTrees.has(prefix)
     : stateTrees.has(prefix) && rest.every((name) => !name.startsWith(".") && !/\.(?:lock|tmp|part)$/u.test(name));
