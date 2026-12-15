@@ -272,19 +272,21 @@ const interactions = async (browser) => {
       : "retired capacitor-banks route is absent from static export",
   );
   await open(page, "/missing-browser-page/", 404);
+  assert.equal(await page.getByRole("main").getByRole("link", { name: "Browse products" }).getAttribute("href"), "/products/");
+  assert.equal(await page.getByRole("main").getByRole("link", { name: "Search the showroom" }).getAttribute("href"), "/search/");
   await page.getByRole("link", { name: "Return to homepage" }).click();
   await page.waitForURL(site.origin + "/");
   report.interactions.push("resource center, external link markup, and 404 recovery");
   await page.close();
 
   const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
-  for (const route of ["/", "/products/electric-current-correctors/", "/about/", "/contact/"]) {
+  for (const route of ["/", "/products/electric-current-correctors/", "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/about/", "/contact/"]) {
     await open(noJs, route);
     assert.ok(await noJs.getByRole("heading", { level: 1 }).isVisible(), route);
     assert.ok(await noJs.getByRole("main").isVisible(), route);
   }
   await noJs.close();
-  report.interactions.push("core content at 320 px with JavaScript disabled");
+  report.interactions.push("core content and interactive route fallbacks at 320 px with JavaScript disabled");
 };
 
 const themeParityAcceptance = async (browser) => {
