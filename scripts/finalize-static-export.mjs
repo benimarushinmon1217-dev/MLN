@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveSiteBuild } from "../src/lib/site-build.mjs";
 import { exportFiles, pagesAssetLimit, pagesFileLimit, planPublicFiles } from "./public-files.mjs";
+import { optimizeExportImages } from "./optimize-export-images.mjs";
 import { pagesHeaders, protectDocument } from "./security-headers.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -44,6 +45,13 @@ if (process.argv[2] === "--source-only") {
     preview: resolveSiteBuild().mode === "preview",
     downloads: plan.downloads,
   }), { flag: "wx" });
+
+  const imageOpt = await optimizeExportImages(output);
+  if (imageOpt.filesOptimized > 0) {
+    console.log(
+      `Optimized ${imageOpt.filesOptimized}/${imageOpt.filesScanned} exported images (${imageOpt.originalBytes} -> ${imageOpt.optimizedBytes} bytes, saved ${imageOpt.savedBytes} bytes).`,
+    );
+  }
 
   const files = exportFiles(output);
   assert.ok(files.size <= pagesFileLimit, "Static export exceeds the Pages Free file count.");
