@@ -7,12 +7,14 @@ import { marketingAsset, campaignUrl } from "./marketing.mjs";
 import { createBackupService } from "./backup.mjs";
 import { createConfig } from "./config.mjs";
 import { AtlasError, cleanLog, contentPath, lockState, privateState, readJson, regularFile, token } from "./core.mjs";
-import { createDraftStore } from "./drafts.mjs";
+import { validateContent } from "../src/content/schema.mjs";
+import { createDraftStore, projection } from "./drafts.mjs";
 import { freshness, inspectExport, sourceDiagnostics } from "./health.mjs";
 import { createJobs } from "./jobs.mjs";
 import { createMediaLibrary } from "./media.mjs";
 import { createMediaLifecycle } from "./media-lifecycle.mjs";
 import { createPublishing } from "./publishing.mjs";
+import { createProductionBridge } from "./production-bridge.mjs";
 import { createReleaseReadiness } from "./release-readiness.mjs";
 import { createSchedules } from "./schedules.mjs";
 import { createSync } from "./sync.mjs";
@@ -21,7 +23,8 @@ import { boundHost, hasCookie, listen, serveFile } from "./static.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const frontend = fileURLToPath(new URL("./ui/", import.meta.url));
-const staticFiles = new Map([["/", "index.html"], ["/studio.css", "studio.css"], ["/studio.js", "studio.js"], ["/editor.js", "editor.js"]]);
+const staticFiles = new Map([["/", "index.html"], ["/studio.css", "studio.css"], ["/studio.js", "studio.js"],
+  ["/editor.js", "editor.js"], ["/components.js", "components.js"], ["/media-views.js", "media-views.js"]]);
 const documentation = new Map([["manual", "EVERYDAY_MANUAL.md"], ["operator", "README.md"], ["architecture", "ARCHITECTURE.md"], ["recovery", "RECOVERY.md"],
   ["media", "MEDIA.md"], ["state", "EXECUTION_STATE.md"], ["acceptance", "ACCEPTANCE_MATRIX.md"], ["report", "IMPLEMENTATION_REPORT.md"]]);
 const csp = ["default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' blob: data:", "connect-src 'self'",
@@ -73,6 +76,7 @@ export async function createServices({ root = repository, state: configuredState
   const schedules = createSchedules({ ...base, config, publishing });
   const jobs = createJobs(state);
   const operations = commands({ ...base, config, drafts, media, mediaLifecycle, publishing, sync, backup, schedules });
+  const productionBridge = createProductionBridge({ ...base, config, drafts, media });
   const releaseReadiness = createReleaseReadiness({
     ...base,
     drafts,
@@ -82,13 +86,14 @@ export async function createServices({ root = repository, state: configuredState
     backup,
     mediaLifecycle,
     operations,
+    productionBridge,
   });
-  return { ...base, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations, releaseReadiness };
+  return { ...base, config, drafts, media, mediaLifecycle, backup, publishing, productionBridge, sync, schedules, jobs, operations, releaseReadiness };
 }
 
 export async function startStudio({ port = 0, ...options } = {}) {
   const services = await createServices(options);
-  const { root, state, config, drafts, media, mediaLifecycle, backup, publishing, sync, schedules, jobs, operations, releaseReadiness } = services;
+  const { root, state, config, drafts, media, mediaLifecycle, backup, publishing, productionBridge, sync, schedules, jobs, operations, releaseReadiness } = services;
   const releaseLock = await lockState(state);
   const session = token();
   const cookie = `mln-studio-${session.slice(0, 10)}`;
@@ -138,8 +143,25 @@ export async function startStudio({ port = 0, ...options } = {}) {
         return response.writeHead(401, { "Content-Type": "text/plain; charset=utf-8" }).end("Open MLN Content Studio using its launcher.");
       }
       if (request.method === "GET" || request.method === "HEAD") {
+        if (route === "/favicon.ico") {
+          const fav = await regularFile(root, "public/favicon.ico").catch(() => null);
+          if (fav) return await serveFile(request, response, fav, 200, "image/x-icon");
+          return response.writeHead(204).end();
+        }
         if (staticFiles.has(route)) return await serveFile(request, response, path.join(frontend, staticFiles.get(route)));
         if (route === "/api/draft") return send(response, 200, await drafts.get());
+        if (route === "/api/drafts/checkpoints") return send(response, 200, await drafts.listCheckpoints());
+        if (route === "/api/draft/validation") {
+          const [workspace, approved] = await Promise.all([drafts.get(), drafts.approved()]);
+          const draftErrors = validateContent(projection(workspace, true));
+          const approvedErrors = validateContent(approved);
+          return send(response, 200, {
+            draftValid: draftErrors.length === 0,
+            draftErrors: draftErrors.slice(0, 100),
+            approvedValid: approvedErrors.length === 0,
+            approvedErrors: approvedErrors.slice(0, 100),
+          });
+        }
         if (route === "/api/jobs") return send(response, 200, await jobs.list());
         if (route === "/api/config") return send(response, 200, await config.read());
         if (route === "/api/releases") return send(response, 200, await publishing.list());
@@ -181,6 +203,7 @@ export async function startStudio({ port = 0, ...options } = {}) {
         }
         if (route === "/api/media-lifecycle/audit") return send(response, 200, await mediaLifecycle.audit());
         if (route === "/api/media-lifecycle/batches") return send(response, 200, await mediaLifecycle.listBatches());
+        if (route === "/api/production-bridge") return send(response, 200, await productionBridge.getStatus());
         if (route === "/api/docs") {
           const name = documentation.get(url.searchParams.get("id"));
           if (!name) throw new AtlasError("Document not found.", 404);
@@ -216,6 +239,18 @@ export async function startStudio({ port = 0, ...options } = {}) {
       }
       if (route === "/api/media-lifecycle/restore") {
         return send(response, 200, await mutate(() => mediaLifecycle.restore(input)));
+      }
+      if (route === "/api/production-bridge/candidate") {
+        return send(response, 201, await mutate(() => productionBridge.prepareCandidate({ mode: input.mode })));
+      }
+      if (route === "/api/production-bridge/verify-candidate") {
+        return send(response, 200, await mutate(() => productionBridge.verifyCandidate(input.candidateId)));
+      }
+      if (route === "/api/production-bridge/simulate-deploy") {
+        return send(response, 200, await mutate(() => productionBridge.simulateDeploy(input)));
+      }
+      if (route === "/api/production-bridge/simulate-rollback") {
+        return send(response, 200, await mutate(() => productionBridge.simulateRollback(input)));
       }
       if (route === "/api/campaign") return send(response, 200, { url: campaignUrl(input) });
       if (route === "/api/marketing") {

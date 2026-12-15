@@ -156,5 +156,23 @@ export function createDraftStore({ root, state }) {
     return importDraft(checkpoint, revision);
   }
 
-  return { approved, get, save, importDraft, markPublished, restoreCheckpoint };
+  async function listCheckpoints() {
+    const entries = [];
+    for (let slot = 0; slot < 12; slot++) {
+      const cp = await readJson(path.join(checkpoints, `autosave-${slot}.json`), null).catch(() => null);
+      if (!cp || !Number.isSafeInteger(cp.revision)) continue;
+      const modifiedCount = Object.values(cp.decisions ?? {}).filter((status) => status !== "published").length;
+      entries.push({
+        slot,
+        revision: cp.revision,
+        savedAt: cp.savedAt || null,
+        decisionCount: Object.keys(cp.decisions ?? {}).length,
+        modifiedCount,
+      });
+    }
+    entries.sort((a, b) => b.revision - a.revision);
+    return entries;
+  }
+
+  return { approved, get, save, importDraft, markPublished, restoreCheckpoint, listCheckpoints };
 }
