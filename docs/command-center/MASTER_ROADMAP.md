@@ -13,11 +13,11 @@
 | **006–012** | Safe Media Lifecycle, Security Hardening, SILVA/APEX Refinement, PR #8 Merge | Core Engineering | Quarantine/restore, clean-checkout separation, SILVA comparison/shortlist, PR #8 merged (`04601fe`) | **COMPLETED** |
 | **013** | ATLAS 2.0 | Core Engineering | Operator UX transformation, `DEF-01`–`DEF-17`, light/dark studio, guided workflows | **CONSOLIDATED (014-C)** |
 | **014** | ATLAS Production Bridge | Core Engineering | Immutable release candidates, hosting limits check, simulation adapter, Pre-Launch Holding Mode | **CONSOLIDATED (014-C)** |
-| **014-C** | Engineering Consolidation | MAIN COMMAND CENTER | Independent review, regression assertion fix, governance setup, isolated branch consolidation, AEGIS handover | **ACTIVE / COMPLETING** |
-| **015–017** | Cybersecurity Engineering | **AEGIS** | Threat model verification, SSRF/XSS/CSRF/path/symlink audit, crypto attestation design, CI security gates | **NEXT (STANDBY)** |
-| **018–020** | Resilience & Disaster Recovery | **SENTINEL** | Crash/power-loss recovery drills, lock contention testing, backup restore verification, degraded-host behavior | **STANDBY** |
-| **021–023** | Product Refinement & CX Polish | **POLARIS** | SILVA/APEX micro-UX polish, accessibility refinement, nontechnical operator edge cases | **STANDBY** |
-| **024–025** | Performance & Compatibility | MAIN / Cross-Command | Bundle/media budgets, cross-browser matrix, Safari/iOS media & HTTP Range compatibility prep | **STANDBY** |
+| **014-C** | Engineering Consolidation | MAIN COMMAND CENTER | Independent review, regression assertion fix, governance setup, isolated branch consolidation, AEGIS handover | **COMPLETED (`3a9391a`)** |
+| **015–017** | Cybersecurity Engineering | **AEGIS** | Threat model verification, SSRF/XSS/CSRF/path/symlink audit, crypto attestation (`SEC-01`), CI security gates | **COMPLETED (`89fe702`)** |
+| **018–020** | Resilience & Disaster Recovery | **SENTINEL** | Crash/power-loss recovery drills, lock contention testing, backup restore + key continuity, degraded-host behavior | **COMPLETED (`d5668de`)** |
+| **021–023** | Product Refinement & CX Polish | **POLARIS** | IA/journey fixes, dark-panel inquiry contrast, `44px` touch targets, `7.5` compat stress suite, `TD-03` Studio a11y matrix | **COMPLETED (VERIFIED LOCALLY)** |
+| **024–025** | Performance & Compatibility | MAIN / Cross-Command | Bundle/media budgets, cross-browser matrix, Safari/iOS media & HTTP Range compatibility prep | **NEXT (STANDBY)** |
 | **026–027** | Operational Handover | MAIN COMMAND CENTER | Staff runbooks, physical backup drills, workstation SOP validation | **STANDBY** |
 | **028–029** | Independent Engineering Audit | MAIN / External Review | End-to-end verification audit across security, resilience, content boundaries, and static export | **STANDBY** |
 | **030** | Release Candidate Consolidation | MAIN COMMAND CENTER | Final pre-activation engineering RC lock awaiting owner company-content & domain sign-off | **STANDBY** |
