@@ -47,10 +47,19 @@ try {
     await response.body.cancel();
   }
   assert.ok(segments.length > 0, "Expected static client navigation payloads");
-  const media = await fetch(site.origin + "/videos/mln-video-01-web.mp4", { headers: { Range: "bytes=0-63" } });
-  assert.equal(media.status, 206);
-  assert.match(media.headers.get("content-range"), /^bytes 0-63\//);
-  assert.equal((await media.arrayBuffer()).byteLength, 64);
+  const mp4Videos = files.filter((file) => /^videos\/[^/]+\.mp4$/.test(file));
+  assert.ok(mp4Videos.length > 0, "Expected exported MP4 video files");
+  for (const video of mp4Videos) {
+    const media = await fetch(site.origin + "/" + video, { headers: { Range: "bytes=0-63" } });
+    assert.equal(media.status, 206, video);
+    assert.equal(media.headers.get("accept-ranges"), "bytes", video);
+    assert.equal(media.headers.get("content-type"), "video/mp4", video);
+    assert.match(media.headers.get("content-range"), /^bytes 0-63\/\d+$/, video);
+    assert.equal((await media.arrayBuffer()).byteLength, 64, video);
+    const badRange = await fetch(site.origin + "/" + video, { headers: { Range: "bytes=999999999-" } });
+    assert.equal(badRange.status, 416, `${video} unsatisfiable range`);
+    await badRange.body?.cancel();
+  }
   const post = await fetch(site.origin + "/", { method: "POST" });
   assert.equal(post.status, 405);
   const withoutSlash = await fetch(site.origin + "/about", { redirect: "manual" });

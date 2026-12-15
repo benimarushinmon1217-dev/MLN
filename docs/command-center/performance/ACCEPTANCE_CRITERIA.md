@@ -1,0 +1,7 @@
+# VELOCITY PERFORMANCE & COMPATIBILITY ACCEPTANCE CRITERIA
+
+- **Diagnostics:** Root-cause trace and benchmark evidence recorded in `.atlas/velocity-campaign/` and `docs/mission-024-report.md` prior to optimizations. **VERIFIED.**
+- **Optimizations:** Main-thread layout batching (`ScrollEffects`), static trailing-slash compression (`serve-static.mjs`), video preload/cleanup (`promo-video.tsx`), rAF 3D drag (`hero-product-showcase.tsx`), search caching/memoization (`showroom-search.ts`, `site-search.tsx`, `product-tools.tsx`), and mobile orbit `pointer-events: none` (`globals.css`) verified without visual/functional regressions. **VERIFIED.**
+- **Deterministic Budgets:** `npm run verify:budgets` + extended `smoke-release.mjs`, `verify-hero-video.mjs`, `verify-browser.mjs`, and synthetic `200`-product `silva.test.ts` integrated into `verify:release -- --preview`. **VERIFIED.**
+- **Compatibility & Range:** `5` local browser/engine targets (`Chrome`, `Edge`, `Playwright Chromium`, `Firefox`, `WebKit`), constrained/degraded modes, local `ffprobe` + HTTP `206` Range checks, and `20`-cycle stability drill passed (`0` console/page errors). Physical Apple/Android hardware & live Cloudflare edge marked **NOT VERIFIED / DEFERRED** honestly. **PARTIALLY VERIFIED (Within Local Scope).**
+- **Invariants:** `0` added runtime dependencies, `0` new recurring costs, ATLAS freeze respected, `32/32` protected files preserved (`exit 0`), Holding Mode active (`holdingMode: true`, `productionEnabled: false`). **VERIFIED.**
