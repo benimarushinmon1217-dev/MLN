@@ -136,18 +136,182 @@ test("operator readiness separates preview vs production, flags missing media, s
   void idMissing;
 });
 
-test("evaluate() passes preview readiness against clean real workspace without exposing out/ operator artifacts", async (t) => {
+function schemaValidApproved(overrides = {}) {
+  const link = { label: "Home", href: "/" };
+  const img = { src: "/images/voltshield-front-face-hd.webp", alt: "Product" };
+  const hero = { eyebrow: "Section", title: "Title", description: "Description." };
+  const listingCta = { ...hero, action: link };
+  const listingCard = { ...hero, viewAll: link };
+  const productDefaults = {
+    id: "p1",
+    slug: "p1",
+    name: "Volt",
+    shortDescription: "Desc",
+    priceLabel: "PHP 100",
+    category: "Cat",
+    categoryId: "cat",
+    kind: "electrical",
+    image: img,
+    isPlaceholder: false,
+    showInListings: true,
+    pinned: false,
+    spotlight: false,
+    relatedProductIds: [],
+    resourceIds: ["res-1"],
+    variantLabel: "Standard",
+  };
+  const products = (overrides.products || [productDefaults]).map((p) => ({ ...productDefaults, ...p }));
+  return {
+    schemaVersion: 1,
+    company: {
+      statusLabel: "Active",
+      title: "Fixture Corp",
+      description: "Fixture description.",
+      detail: "Fixture detail.",
+    },
+    navigation: [link],
+    homepage: {
+      hero: { ...hero, titleAccent: "Accent", tagline: "Tagline", note: "", actions: [link, link] },
+      audiences: { ...hero, paths: [] },
+      products: listingCard,
+      services: listingCard,
+      bulletin: listingCard,
+      finalCta: { ...hero, actions: [link, link] },
+      featuredProductIds: [],
+      featuredServiceIds: [],
+      featuredBulletinIds: [],
+    },
+    aboutPage: {
+      hero,
+      overview: { label: "About", title: "Title", description: "Description." },
+      purpose: "Purpose.",
+      mission: "Mission.",
+      vision: "Vision.",
+      tagline: "Tagline",
+      values: [],
+      leadership: [],
+      registration: [],
+      certificate: img,
+      cta: listingCta,
+      showLeadership: false,
+      showRegistration: false,
+      showCertificate: false,
+    },
+    contactPage: {
+      hero,
+      information: { label: "Info", title: "Info", description: "Desc", unavailableValue: "N/A", fields: [] },
+      facebook: { label: "FB", title: "Page", description: "Follow", url: "https://www.facebook.com/example" },
+    },
+    productsPage: { hero, notice: "Notice.", cta: listingCta },
+    servicesPage: { hero, notice: "Notice.", cta: listingCta },
+    bulletinPage: { ...hero, notice: "Notice." },
+    settings: { siteName: "Fixture Site", defaultDescription: "Fixture site description.", indexable: false },
+    products,
+    services: [],
+    bulletins: [],
+    resources: [],
+    ...overrides,
+    ...(overrides.products ? { products } : {}),
+  };
+}
+
+async function materializeRequiredPublicStubs(root, planPublicFiles) {
+  const { publish } = planPublicFiles(process.cwd(), { MLN_BUILD_MODE: "preview" });
+  for (const rel of publish) {
+    if (rel.startsWith("media/")) continue;
+    const dest = path.join(root, "public", rel);
+    await mkdir(path.dirname(dest), { recursive: true });
+    await writeFile(dest, "stub", "utf8");
+  }
+}
+
+test("evaluate() passes strictly on isolated clean workspace, warns on orphan-only, and blocks when orphan coexists with missing media", async (t) => {
+  const { createServices } = await import("../studio/server.mjs");
+
+  // 1. Clean isolated workspace -> strict pass / ready
+  const clean = await createIsolatedWorkspace(t);
+  const cleanApproved = schemaValidApproved({
+    resources: [{ id: "res-1", slug: "res-1", title: "Spec", description: "Doc", file: `/media/${idRef}.pdf` }],
+  });
+  await saveJson(path.join(clean.root, contentPath), cleanApproved);
+  await saveJson(path.join(clean.state, "draft.json"), {
+    version: 1,
+    revision: 1,
+    baseDigest: digest(json(cleanApproved)),
+    base: cleanApproved,
+    content: cleanApproved,
+    decisions: {},
+  });
+  await materializeRequiredPublicStubs(clean.root, clean.planPublicFiles);
+  await writeFile(path.join(clean.root, "public", "media", `${idRef}.pdf`), "%PDF-1.4\n", "utf8");
+  const cleanServices = await createServices({ root: clean.root, state: clean.state });
+  const cleanData = await cleanServices.releaseReadiness.evaluate();
+
+  const validStatuses = new Set(["pass", "warn", "block", "manual"]);
+  for (const check of cleanData.checks) {
+    assert.ok(validStatuses.has(check.status), `Unexpected status ${check.status} for ${check.id}`);
+  }
+  assert.equal(
+    cleanData.checks.find((c) => c.id === "approved-content").status,
+    "pass",
+    cleanData.checks.find((c) => c.id === "approved-content").explanation,
+  );
+  assert.equal(cleanData.checks.find((c) => c.id === "required-media").status, "pass");
+  assert.equal(cleanData.checks.find((c) => c.id === "media-lifecycle").status, "pass");
+  assert.equal(cleanData.previewReadiness.status, "ready");
+  assert.equal(cleanData.productionReadiness.status, "blocked");
+  assert.equal(cleanData.checks.find((c) => c.id === "company-sign-off").status, "manual");
+
+  // 2. Orphan present with no blockers -> media-lifecycle warns & previewReadiness is attention
+  const orphanId = "3".repeat(64);
+  await writeFile(path.join(clean.root, "public", "media", `${orphanId}.webp`), "RIFF", "utf8");
+  const warnData = await cleanServices.releaseReadiness.evaluate();
+  assert.equal(warnData.checks.find((c) => c.id === "media-lifecycle").status, "warn");
+  assert.equal(warnData.previewReadiness.status, "attention");
+
+  // 3. Orphan + missing required media -> previewReadiness must be blocked (warnings never mask blockers)
+  const blocked = await createIsolatedWorkspace(t);
+  const blockedApproved = schemaValidApproved({
+    resources: [
+      { id: "res-1", slug: "res-1", title: "Spec", description: "Doc", file: `/media/${idRef}.pdf` },
+      { id: "res-2", slug: "res-2", title: "Missing", description: "Doc", file: `/media/${idMissing}.pdf` },
+    ],
+  });
+  await saveJson(path.join(blocked.root, contentPath), blockedApproved);
+  await saveJson(path.join(blocked.state, "draft.json"), {
+    version: 1,
+    revision: 1,
+    baseDigest: digest(json(blockedApproved)),
+    base: blockedApproved,
+    content: blockedApproved,
+    decisions: {},
+  });
+  await materializeRequiredPublicStubs(blocked.root, blocked.planPublicFiles);
+  await writeFile(path.join(blocked.root, "public", "media", `${idRef}.pdf`), "%PDF-1.4\n", "utf8");
+  await writeFile(path.join(blocked.root, "public", "media", `${orphanId}.webp`), "RIFF", "utf8");
+  const blockedServices = await createServices({ root: blocked.root, state: blocked.state });
+  const blockedData = await blockedServices.releaseReadiness.evaluate();
+  assert.equal(blockedData.checks.find((c) => c.id === "required-media").status, "block");
+  assert.equal(blockedData.checks.find((c) => c.id === "media-lifecycle").status, "warn");
+  assert.equal(blockedData.previewReadiness.status, "blocked");
+});
+
+test("evaluate() passes preview readiness against real workspace without exposing out/ operator artifacts", async (t) => {
   const { createServices } = await import("../studio/server.mjs");
   const tempState = await mkdtemp(path.join(os.tmpdir(), "atlas-real-readiness-"));
   t.after(() => rm(tempState, { recursive: true, force: true, maxRetries: 3 }));
   const services = await createServices({ root: process.cwd(), state: tempState });
   const data = await services.releaseReadiness.evaluate();
+  const audit = await services.mediaLifecycle.audit();
 
   assert.equal(data.checks.find((c) => c.id === "approved-content").status, "pass");
   assert.equal(data.checks.find((c) => c.id === "required-media").status, "pass");
-  assert.equal(data.checks.find((c) => c.id === "media-lifecycle").status, "pass");
-  // Preview can be ready/attention while Production stays blocked on placeholder origin + manual sign-off
-  assert.notEqual(data.previewReadiness.status, "blocked");
+  // Empty tempState excludes real .atlas/draft.json: clean checkout has 0 orphans ("pass"/"ready"),
+  // while an operator workspace with uncommitted draft-only media deterministically reports "warn"/"attention".
+  const expectedMediaStatus = audit.counts.orphan === 0 ? "pass" : "warn";
+  const expectedPreviewStatus = audit.counts.orphan === 0 ? "ready" : "attention";
+  assert.equal(data.checks.find((c) => c.id === "media-lifecycle").status, expectedMediaStatus);
+  assert.equal(data.previewReadiness.status, expectedPreviewStatus);
   assert.equal(data.productionReadiness.status, "blocked");
   assert.equal(data.checks.find((c) => c.id === "company-sign-off").status, "manual");
 });

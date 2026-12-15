@@ -1,0 +1,10 @@
+# AEGIS THREAT MODEL (INITIAL BASELINE)
+
+| Threat ID | Asset / Surface | Threat Vector | Existing Controls | Priority Questions for AEGIS (`015–017`) |
+| --- | --- | --- | --- | --- |
+| **TM-01** | Loopback Studio HTTP (`studio/server.mjs`) | DNS rebinding / cross-site CSRF from malicious browser tab | `127.0.0.1` bind, HttpOnly cookie, `Origin` check | Verify `Host` header validation, `SameSite` flags, preflight handling, and token brute-force/timing resistance. |
+| **TM-02** | Filesystem & Media (`studio/media*.mjs`, `backup.mjs`) | Path traversal, Windows junction/symlink escape, TOCTOU during quarantine/restore/backup extract | `realpath` checks, `O_NOFOLLOW`, `O_EXCL` locks | Audit all file I/O paths for Windows junction/symlink edge cases and archive zip/tar-slip equivalents in `.atlas` restore. |
+| **TM-03** | Child Processes (`studio/media.mjs`, `commands.mjs`) | Argument/command injection via filenames or config | `execFile` / array args | Confirm zero shell-interpolated calls (`shell: true`) and strict binary/path validation across FFmpeg, Sharp, ImageMagick, Wrangler. |
+| **TM-04** | Markdown / Content Rendering (`src/`, `studio/ui/`) | Stored XSS via `approved.json` / `draft.json` markdown or SVG/HTML injection | `isSafeContentHref`, React escaping | Audit all `dangerouslySetInnerHTML`, SVG rendering, and Studio `innerHTML` / DOM construction (`editor.js`, `components.js`). |
+| **TM-05** | Production Bridge (`production-bridge.mjs`) | Candidate artifact tampering or secret leakage in logs/readiness JSON | `verifyCandidate()` SHA-256, `cleanLog`, `403` live adapter lock | Evaluate cryptographic signing/attestation options and verify zero token/path leakage across error stack traces. |
+| **TM-06** | Public Static Site (`out/`, `_headers`) | Clickjacking, MIME sniffing, unsafe inline scripts, `/downloads/*` abuse | `_headers` CSP, `X-Frame-Options`, `X-Content-Type-Options` | Verify Next.js static export CSP compatibility (inline hydration scripts vs hashes/nonces) without breaking static hosting. |
