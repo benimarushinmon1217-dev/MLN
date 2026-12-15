@@ -1,5 +1,5 @@
 import { getPublicContentSource, getPublicResources } from "./content-source";
-import { publishedBulletins, publishedProducts, publishedServices } from "./publication";
+import { listedPublishedProducts, publishedBulletins, publishedServices } from "./publication";
 import { buildSearchIndex } from "./showroom-search";
 
 export function getPublicSearchIndex() {
@@ -7,7 +7,7 @@ export function getPublicSearchIndex() {
   const about = source.getAboutPage();
   const contact = source.getContactPage();
   return buildSearchIndex({
-    products: publishedProducts(source.getProducts()),
+    products: listedPublishedProducts(source.getProducts()),
     services: publishedServices(source.getServices()),
     bulletins: publishedBulletins(source.getBulletins()),
     resources: getPublicResources(),

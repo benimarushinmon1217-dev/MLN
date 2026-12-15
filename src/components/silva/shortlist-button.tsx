@@ -20,7 +20,7 @@ export function ShortlistButton({ id, title, validIds, showViewLink = false }: {
   </>;
 }
 
-export function ShortlistNavCount() {
-  const count = useSavedShortlistCount();
+export function ShortlistNavCount({ validIds }: { validIds?: string[] }) {
+  const count = useSavedShortlistCount(validIds);
   return count > 0 ? <span aria-hidden="true" className="silva-nav-count">({count})</span> : null;
 }

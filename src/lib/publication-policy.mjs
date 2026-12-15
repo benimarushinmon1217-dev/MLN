@@ -4,6 +4,10 @@ export function publishedProducts(products) {
   return products.filter((product) => !product.isPlaceholder && (product.publication ?? "published") === "published");
 }
 
+export function listedPublishedProducts(products) {
+  return publishedProducts(products).filter((product) => product.showInListings !== false);
+}
+
 export function publishedServices(services) {
   return services.filter((service) => !service.isSample && (service.publication ?? "published") === "published");
 }

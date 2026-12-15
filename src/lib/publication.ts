@@ -1,6 +1,6 @@
 import type { BulletinEntry, Product, PublicationStatus, SeoContent } from "../types/content";
 import { resourceFilePattern } from "./publication-policy.mjs";
-export { publishedBulletins, publishedProducts, publishedServices, resourceFilePattern } from "./publication-policy.mjs";
+export { listedPublishedProducts, publishedBulletins, publishedProducts, publishedServices, resourceFilePattern } from "./publication-policy.mjs";
 
 export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 

@@ -18,13 +18,15 @@ import type { PublicContentSource } from "@/types/content";
 import { getApprovedResources, getSiteContentSettings, isAtlasPreview } from "./atlas-content";
 import { productChoices, specificationFields } from "./product-discovery";
 import {
-  approvedResources, approvedRules, channelHref, isLocalSampleBuild, orderBulletins,
+  approvedResources, approvedRules, channelHref, isLocalSampleBuild, listedPublishedProducts, orderBulletins,
   publishedBulletins, publishedProducts, publishedServices, slugPattern, validDate,
   type PublicResource, type ShowroomPublication,
 } from "./publication";
 
 const publication: ShowroomPublication = { resources: [], channels: [], selectionRules: [], translations: [], ...getSiteContentSettings().silva };
-const productSlugs = new Map(products.map((product) => [product.id, product.slug]));
+const activePublishedProducts = publishedProducts(products);
+const productSlugs = new Map(activePublishedProducts.map((product) => [product.id, product.slug]));
+const publishedProductSlugSet = new Set(activePublishedProducts.map((product) => product.slug));
 
 function withDisplayOrder<T extends { order?: number }>(records: T[]) {
   return [...records].sort((left, right) => (left.order ?? 0) - (right.order ?? 0));
@@ -69,7 +71,9 @@ const localContentSource: PublicContentSource = {
     const records = bulletins.map((entry) => ({
       ...entry,
       publication: entry.publication ?? (!entry.isDemo ? "published" as const : undefined),
-      productIds: entry.productIds?.map((id) => productSlugs.get(id) ?? id),
+      productIds: entry.productIds
+        ?.map((id) => productSlugs.get(id) ?? id)
+        .filter((slug) => publishedProductSlugSet.has(slug)),
     }));
     const available = includeReviewSamples() ? records : publishedBulletins(records);
     return orderBulletins(available);
@@ -104,8 +108,11 @@ export function getPublicResources(): PublicResource[] {
     if (!info?.isFile() || realpathSync(file) !== file || info.size < 1 || info.size > 25 * 1024 * 1024) {
       throw new Error(`Invalid approved resource file: ${record.id}`);
     }
-    const attachedIds = products.filter((product) => product.resourceIds?.includes(record.id)).map((item) => item.slug);
-    const productIds = [...new Set([...attachedIds, ...(record.productIds ?? []).map((id) => productSlugs.get(id) ?? id)])];
+    const attachedIds = activePublishedProducts.filter((product) => product.resourceIds?.includes(record.id)).map((item) => item.slug);
+    const productIds = [...new Set([
+      ...attachedIds,
+      ...(record.productIds ?? []).map((id) => productSlugs.get(id) ?? id).filter((slug) => publishedProductSlugSet.has(slug)),
+    ])];
     resources.push({
       id: record.id, routeSlug: record.slug, kind: "file", publication: "published", filename: basename(record.file),
       title: record.title, description: record.description, category: record.category ?? "Resource", revision: record.revision ?? "",
@@ -127,7 +134,7 @@ export function getVerifiedChannels() {
 }
 
 export function getProductDiscovery() {
-  const choices = productChoices(publishedProducts(products), getPublicResources());
+  const choices = productChoices(listedPublishedProducts(products), getPublicResources());
   return { choices, rules: approvedRules(publication.selectionRules, new Set(choices.map((choice) => choice.id))) };
 }
 

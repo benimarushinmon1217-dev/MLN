@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getProductDiscovery } from "@/lib/content-source";
 import { ShortlistNavCount } from "./shortlist-button";
 
 export type ProductToolsPage = "products" | "detail" | "finder" | "compare" | "shortlist" | "resources";
@@ -11,6 +12,7 @@ const productToolTabs: Array<{ id: Exclude<ProductToolsPage, "products" | "detai
 ];
 
 export function ProductToolsNav({ active }: { active: ProductToolsPage }) {
+  const validIds = getProductDiscovery().choices.map((choice) => choice.id);
   return (
     <nav className="product-tools-tabs" aria-label="Product navigation">
       <Link
@@ -32,7 +34,7 @@ export function ProductToolsNav({ active }: { active: ProductToolsPage }) {
           prefetch={false}
         >
           <span>{tab.label}</span>
-          {tab.id === "shortlist" ? <ShortlistNavCount /> : null}
+          {tab.id === "shortlist" ? <ShortlistNavCount validIds={validIds} /> : null}
         </Link>
       ))}
     </nav>
