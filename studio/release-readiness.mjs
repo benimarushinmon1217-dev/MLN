@@ -267,6 +267,18 @@ export function createReleaseReadiness({
       actionRoute: "#docs",
     });
 
+    if (productionBridge && !bridgeRes.ok && bridgeRes.error) {
+      checks.push({
+        id: "production-bridge",
+        category: "Recovery",
+        scope: "both",
+        status: "block",
+        title: "Production bridge state ledger integrity",
+        explanation: bridgeRes.error.message,
+        actionRoute: "#publishing",
+      });
+    }
+
     const previewReadiness = summarizeScope(checks, ["preview", "both"]);
     const productionReadiness = summarizeScope(checks, ["production", "both"]);
 
