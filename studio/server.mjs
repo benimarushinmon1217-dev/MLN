@@ -19,7 +19,7 @@ import { createReleaseReadiness } from "./release-readiness.mjs";
 import { createSchedules } from "./schedules.mjs";
 import { createSync } from "./sync.mjs";
 import { commands } from "./commands.mjs";
-import { boundHost, hasCookie, listen, serveFile } from "./static.mjs";
+import { boundHost, hasCookie, listen, safeEqual, serveFile } from "./static.mjs";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const frontend = fileURLToPath(new URL("./ui/", import.meta.url));
@@ -134,7 +134,7 @@ export async function startStudio({ port = 0, ...options } = {}) {
       if (url.origin !== origin) return send(response, 403, { error: "Invalid Studio request origin." });
       const route = url.pathname;
       if (route === "/open" && request.method === "GET") {
-        if (used || expires < Date.now() || url.searchParams.get("grant") !== grant) throw new AtlasError("Launch Studio again to open a fresh session.", 401);
+        if (used || expires < Date.now() || !safeEqual(url.searchParams.get("grant"), grant)) throw new AtlasError("Launch Studio again to open a fresh session.", 401);
         used = true;
         return response.writeHead(303, { Location: "/", "Set-Cookie": `${cookie}=${session}; HttpOnly; SameSite=Strict; Path=/` }).end();
       }
@@ -212,7 +212,11 @@ export async function startStudio({ port = 0, ...options } = {}) {
         }
         return send(response, 404, { error: "That Studio address is unavailable." });
       }
-      if (request.method !== "POST" || request.headers.origin !== origin) {
+      if (
+        request.method !== "POST" ||
+        request.headers.origin !== origin ||
+        request.headers["sec-fetch-site"] === "cross-site"
+      ) {
         throw new AtlasError("Studio mutations require the active Studio page.", 403);
       }
       const input = await body(request, route === "/api/media" ? 35_000_000 : 4_500_000);
