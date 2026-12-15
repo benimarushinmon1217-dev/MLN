@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ShortlistNavCount } from "./shortlist-button";
 
-export type ProductToolsPage = "products" | "finder" | "compare" | "shortlist" | "resources";
+export type ProductToolsPage = "products" | "detail" | "finder" | "compare" | "shortlist" | "resources";
 
-const productToolTabs: Array<{ id: Exclude<ProductToolsPage, "products">; href: string; label: string }> = [
+const productToolTabs: Array<{ id: Exclude<ProductToolsPage, "products" | "detail">; href: string; label: string }> = [
   { id: "finder", href: "/products/finder/", label: "Product finder" },
   { id: "compare", href: "/products/compare/", label: "Compare products" },
   { id: "shortlist", href: "/products/shortlist/", label: "Your shortlist" },
@@ -30,7 +31,8 @@ export function ProductToolsNav({ active }: { active: ProductToolsPage }) {
           aria-current={active === tab.id ? "page" : undefined}
           prefetch={false}
         >
-          {tab.label}
+          <span>{tab.label}</span>
+          {tab.id === "shortlist" ? <ShortlistNavCount /> : null}
         </Link>
       ))}
     </nav>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button-link";
 import { ApprovedBody } from "@/components/content/approved-body";
@@ -80,6 +81,9 @@ export default async function BulletinDetailPage({ params }: BulletinDetailPageP
       />
       <Section className="content-page-section" kinetic={{ variant: "editorial", intensity: "low", density: "sparse", placement: "left" }}>
         <Container className="bulletin-detail">
+          <div className="silva-actions bulletin-detail__back">
+            <Link href="/bulletin/" prefetch={false}>← Back to Bulletin Board</Link>
+          </div>
           {entry.isDemo ? (
             <div className="products-page__notice">
               SAMPLE / DEMO ENTRY — This is not a real MLN public announcement or event.
