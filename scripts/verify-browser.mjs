@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 import axe from "axe-core";
 import { exportDirectory, serveStatic } from "./serve-static.mjs";
 import { verifyHeroGeometry, verifyVideoFeed } from "./verify-hero-video.mjs";
+import approved from "../src/content/approved.json" with { type: "json" };
 
 const evidence = resolve(process.env.MLN_BROWSER_EVIDENCE_DIR ?? ".atlas/foundation/browser");
 await mkdir(evidence, { recursive: true });
@@ -248,8 +249,17 @@ const interactions = async (browser) => {
     const url = new URL(await link.getAttribute("href"));
     assert.ok(url.hostname && !url.username && !url.password, "external contact link uses a credential-free HTTPS URL");
   }
+  const capacitorBanksPublished = approved.products.some(
+    (p) => p.slug === "capacitor-banks-power-factor-correction" && p.publication !== "private",
+  );
   const retiredProduct = await page.request.get(site.origin + "/products/capacitor-banks-power-factor-correction/");
-  assert.equal(retiredProduct.status(), 404, "retired capacitor-banks route is absent from static export");
+  assert.equal(
+    retiredProduct.status(),
+    capacitorBanksPublished ? 200 : 404,
+    capacitorBanksPublished
+      ? "committed capacitor-banks route is served from static export"
+      : "retired capacitor-banks route is absent from static export",
+  );
   await open(page, "/missing-browser-page/", 404);
   await page.getByRole("link", { name: "Return to homepage" }).click();
   await page.waitForURL(site.origin + "/");
