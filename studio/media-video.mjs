@@ -58,7 +58,7 @@ export function inspectMovie(bytes) {
 
 function ffmpeg(args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.env.ATLAS_FFMPEG || 'ffmpeg', args, {
+    const child = spawn(process.env.ATLAS_FFMPEG || process.env.ATLAS_TEST_FFMPEG || 'ffmpeg', args, {
       shell: false, windowsHide: true, stdio: 'ignore', timeout: 180_000,
     });
     child.once('error', (error) => {

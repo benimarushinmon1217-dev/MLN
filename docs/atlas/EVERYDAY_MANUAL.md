@@ -4,7 +4,7 @@ Use this guide when you need to change the public showroom's content. Studio run
 
 ## Open Studio
 
-1. Open PowerShell in `D:\Ramoel\PORTFOLIO\MLN` and run `npm run studio`, or use **Launch Content Studio.cmd**.
+1. Double-click **Launch Content Studio.cmd** inside your MLN installation folder, or open PowerShell in that folder and run `npm run studio`.
 2. Keep that terminal open while working. Studio opens a local `127.0.0.1` address. The port can change each time.
 3. On another day, launch Studio again. `npm ci` and `npm run studio:setup` are setup steps, not daily steps.
 4. Before closing the terminal, wait for **Saved locally** below the editor. **Save draft** gives you an explicit save when you want one.
@@ -61,7 +61,7 @@ Use this guide when you need to change the public showroom's content. Studio run
 
 ## Situation: add a downloadable file
 
-1. Upload an approved PDF or other accepted file through **Content → Images & files**. Studio accepts JPG, PNG, WebP, AVIF, MP4, and PDF files under 25 MiB.
+1. Upload an approved PDF or other accepted file through **Content → Images & files**. Studio accepts JPEG, PNG, WebP, MP4, and PDF files under 25 MiB.
 2. Copy its media path. Open **Content → Downloads**, create a resource record, and enter its title, description, unique page address, and file path. Link it to related products if appropriate.
 3. Preview the Downloads page and open the file. Confirm that the version, company claims, and document itself are approved. Mark the resource **Ready for review**.
 

@@ -123,9 +123,34 @@ async function includeFile(entries, root, source, prefix) {
   entries.push({ name: `${prefix}/${source}`, source: filename, inspect: prefix === "workspace" });
 }
 
+async function walkWorkspaceFiles(root, state, parts = [], paths = []) {
+  const folder = path.join(root, ...parts);
+  await directory(folder);
+  for (const item of await readdir(folder, { withFileTypes: true })) {
+    const source = [...parts, item.name].join("/");
+    const fullPath = path.join(root, ...parts, item.name);
+    if (!allowed(source) || inside(state, fullPath)) continue;
+    if (item.isSymbolicLink()) {
+      throw new Error(`A selected source entry is not a regular local file: ${source}.`);
+    }
+    if (item.isDirectory()) {
+      await walkWorkspaceFiles(root, state, [...parts, item.name], paths);
+    } else if (item.isFile()) {
+      paths.push(source);
+    }
+  }
+  return paths;
+}
+
 async function sourceFiles(root, state, entries) {
-  const { stdout } = await git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
-  const paths = [...new Set(stdout.split("\0").filter(Boolean))].sort();
+  let paths;
+  try {
+    const { stdout } = await git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+    paths = [...new Set(stdout.split("\0").filter(Boolean))].sort();
+  } catch (error) {
+    if (error.code !== 128 && error.code !== "ENOENT") throw error;
+    paths = (await walkWorkspaceFiles(root, state)).sort();
+  }
   for (const source of paths) {
     if (!allowed(source) || inside(state, path.join(root, ...source.split("/")))) continue;
     await includeFile(entries, root, source, "workspace");
