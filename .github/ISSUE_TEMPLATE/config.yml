@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: MLN Command Center Governance
+    url: https://github.com/benimarushinmon1217-dev/MLN/blob/main/docs/command-center/README.md
+    about: Review authoritative roadmap, release gates, and acceptance criteria before opening work.

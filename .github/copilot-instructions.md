@@ -36,3 +36,4 @@ This file aligns GitHub Copilot and other repository agents with [AGENTS.md](../
 - Run `npm run lint`, `npm run typecheck`, `npm test` (with `ATLAS_TEST_FFMPEG` set when testing FFmpeg transcodes), `npm run build:preview`, `npm run inspect:export -- --preview`, `npm run verify:http`, and `npm run verify:browser`.
 - Use `npm run build:preview` for local previews; use `npm run build:release` only with the owner-approved HTTPS `.com` origin in `NEXT_PUBLIC_SITE_URL`.
 - Remote pushes, DNS changes, Cloudflare Pages setup, official content publication, and production deployment require explicit owner authorization separate from technical verification.
+- Follow the 12-step GitHub engineering workflow in `AGENTS.md` and `CONTRIBUTING.md` (isolated worktrees from `origin/main`, tracking issues, atomic commits, pre-PR confidentiality screening, owner-authorized merges, and contribution metric reporting) integrated with `docs/command-center/`.

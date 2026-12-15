@@ -1,0 +1,48 @@
+name: Engineering Mission
+description: Track a scoped MLN engineering mission, hardening task, or infrastructure change.
+title: "[MISSION]: "
+labels: ["infrastructure"]
+body:
+  - type: dropdown
+    id: command_center
+    attributes:
+      label: Command Center
+      options:
+        - MAIN COMMAND CENTER
+        - AEGIS (015-017)
+        - SENTINEL (018-020)
+        - POLARIS (021-023)
+    validations:
+      required: true
+  - type: input
+    id: mission_id
+    attributes:
+      label: Mission / Task ID
+      placeholder: e.g. INFRA-GITHUB-001 or MISSION-015
+    validations:
+      required: true
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective & Scope
+      description: Summarize deliverables and affected subsystems.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Reference docs/command-center/ACCEPTANCE_CRITERIA.md and RELEASE_GATES.md.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safeguards
+    attributes:
+      label: Governance & Safety Invariants
+      options:
+        - label: Uses an isolated worktree branched from origin/main (preserves local operator workspace).
+          required: true
+        - label: Respects ATLAS Development Freeze Policy and Pre-Launch Holding Mode.
+          required: true
+        - label: Contains zero owner-pending content, private .atlas/ state, or credentials.
+          required: true
