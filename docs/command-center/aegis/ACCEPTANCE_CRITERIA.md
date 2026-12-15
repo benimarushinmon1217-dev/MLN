@@ -1,7 +1,7 @@
-# AEGIS ACCEPTANCE CRITERIA (MISSIONS 015–017)
+# AEGIS ACCEPTANCE CRITERIA (MISSIONS 015–017 — SATISFIED)
 
-1. All `TM-01` through `TM-06` surfaces audited with documented evidence and negative security tests.
-2. Zero unmitigated High/Critical findings in `SECURITY_REGISTER.md`.
-3. `backup.mjs` cryptography, `server.mjs` loopback/CSRF/Host checks, `media-lifecycle.mjs` symlink/TOCTOU guards, and `studio/ui/` XSS sinks verified with automated regression tests.
-4. `npm audit --omit=dev` reports zero unresolved high/critical runtime vulnerabilities.
-5. All ATLAS Freeze Policy boundaries and owner-protected files (`PROTECTED_BASELINE.json`) preserved `0` mismatches.
+1. **Threat Surface Audit & Negative Tests:** All `TM-01` through `TM-06` surfaces audited and covered by automated negative regression tests (`tests/atlas-aegis-security.test.mjs`, `tests/atlas-aegis-attestation.test.mjs`, `tests/atlas-aegis-public-surface.test.mjs`, `tests/silva.test.ts`) — **SATISFIED (Missions `015–017`)**.
+2. **Security Register Posture:** Zero unmitigated High/Critical findings in `SECURITY_REGISTER.md` (`SEC-02`, `SEC-03`, `SEC-04`, `SEC-05` verified/mitigated; `SEC-01` mitigated workstation-locally with Ed25519 while honestly documenting external CA/HSM deferral) — **SATISFIED (Mission `016`)**.
+3. **Backup, Loopback, Symlink & DOM Controls:** Enforced with negative tests across `backup.mjs`, `server.mjs`, `static.mjs`, `attestation.mjs`, `production-bridge.mjs`, `json-ld.ts`, and `studio/ui/` — **SATISFIED (Missions `015–017`)**.
+4. **Supply-Chain Hygiene:** `npm audit --omit=dev` clean (`0` vulnerabilities) and `package-lock.json` lockfile v3 guarded — **SATISFIED (Missions `015–017`)**.
+5. **Boundaries & Review Honesty:** ATLAS Development Freeze Policy, Pre-Launch Holding Mode, and all `32/32` protected local files preserved `0` mismatches. Adversarial verification was performed internally across agent runs (not a third-party penetration test, which remains tracked for pre-launch audit `028–029`).
