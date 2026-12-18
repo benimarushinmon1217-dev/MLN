@@ -3,6 +3,7 @@ import type { SeoContent } from "@/types/content";
 import { getSiteContentSettings } from "./atlas-content";
 import { resolveSiteBuild } from "./site-build.mjs";
 import { socialCardFile } from "./social-card";
+import { toTitleCase } from "./typography";
 
 const settings = getSiteContentSettings();
 const { defaultDescription, siteName } = settings;
@@ -39,7 +40,7 @@ export function createPageMetadata({
   const canonicalPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
   const canonicalUrl = siteUrl ? new URL(canonicalPath, siteUrl).toString() : undefined;
   const overrides = seo ?? settings.pageSeo?.[canonicalPath];
-  const pageTitle = overrides?.title ?? title;
+  const pageTitle = overrides?.title ?? toTitleCase(title);
   const pageDescription = overrides?.description ?? (description || defaultDescription);
   const image = overrides?.image ?? settings.socialImage;
   const generated = socialCardFile(canonicalPath) ?? "company.png";

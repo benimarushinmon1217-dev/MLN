@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/videos/*.mp4"],
+  "exclude": []
+}

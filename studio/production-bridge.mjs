@@ -441,8 +441,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       }
     }
 
-    const attestation = await verifyAttestation({ prodDir, candDir, manifest });
-    const attestationFailed = attestation.present && !attestation.verified;
+    const attestation = await verifyAttestation({ prodDir, candDir, manifest, requireAttestation: true });
+    const attestationFailed = !attestation.verified;
     const tampered =
       missingFiles.length > 0 ||
       extraFiles.length > 0 ||

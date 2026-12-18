@@ -4,6 +4,7 @@ import { toTitleCase } from "../src/lib/typography.js";
 
 test("toTitleCase formats headings consistently while preserving minor words, acronyms, brands, and units", () => {
   assert.equal(toTitleCase("Our management team"), "Our Management Team");
+  assert.equal(toTitleCase("Company updates"), "Company Updates");
   assert.equal(toTitleCase("Sustainability and efficiency"), "Sustainability and Efficiency");
   assert.equal(toTitleCase("All products"), "All Products");
   assert.equal(toTitleCase("Product finder"), "Product Finder");
