@@ -18,7 +18,7 @@ try {
     ["./finalize-static-export.mjs", "--source-only"],
     ["../node_modules/next/dist/bin/next", "build"],
     ["./finalize-static-export.mjs"],
-    ["./check-static-export.mjs"],
+    ["./check-static-export.mjs", `--${mode}`],
   ]) {
     const result = spawnSync(process.execPath, [fileURLToPath(new URL(file, import.meta.url)), ...args], {
       env,
