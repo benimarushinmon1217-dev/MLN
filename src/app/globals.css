@@ -3068,7 +3068,7 @@ body {
 .site-footer__name { font-size: clamp(1.5rem, 2.5vw, 2.5rem); letter-spacing: -0.055em; }
 .site-footer__tagline { font-family: var(--apex-mono); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; }
 .site-footer__address { max-width: 30rem; }
-.site-footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: initial; align-content: start; gap: 0.25rem 1.2rem; }
+.site-footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: initial; align-content: start; gap: 0.25rem 1.2rem; background-color: var(--apex-night); }
 .site-footer__nav-link { padding-block: 0.5rem; border-bottom: 1px solid var(--apex-night-line); font-family: var(--font-display); font-size: 1rem; }
 .site-footer__bottom { margin-top: clamp(2rem, 5vw, 4.5rem); border-top-color: var(--apex-night-line); font-family: var(--apex-mono); letter-spacing: 0.08em; text-transform: uppercase; }
 

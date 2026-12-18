@@ -516,6 +516,13 @@ try {
           width: document.documentElement.scrollWidth,
         }));
         const geometryCount = await page.locator("#main-content [data-kinetic-host]").count();
+        const tabVisible = await page.locator('.product-tools-tabs [aria-current="page"]').evaluateAll((tabs) =>
+          tabs.every((tab) => {
+            const active = tab.getBoundingClientRect();
+            const nav = tab.closest(".product-tools-tabs").getBoundingClientRect();
+            return active.left >= nav.left && active.right <= nav.right;
+          }));
+        if (!tabVisible) problems.push(`Active product tab is clipped: ${width}/${theme} ${route}`);
         report.layouts.push({ requestedWidth: width, route, geometryCount, ...metrics });
         if (metrics.theme !== theme || metrics.h1 !== 1 || metrics.width > width) {
           problems.push(`Layout ${width}/${theme} ${route}: ${JSON.stringify(metrics)}`);
@@ -528,6 +535,14 @@ try {
           }
         }
         if ([390, 1440].includes(width)) {
+          if (width === 390 && route === "/") {
+            await page.evaluate(axe.source);
+            const initial = await page.evaluate(async () => globalThis.axe.run({
+              runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"],
+            }));
+            report.scans.push({ route, width, theme, initial: true,
+              violations: initial.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target }) => ({ target })) })) });
+          }
           // Reading the tool as an evaluation expression avoids creating a page script under test.
           // Activate content-visibility sections before full-page accessibility analysis.
           await activateDeferredSections(page);
