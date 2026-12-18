@@ -8,6 +8,8 @@ Run `npm run build:staging` in a clean, authorized checkout. This creates a noin
 
 The command writes `out/` locally and performs no upload. Review the generated artifact and obtain owner authorization before any staging deployment. Preserve the current deployment and rollback references.
 
+Staging also requires the content file and every exported source asset to match Git HEAD. Dirty operator content and untracked owner assets remain available for local preview. Prepare staging in a clean engineering checkout and obtain company approval separately. A failed build may leave an older `out/` in place, so use only a successful build.
+
 The three review entries concern the VoltShield product line, the SEC certificate and the corporate office. Their detail routes and text are excluded from the staging export. The VoltShield bulletin image and certificate image are excluded as well. The office image remains because the homepage and fixed asset inventory use it. Owner content stays intact.
 
 ## Video range acceptance
