@@ -19,7 +19,7 @@
 | **021–023** | Product Refinement & CX Polish | **POLARIS** | IA/journey fixes, dark-panel inquiry contrast, `44px` touch targets, `7.5` compat stress suite, `TD-03` Studio a11y matrix | **COMPLETED (VERIFIED LOCALLY)** |
 | **024–025** | Performance & Compatibility (**VELOCITY**) | **MAIN / Cross-Command** | Root-cause tracing, layout batching, trailing-slash compression, media/search opts, 5-engine matrix, Range/faststart checks, deterministic budgets | **COMPLETED (`1a48e33`)** |
 | **026–027** | Operational Sustainability & Knowledge Transfer (**LEGACY**) | **MAIN COMMAND CENTER** | Workstation portability (`LEG-026-01`–`05`), non-Git backups, clean-room & DR drills (`55.84s` RTO), key custody, 18-doc ops package, 19 runbooks, simulated operator & quarantine SOP drills | **COMPLETED (VERIFIED LOCALLY)** |
-| **028–029** | Independent Engineering Audit | MAIN / External Review | End-to-end adversarial audit challenging prior security, resilience, performance, portability, and content-boundary conclusions | **NEXT (STANDBY — NOT ACTIVATED)** |
+| **028–029** | Independent Engineering Audit | MAIN / External Review | End-to-end adversarial audit challenging prior security, resilience, performance, portability, and content-boundary conclusions | **BLOCKED (EXTERNAL ACCEPTANCE)** |
 | **030** | Release Candidate Consolidation | MAIN COMMAND CENTER | Final pre-activation engineering RC lock awaiting owner company-content & domain sign-off | **STANDBY** |
 | **Future** | External Staging & Public Launch | Separately Authorized | Company Cloudflare account setup, domain registration, `mln-staging` edge test, `build:release`, DNS cutover | **DEFERRED BY AUTHORIZATION** |
 
