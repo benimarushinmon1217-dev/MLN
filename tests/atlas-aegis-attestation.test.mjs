@@ -227,6 +227,12 @@ test("AEGIS SEC-01: rejects manifest tamper, signature tamper, cross-candidate r
   assert.equal(res.attestation.present, false);
   assert.equal(res.attestation.verified, false);
   assert.equal(res.attestation.status, "unsigned");
+  assert.equal(res.valid, false);
+  assert.equal(res.attestationFailed, true);
+  await assert.rejects(
+    () => bridge.simulateDeploy({ candidateId: candA.candidateId, scenario: "success", confirmation: "SIMULATE DEPLOY" }),
+    /failed integrity verification/i,
+  );
   const strictRes = await verifyAttestation({
     prodDir,
     candDir: candDirA,
