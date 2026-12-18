@@ -24,3 +24,5 @@ Sampled live HTML and the search index matched the recorded candidate. This does
 No hosted deployment, production change, DNS change or access-policy change was performed. Production publishing remains disabled. Local tests used synthetic mutations and recovery state. A review of company content and hosting is required before release decisions.
 
 The [assurance follow-up](mission-028-029-followup.md) records the sample-free staging export and range acceptance checks. Live acceptance remains blocked.
+
+Follow-up implementation `70b95b95d0d6749ee9b8b9dd2ca89380efb186bd` is tracked in [issue #48](https://github.com/benimarushinmon1217-dev/MLN/issues/48) and [PR #49](https://github.com/benimarushinmon1217-dev/MLN/pull/49). The clean-checkout release and staging builds passed. Hosted acceptance and merge authorization remain outstanding.
