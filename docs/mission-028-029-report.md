@@ -4,7 +4,7 @@
 
 ## Scope and revision
 
-The audit began from `5079397961138de1fa0dd7d4086202d6096af711` in an isolated worktree. The operator workspace and owner content were preserved. The engineering fixes require review before integration.
+The audit began from `5079397961138de1fa0dd7d4086202d6096af711` in an isolated worktree. The operator workspace and owner content were preserved. The engineering fixes require review before integration. [PR #49](https://github.com/benimarushinmon1217-dev/MLN/pull/49) contains the fixes in `c15cb98`, `88c7bf4` and `d088525`.
 
 ## Verified locally
 
