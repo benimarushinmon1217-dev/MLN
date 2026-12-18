@@ -22,3 +22,5 @@ Sampled live HTML and the search index matched the recorded candidate. This does
 ## Boundaries
 
 No hosted deployment, production change, DNS change or access-policy change was performed. Production publishing remains disabled. Local tests used synthetic mutations and recovery state. A review of company content and hosting is required before release decisions.
+
+The [assurance follow-up](mission-028-029-followup.md) records the sample-free staging export and range acceptance checks. Live acceptance remains blocked.
