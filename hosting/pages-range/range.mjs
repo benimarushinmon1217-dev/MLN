@@ -18,8 +18,7 @@ function matchesValidator(value, headers) {
   if (!value) return true;
   if (value.startsWith('"')) return value === headers.get("etag");
   if (value.startsWith("W/")) return false;
-  const date = Date.parse(value), modified = Date.parse(headers.get("last-modified") ?? "");
-  return Number.isFinite(date) && Number.isFinite(modified) && modified <= date;
+  return Number.isFinite(Date.parse(value)) && value === headers.get("last-modified");
 }
 
 function sliceBody(body, start, length) {

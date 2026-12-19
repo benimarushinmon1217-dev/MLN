@@ -57,6 +57,10 @@ test("Pages ranges use the verified size when the asset binding omits Content-Le
   assert.equal((await handleVideoRange(request("bytes=0-1"), { fetch: async () => new Response(null) })).status, 502);
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": '"old"' }), binding())).status, 200);
   assert.equal((await handleVideoRange(request("bytes=0-1,4-5"), binding())).status, 200);
+  const dated = binding({ "last-modified": "Sat, 19 Dec 2026 00:00:00 GMT" });
+  assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": "Sat, 19 Dec 2026 00:00:00 GMT" }), dated)).status, 206);
+  assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": "Sun, 20 Dec 2026 00:00:00 GMT" }), dated)).status, 200);
+  assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": 'W/"v1"' }), binding())).status, 200);
 });
 
 test("Pages ranges preserve asset bytes, streaming failures and request boundaries", async () => {
