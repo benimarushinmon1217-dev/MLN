@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { handleVideoRange, parseByteRange } from "../hosting/pages-range/range.mjs";
+import { handleVideoRange as handleRange, parseByteRange } from "../hosting/pages-range/range.mjs";
+import { videoManifest } from "../hosting/pages-range/video-manifest.mjs";
+import { createHash } from "node:crypto";
 import { assertNoReviewSamples } from "../scripts/check-staging-samples.mjs";
 import { checkRangeResponse } from "../scripts/verify-staging-range.mjs";
 
 const bytes = Uint8Array.from({ length: 100 }, (_, i) => i);
+const handleVideoRange = (request, assets) => handleRange(request, assets, undefined, { "/videos/test.mp4": { bytes: 100 } });
 function asset(status = 200) {
   return { async fetch(request) {
     assert.equal(request.headers.get("range"), null);
@@ -36,6 +39,55 @@ test("optional Pages handler returns exact partial bytes and unsatisfiable respo
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": '"old"' }), asset())).status, 200);
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": '"v1"' }), asset())).status, 206);
   assert.equal((await handleVideoRange(request("bytes=0-1"), asset(404))).status, 404);
+});
+
+test("Pages ranges use the verified size when the asset binding omits Content-Length", async () => {
+  const binding = (headers = {}) => ({ fetch: async () => new Response(bytes, { headers: { etag: '"v1"', ...headers } }) });
+  for (const [range, start, end] of [["bytes=0-2", 0, 2], ["bytes=40-44", 40, 44], ["bytes=95-", 95, 99], ["bytes=-4", 96, 99]]) {
+    const response = await handleVideoRange(request(range), binding());
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get("content-range"), `bytes ${start}-${end}/100`);
+    assert.equal(response.headers.get("content-length"), String(end - start + 1));
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes.slice(start, end + 1));
+  }
+  assert.equal((await handleVideoRange(request("bytes=100-"), binding())).status, 416);
+  for (const headers of [{ "content-length": "99" }, { "content-length": "invalid" }, { "content-encoding": "gzip" }]) {
+    assert.equal((await handleVideoRange(request("bytes=0-1"), binding(headers))).status, 502);
+  }
+  assert.equal((await handleVideoRange(request("bytes=0-1"), { fetch: async () => new Response(null) })).status, 502);
+  assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": '"old"' }), binding())).status, 200);
+  assert.equal((await handleVideoRange(request("bytes=0-1,4-5"), binding())).status, 200);
+});
+
+test("Pages ranges preserve asset bytes, streaming failures and request boundaries", async () => {
+  for (const [url, entry] of Object.entries(videoManifest)) {
+    const data = readFileSync(new URL(`../public${url}`, import.meta.url));
+    assert.equal(data.length, entry.bytes);
+    assert.equal(createHash("sha256").update(data).digest("hex"), entry.sha256);
+    const binding = { fetch: async () => new Response(data, { headers: { "content-type": "video/mp4", "cache-control": "public, max-age=60" } }) };
+    const middle = Math.floor(data.length / 2);
+    await Promise.all([[0, 31], [middle, middle + 31], [data.length - 32, data.length - 1]].map(async ([start, end]) => {
+      const response = await handleRange(new Request(`https://example.invalid${url}`, { headers: { range: `bytes=${start}-${end}` } }), binding);
+      assert.equal(response.status, 206);
+      assert.equal(response.headers.get("content-range"), `bytes ${start}-${end}/${data.length}`);
+      assert.equal(response.headers.get("cache-control"), "public, max-age=60");
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), data.subarray(start, end + 1));
+    }));
+  }
+  const truncated = await handleVideoRange(request("bytes=90-99"), { fetch: async () => new Response(bytes.slice(0, 50)) });
+  await assert.rejects(truncated.arrayBuffer(), /ended before/);
+  const seen = [];
+  const passthrough = { fetch: async (req) => { seen.push(req); return new Response(null, { status: 404 }); } };
+  for (const req of [new Request("https://example.invalid/private.mp4", { headers: { range: "bytes=0-1" } }),
+    new Request("https://example.invalid/videos/test.mp4", { method: "HEAD" }), new Request("https://example.invalid/videos/test.mp4")]) {
+    assert.equal((await handleVideoRange(req, passthrough)).status, 404);
+    assert.equal(seen.at(-1), req);
+  }
+  let cancelled = false;
+  const stream = new ReadableStream({ pull(c) { c.enqueue(bytes.slice(0, 10)); }, cancel() { cancelled = true; } });
+  const response = await handleVideoRange(request("bytes=0-1"), { fetch: async () => new Response(stream) });
+  assert.equal((await response.arrayBuffer()).byteLength, 2);
+  assert.equal(cancelled, true);
 });
 
 test("range acceptance rejects full responses and malformed partial responses", async () => {

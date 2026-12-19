@@ -1,3 +1,5 @@
+import { videoManifest } from "./video-manifest.mjs";
+
 const maxAssetBytes = 25 * 1024 * 1024;
 
 export function parseByteRange(value, size) {
@@ -44,10 +46,10 @@ function sliceBody(body, start, length) {
   });
 }
 
-export async function handleVideoRange(request, assets, waitUntil = () => {}) {
+export async function handleVideoRange(request, assets, waitUntil = () => {}, manifest = videoManifest) {
   const path = new URL(request.url).pathname;
   const range = request.headers.get("range");
-  if (request.method !== "GET" || !range || !/^\/videos\/[a-z0-9][a-z0-9.-]*\.mp4$/i.test(path)) return assets.fetch(request);
+  if (request.method !== "GET" || !range || !Object.hasOwn(manifest, path)) return assets.fetch(request);
 
   const headers = new Headers(request.headers);
   headers.delete("range");
@@ -55,9 +57,12 @@ export async function handleVideoRange(request, assets, waitUntil = () => {}) {
   headers.set("accept-encoding", "identity");
   const full = await assets.fetch(new Request(request, { headers, redirect: "manual" }));
   if (full.status !== 200 || !matchesValidator(request.headers.get("if-range"), full.headers)) return full;
-  const size = Number(full.headers.get("content-length"));
+  const declared = full.headers.get("content-length");
+  const size = manifest[path].bytes;
   const encoding = full.headers.get("content-encoding");
-  if (!full.body || !Number.isSafeInteger(size) || size < 1 || size > maxAssetBytes || (encoding && encoding !== "identity")) {
+  if (!full.body || !Number.isSafeInteger(size) || size < 1 || size > maxAssetBytes ||
+      (declared !== null && (!/^\d+$/.test(declared) || Number(declared) !== size)) ||
+      (encoding && encoding.toLowerCase() !== "identity")) {
     await full.body?.cancel();
     return new Response("Static video metadata unavailable.", { status: 502 });
   }
