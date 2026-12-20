@@ -1,5 +1,7 @@
 # 06 — Morning handover
 
+Final verification and the current candidate are recorded in [08 — Morning handover](08-morning-handover.md). This earlier checkpoint is retained for history.
+
 Status — Local operational rehearsal complete. Hosted publishing remains disabled and unverified.
 
 ## Verified
