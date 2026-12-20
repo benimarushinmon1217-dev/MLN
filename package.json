@@ -26,6 +26,7 @@
     "verify:budgets": "node scripts/check-performance-budgets.mjs",
     "verify:http": "node scripts/smoke-release.mjs",
     "verify:staging-range": "node scripts/verify-staging-range.mjs",
+    "verify:marketing": "node scripts/verify-studio-marketing.mjs",
     "verify:hero-video": "node scripts/verify-hero-video.mjs",
     "verify:browser": "node scripts/verify-browser.mjs && node scripts/verify-customer-journeys.mjs",
     "verify:studio-browser": "node scripts/verify-studio-browser.mjs",

@@ -1,5 +1,7 @@
 # 10 — Public showroom accessibility and customer journeys
 
+Next checkpoint: [11 — Studio marketing exports](11-marketing-verification.md).
+
 Verified locally on 2026-12-20 UTC in the isolated operations worktree, branch `codex/overnight-operational-readiness`. No push, merge, deployment or hosted changes were made. Mission 030 and PR #53 remain untouched.
 
 ## Findings and changes
