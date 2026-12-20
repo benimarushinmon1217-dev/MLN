@@ -88,3 +88,27 @@ test("private drafts stay out of the approved projection and mismatched bases st
     drafts: { get: async () => workspace }, config: { read: async () => ({ releaseRef: "HEAD" }) } });
   await assert.rejects(() => publishing.prepare(), /approved source differs/);
 });
+test("release approval rejects a changed staged tree without promoting it", async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mln-studio-review-"));
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const state = path.join(dir, "private");
+  const id = "3333333333333333";
+  const release = path.join(state, "releases", id);
+  const work = path.join(release, "work");
+  await mkdir(work, { recursive: true });
+  await git(work, ["init", "--quiet", "--initial-branch=main"]);
+  await saveJson(path.join(work, "content.json"), { title: "Approved" });
+  await git(work, ["add", "content.json"]);
+  await git(work, [...identity, "commit", "--quiet", "-m", "Fixture base"]);
+  const base = (await git(work, ["rev-parse", "HEAD"])).stdout.trim();
+  const tree = (await git(work, ["write-tree"])).stdout.trim();
+  const workspace = { baseDigest: digest("fixture base") };
+  await saveJson(path.join(release, "private.json"), { workspace, candidate: {} });
+  await saveJson(path.join(release, "review.json"), { id, state: "ready", base, tree });
+  await saveJson(path.join(work, "content.json"), { title: "Unauthorized edit" });
+  await git(work, ["add", "content.json"]);
+  const publishing = createPublishing({ root: work, state, drafts: { get: async () => workspace } });
+  await assert.rejects(() => publishing.approve({ id, confirmation: `PUBLISH ${id}` }), /staged Git tree changed/);
+  assert.equal((await publishing.readReview(id)).state, "ready");
+  assert.equal((await git(work, ["rev-parse", "HEAD"])).stdout.trim(), base);
+});

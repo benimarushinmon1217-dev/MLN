@@ -37,7 +37,7 @@ export const ALLOWED_TRANSITIONS = Object.freeze({
   [RELEASE_STATES.AWAITING_AUTHORIZATION]: new Set([RELEASE_STATES.DEPLOYING, RELEASE_STATES.FAILED, RELEASE_STATES.CANDIDATE_VERIFIED]),
   [RELEASE_STATES.DEPLOYING]: new Set([RELEASE_STATES.VERIFYING_REMOTE, RELEASE_STATES.FAILED, RELEASE_STATES.REMOTE_STATE_UNKNOWN]),
   [RELEASE_STATES.VERIFYING_REMOTE]: new Set([RELEASE_STATES.DEPLOYED, RELEASE_STATES.FAILED, RELEASE_STATES.REMOTE_STATE_UNKNOWN]),
-  [RELEASE_STATES.DEPLOYED]: new Set([RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.ROLLED_BACK, RELEASE_STATES.DEPLOYING, RELEASE_STATES.AWAITING_AUTHORIZATION]),
+  [RELEASE_STATES.DEPLOYED]: new Set([RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.ROLLED_BACK, RELEASE_STATES.DEPLOYING, RELEASE_STATES.AWAITING_AUTHORIZATION, RELEASE_STATES.FAILED]),
   [RELEASE_STATES.FAILED]: new Set([RELEASE_STATES.LOCAL_READY, RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.CANDIDATE_VERIFIED, RELEASE_STATES.AWAITING_AUTHORIZATION]),
   [RELEASE_STATES.REMOTE_STATE_UNKNOWN]: new Set([RELEASE_STATES.DEPLOYED, RELEASE_STATES.FAILED, RELEASE_STATES.ROLLED_BACK, RELEASE_STATES.CANDIDATE_PREPARED]),
   [RELEASE_STATES.ROLLED_BACK]: new Set([RELEASE_STATES.CANDIDATE_PREPARED, RELEASE_STATES.CANDIDATE_VERIFIED, RELEASE_STATES.AWAITING_AUTHORIZATION, RELEASE_STATES.FAILED]),
@@ -57,6 +57,17 @@ const SENSITIVE_EXPORT = /(?:^|\/)(?:\.(?:env|atlas|git)|studio|backups|draft-ch
 
 function fileSha256(buf) {
   return createHash("sha256").update(buf).digest("hex");
+}
+
+function isSuccessfulSimulation(entry) {
+  return [RELEASE_STATES.DEPLOYED, RELEASE_STATES.ROLLED_BACK].includes(entry?.finalState) && !entry.failureKind && Boolean(entry.versionId);
+}
+
+function recordSimulation(history, entry) {
+  const entries = [...(history ?? []), entry];
+  const recent = entries.slice(-25);
+  const lastValid = entries.findLast(isSuccessfulSimulation);
+  return lastValid && !recent.includes(lastValid) ? [lastValid, ...recent.slice(-24)] : recent;
 }
 
 function defaultLedger() {
@@ -193,8 +204,12 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     const manifests = [];
     for (const entry of dirs) {
       if (!entry.isDirectory() || !CANDIDATE_ID_PATTERN.test(entry.name)) continue;
-      const manifest = await readJson(path.join(candidatesDir, entry.name, "manifest.json"), null).catch(() => null);
-      if (manifest) manifests.push(manifest);
+      const directory = path.join(candidatesDir, entry.name);
+      const manifest = await (async () => {
+        await assertRegularDirectory(candidatesDir, directory, "candidate directory");
+        return readJson(await regularFile(directory, "manifest.json"));
+      })().catch(() => null);
+      if (manifest?.candidateId === entry.name) manifests.push(manifest);
     }
     return manifests.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   }
@@ -229,6 +244,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       ledger.production.latestVerifiedCandidateId,
       ledger.simulation.activeCandidateId,
       ledger.simulation.lastDeployment?.candidateId,
+      ledger.simulation.deployments?.findLast(isSuccessfulSimulation)?.candidateId,
       ...(ledger.production.deployments ?? []).slice(-3).map((d) => d.candidateId),
       ...(ledger.simulation.deployments ?? []).slice(-3).map((d) => d.candidateId),
     ].filter(Boolean));
@@ -394,8 +410,22 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
   async function verifyCandidate(candidateId) {
     if (!CANDIDATE_ID_PATTERN.test(candidateId || "")) throw new AtlasError("Invalid release candidate identifier.");
     const candDir = path.join(candidatesDir, candidateId);
-    const manifest = await readJson(path.join(candDir, "manifest.json"), null);
-    if (!manifest) throw new AtlasError(`Release candidate "${candidateId}" was not found.`, 404);
+    let manifest;
+    try {
+      await assertRegularDirectory(candidatesDir, candDir, "candidate directory");
+      manifest = await readJson(await regularFile(candDir, "manifest.json"));
+    } catch (error) {
+      if (error.code === "ENOENT") throw new AtlasError(`Release candidate "${candidateId}" was not found.`, 404);
+      if (error instanceof SyntaxError) throw new AtlasError("Release candidate manifest is corrupt; prepare a fresh candidate.", 409);
+      throw error;
+    }
+    if (manifest?.candidateId !== candidateId || !Array.isArray(manifest.files) ||
+        manifest.files.some((file) => !file || typeof file.name !== "string" ||
+          /[\\:\0]/.test(file.name) || file.name.split("/").some((part) => !part || part === "." || part === "..") ||
+          !Number.isSafeInteger(file.bytes) || file.bytes < 0 || !/^[a-f0-9]{64}$/.test(file.sha256)) ||
+        new Set(manifest.files.map((file) => file.name)).size !== manifest.files.length) {
+      throw new AtlasError("Release candidate manifest has an invalid structure.", 409);
+    }
     const artifactDir = path.join(candDir, "artifact");
     const approved = await drafts.approved();
     const currentApprovedDigest = digest(json(approved));
@@ -547,7 +577,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       ledger.simulation.inFlight = null;
       ledger.simulation.currentState = simState;
       ledger.simulation.lastDeployment = entry;
-      ledger.simulation.deployments = [...(ledger.simulation.deployments ?? []), entry].slice(-25);
+      ledger.simulation.deployments = recordSimulation(ledger.simulation.deployments, entry);
       ledger.simulation.updatedAt = time();
       await saveLedger(ledger);
       return entry;
@@ -583,8 +613,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     const releaseLock = await acquireOperationLock(prodDir, "simulate-rollback");
     try {
       const ledger = await readLedger();
-      const target = (ledger.simulation.deployments ?? []).find((d) =>
-        (targetDeploymentId ? d.deploymentId === targetDeploymentId || d.id === targetDeploymentId : d.finalState === RELEASE_STATES.DEPLOYED && d.versionId));
+      const target = (ledger.simulation.deployments ?? []).findLast((d) =>
+        isSuccessfulSimulation(d) && (!targetDeploymentId || d.deploymentId === targetDeploymentId || d.id === targetDeploymentId));
       const prep = simAdapter.prepareRollback({ targetDeployment: target });
       const result = await simAdapter.executeRollback({ targetDeployment: target, scenario });
       const approved = await drafts.approved();
@@ -616,7 +646,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       };
       ledger.simulation.currentState = nextState;
       ledger.simulation.lastDeployment = entry;
-      ledger.simulation.deployments = [...(ledger.simulation.deployments ?? []), entry].slice(-25);
+      ledger.simulation.deployments = recordSimulation(ledger.simulation.deployments, entry);
       ledger.simulation.updatedAt = time();
       await saveLedger(ledger);
       return entry;

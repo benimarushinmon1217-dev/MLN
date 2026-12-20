@@ -416,3 +416,111 @@ test("encrypted backup preserves production bridge state without credentials and
   // Verify adapter rejects malformed & invalid simulation scenario via HTTP
   assert.equal(createSimulationAdapter().interpretResult(null).failureKind, "malformed_response");
 });
+test("release failure recovery preserves the last valid candidate and rejects corrupt inputs", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const valid = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const production = path.join(state, "production");
+  const candidateDir = path.join(production, "candidates", valid.candidateId);
+  const ledgerPath = path.join(production, "state.json");
+  const ledgerBefore = await readFile(ledgerPath, "utf8");
+  const manifestPath = path.join(candidateDir, "manifest.json");
+  const manifest = await readFile(manifestPath, "utf8");
+
+  await assert.rejects(() => bridge.prepareCandidate({
+    mode: "preview",
+    buildExport: async ({ outputDir }) => {
+      await writeFile(path.join(outputDir, "index.html"), "partial build");
+      throw new Error("fixture build interrupted");
+    },
+  }), /fixture build interrupted/);
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+  assert.equal((await bridge.verifyCandidate(valid.candidateId)).valid, true);
+
+  const restricted = path.join(outDir, "studio");
+  await mkdir(restricted);
+  await writeFile(path.join(restricted, "private.txt"), "fixture private data");
+  await assert.rejects(() => bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir }), /restricted path/);
+  await rm(restricted, { recursive: true });
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+
+  await writeFile(manifestPath, "{");
+  await assert.rejects(() => bridge.verifyCandidate(valid.candidateId), (error) => error.status === 409);
+  await assert.rejects(() => bridge.simulateDeploy({ candidateId: valid.candidateId, confirmation: "SIMULATE DEPLOY" }));
+  const malformed = JSON.parse(manifest);
+  malformed.files[0].name = "../private.txt";
+  await saveJson(manifestPath, malformed);
+  await assert.rejects(() => bridge.verifyCandidate(valid.candidateId), (error) => error.status === 409);
+  await writeFile(manifestPath, manifest);
+  const image = path.join(candidateDir, "artifact", "images", "fixture.webp");
+  const bytes = await readFile(image);
+  await rm(image);
+  assert.ok((await bridge.verifyCandidate(valid.candidateId)).missingFiles.includes("images/fixture.webp"));
+  await writeFile(image, "modified fixture");
+  assert.ok((await bridge.verifyCandidate(valid.candidateId)).modifiedFiles.includes("images/fixture.webp"));
+  await writeFile(image, bytes);
+  assert.equal((await bridge.verifyCandidate(valid.candidateId)).valid, true);
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+});
+
+test("release failure recovery rolls back to the latest successful deployment after failures", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const deploy = (candidateId, scenario = "success") => bridge.simulateDeploy({ candidateId, scenario, confirmation: "SIMULATE DEPLOY" });
+  const rollback = (scenario = "rollback_success", targetDeploymentId) => bridge.simulateRollback({
+    scenario, targetDeploymentId, confirmation: "SIMULATE ROLLBACK",
+  });
+  const first = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  await deploy(first.candidateId);
+  await writeFile(path.join(outDir, "index.html"), "<!doctype html><body><main>Second valid release</main></body>");
+  const second = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const latest = await deploy(second.candidateId);
+  const failure = await rollback("rollback_failed", latest.deploymentId);
+  assert.equal(failure.finalState, RELEASE_STATES.FAILED);
+  assert.equal(failure.failureKind, "rollback_failed");
+  const rejected = await deploy(second.candidateId, "rejected");
+  assert.equal(rejected.finalState, RELEASE_STATES.FAILED);
+
+  // Fill the bounded history with failed attempts to verify the last valid release survives eviction.
+  const ledgerPath = path.join(state, "production", "state.json");
+  const ledger = JSON.parse(await readFile(ledgerPath, "utf8"));
+  ledger.simulation.deployments.push(...Array.from({ length: 25 }, (_, i) => ({ ...rejected, id: `fixture-failure-${i}` })));
+  await saveJson(ledgerPath, ledger);
+  await deploy(second.candidateId, "rejected");
+  await assert.rejects(() => rollback("rollback_success", rejected.id), /previously completed/);
+  const restored = await rollback();
+  assert.equal(restored.finalState, RELEASE_STATES.ROLLED_BACK);
+  assert.equal(restored.deploymentId, latest.deploymentId);
+  assert.equal(restored.candidateId, second.candidateId);
+  assert.equal((await bridge.verifyCandidate(second.candidateId)).valid, true);
+  assert.equal(JSON.parse(await readFile(ledgerPath, "utf8")).production.deployments.length, 0);
+});
+test("release failure recovery never prunes a path supplied by a corrupt manifest", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const candidates = path.join(state, "production", "candidates");
+  const victim = path.join(state, "victim");
+  await mkdir(victim, { recursive: true });
+  await writeFile(path.join(victim, "keep.txt"), "last valid data");
+  for (let i = 0; i < 13; i++) {
+    const id = `rc-20200101t000000-${i.toString(16).padStart(8, "0")}`;
+    const dir = path.join(candidates, id);
+    await mkdir(dir, { recursive: true });
+    await saveJson(path.join(dir, "manifest.json"), {
+      candidateId: i === 0 ? "../../victim" : id,
+      createdAt: i === 0 ? "2000-01-01" : "2099-01-01",
+    });
+  }
+  await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  assert.equal(await readFile(path.join(victim, "keep.txt"), "utf8"), "last valid data");
+});
+test("release failure recovery retains a restored older revision as the last valid target", async (t) => {
+  const { outDir, bridge } = await createBridgeFixture(t);
+  const deploy = (candidateId, scenario = "success") => bridge.simulateDeploy({ candidateId, scenario, confirmation: "SIMULATE DEPLOY" });
+  const rollback = (targetDeploymentId) => bridge.simulateRollback({ targetDeploymentId, confirmation: "SIMULATE ROLLBACK" });
+  const first = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const firstDeployment = await deploy(first.candidateId);
+  await writeFile(path.join(outDir, "index.html"), "<!doctype html><body><main>Second release</main></body>");
+  const second = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  await deploy(second.candidateId);
+  assert.equal((await rollback(firstDeployment.deploymentId)).candidateId, first.candidateId);
+  await deploy(second.candidateId, "rejected");
+  assert.equal((await rollback()).candidateId, first.candidateId);
+});
