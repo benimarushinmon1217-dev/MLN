@@ -41,27 +41,19 @@ The reviewed source diff covers 71 files. It changes Studio and its tests, publi
 
 | Check | Result |
 | --- | --- |
-| 
-pm run lint` and 
-pm run typecheck` | Passed |
-| 
-pm test` | 34 site and 120 Studio passed, 0 failed, 1 optional FFmpeg test skipped |
+| `npm run lint` and `npm run typecheck` | Passed |
+| `npm test` | 34 site and 120 Studio passed, 0 failed, 1 optional FFmpeg test skipped |
 | FFmpeg test with installed encoder | 1 passed, 0 skipped |
-| 
-pm run build:preview` | Passed with samples and Atlas preview disabled, 14 pages, 170 files, 32,075,922 bytes |
-| 
-pm run verify:budgets` | JS 229,008/250,000 gzip bytes, CSS 39,573/45,000, images 1,731,489/4,194,304, video 26,938,865/30,000,000 |
-| 
-pm run verify:search -- --preview` | 14 pages, 14 entries, 2 listed products, 3 variants passed |
-| 
-pm run verify:http` | 14 direct pages, 4 indexes, 14 absent paths, 13 router segments, security headers, media ranges and redirects passed |
-| 
-pm run verify:studio-browser` | 22 scenarios, 11 accessibility scans, 0 violations, overflow or errors |
-| 
-pm run verify:browser` | Chrome 159.0.8154.108, 252 layouts, 58 accessibility scans, 0 violations or browser errors. Customer journeys added 8 scans and passed keyboard, touch, no-JavaScript navigation and text reflow checks |
+| `npm run build:preview` | Passed with samples and Atlas preview disabled, 14 pages, 170 files, 32,075,922 bytes |
+| `npm run verify:budgets` | JS 229,008/250,000 gzip bytes, CSS 39,573/45,000, images 1,731,489/4,194,304, video 26,938,865/30,000,000 |
+| `npm run verify:search -- --preview` | 14 pages, 14 entries, 2 listed products, 3 variants passed |
+| `npm run verify:http` | 14 direct pages, 4 indexes, 14 absent paths, 13 router segments, security headers, media ranges and redirects passed |
+| `npm run verify:studio-browser` | 22 scenarios, 11 accessibility scans, 0 violations, overflow or errors |
+| `npm run verify:browser` | Chrome 159.0.8154.108, 252 layouts, 58 accessibility scans, 0 violations or browser errors. Customer journeys added 8 scans and passed keyboard, touch, no-JavaScript navigation and text reflow checks |
 | Focused Studio checks | Concurrency browser checks passed. Marketing verification generated 29 labeled files and 7 documents |
 | Fresh signed staging rehearsal | Attestation verified, 170 files, successful and rejected simulations plus rollback passed, 0 external calls. Temporary candidate and private signing state removed |
-| Diff and export safety | No protected source changes. Export validation rejected private paths and checked credential patterns. Added-line credential scan found 0 matches for the selected patterns |
+| Diff and export safety | No protected source changes. Export validation checked private paths and credential patterns. Added-line credential scan found 0 matches for the selected patterns |
+
 
 The staging rehearsal used source `11d63d30ddf7a7e5883edc8eed6ff8e06d30474f`, candidate `rc-20261220t233458-84174b4e` and artifact digest `d3065783a81f3ffd8ba7d56444fe6aeb9f972d54fa59b6d5c33605657addc882`. It was deleted after verification and is not available for upload. The first rehearsal invocation used an invalid scenario name and failed before the corrected run passed. A fresh candidate is required after the handover commit.
 
