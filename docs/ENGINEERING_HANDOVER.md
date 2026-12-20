@@ -1,5 +1,10 @@
 # MLN — Engineering Handover & Operations Guide
 
+## Current continuation
+
+Use the [consolidated morning handover](operations/overnight-readiness/08-morning-handover.md) for the overnight branch, verification and next action. The older workspace records below are historical. Keep PR #53 and Mission 030 unchanged. No hosted action is authorized by the local review.
+
+
 > **Audience:** Incoming AI engineering agents (Antigravity, Codex, Copilot) and repository maintainers.
 > **Purpose:** Resume MLN development, verification, and release preparation safely from local repository artifacts without depending on prior chat transcripts.
 

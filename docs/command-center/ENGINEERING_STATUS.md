@@ -2,7 +2,7 @@
 
 ## Overnight readiness — 2026-12-20
 
-Local sprint verification passed on codex/overnight-operational-readiness. The signed test-origin candidate and evidence are in the [morning handover](../operations/overnight-readiness/08-morning-handover.md). Live publishing remains disabled. Mission 030 stays on standby pending owner sign-off and activation. PR #53 was untouched.
+The consolidated local review passed on `codex/overnight-operational-readiness`. The [morning handover](../operations/overnight-readiness/08-morning-handover.md) records the current verification, staging simulation and remaining gates. Studio staging actions remain simulations. Mission 030 stays on standby and PR #53 was untouched.
 
 ## Earlier status
 

@@ -1,80 +1,89 @@
-# 08 — Morning handover
+# 08 — Consolidated morning handover
 
-Follow-up verification is in [09 — Studio concurrent editing](09-studio-concurrency.md).
+Reviewed 2026-12-20 UTC in `D:\Ramoel\PORTFOLIO\MLN-operations-sprint`. The local integration review passed its available gates. Staging publication remains **NOT AUTHORIZED** and hosted acceptance remains **NOT VERIFIED**. Mission 030 stays on standby and PR #53 was untouched. No push, merge, deployment or Cloudflare change occurred.
 
-## Executive summary
+## Work completed
 
-Local overnight sprint complete. The Studio recovery fixes, staff workflow improvement and clean release rehearsal passed final local verification on 2026-12-20 UTC. The signed candidate is for review only. No publishing, push, merge or hosted changes occurred. PR #53 was left untouched.
-
-## Missions completed
-
-1. Inspected the repository and preserved the separate operator workspace.
-2. Verified Studio staging preparation, Git acceptance and restoration with disposable local repositories and simulated provider responses.
-3. Exercised corrupt manifests, missing and modified assets, unsafe paths, unauthorized changes, invalid media, interrupted generation and failed simulated deployment and rollback. Fixed candidate containment and last-valid recovery.
-4. Reviewed staff workflows and fixed the review button after editing published records. Desktop and mobile browser checks passed.
-5. Built and checked a clean local release candidate using committed content and a test origin.
-6. Completed the final local checks and this handover. See [the earlier checkpoints](01-repository.md), [publishing](02-pages-simulation.md), [failure tests](03-release-failures.md), [staff guide](04-owner-workflow.md) and [earlier rehearsal](07-local-release-rehearsal.md).
+- Reviewed the operator workspace boundary and rehearsed Studio publication, failure handling and rollback with disposable fixtures.
+- Fixed candidate containment, recovery retention, review-state usability, concurrent draft conflicts and interrupted local approval recovery.
+- Verified accessible navigation and visitor journeys, marketing exports, search visibility, local performance budgets, Windows workstation behavior and SILVA discovery.
+- Added a separate signed staging candidate and simulation workflow. It does not upload to Cloudflare.
+- Reviewed overlapping changes across the commit stack. Shared specification labels now serve both marketing and the showroom. No unresolved duplicate implementation or conflicting source edits were found in the reviewed diff.
 
 ## Branch and commits
 
-Worktree `D:\Ramoel\PORTFOLIO\MLN-operations-sprint`, branch `codex/overnight-operational-readiness`. Base `68e7ff327803375564abf441474e113a556cbb76`. Verified source `c135d39b7ad969e39198162023671f80716e483e`. The handover commit follows this source revision.
+Branch `codex/overnight-operational-readiness` is based on `68e7ff327803375564abf441474e113a556cbb76`. The verified source was `11d63d30ddf7a7e5883edc8eed6ff8e06d30474f`. The handover update follows that revision. The separate operator checkout and its pending owner files were left alone.
 
 | Commit | Work |
 | --- | --- |
 | `4f43bf7` | Repository baseline |
-| `53a204c` | Offline Pages and Studio simulation |
+| `53a204c` | Offline Pages simulation |
 | `d2e88b6` | Staging integration gaps |
-| `0858513` | Candidate and recovery fixes |
+| `0858513` | Candidate containment and recovery |
 | `77cafae` | Studio review action |
-| `53c3f62` | Local rehearsal checkpoint |
-| `2252c2c` | Signed local rehearsal |
-| `99a4fcd` | Service heading comparison fix |
-| `c135d39` | Production rehearsal record |
+| `53c3f62` | Rehearsal checkpoint |
+| `2252c2c` | Signed release rehearsal |
+| `99a4fcd` | Service comparison test correction |
+| `c135d39` | Release rehearsal evidence |
+| `fd7db48` | Earlier handover |
+| `4c62d16` | Concurrent drafts and recovery |
+| `9c929ee` | Accessible navigation and reflow |
+| `0039f8f` | Marketing exports |
+| `6d66484` | Search visibility and variant prices |
+| `3614a54` | Measured transfer reductions |
+| `246f1c2` | Windows workstation reliability |
+| `21ec752` | Isolated staging rehearsal |
+| `11d63d3` | SILVA discovery and comparison |
 
-## Files changed
+The reviewed source diff covers 71 files. It changes Studio and its tests, public navigation and discovery, verification scripts and documentation. No `src/content`, `public`, `hosting` or private `.atlas` files changed. Full file lists are available from `git diff --name-status 68e7ff327803375564abf441474e113a556cbb76...11d63d30ddf7a7e5883edc8eed6ff8e06d30474f`.
 
-- `studio/production-bridge.mjs`, `studio/ui/studio.js`
-- `tests/atlas-production-bridge.test.mjs`, `tests/atlas-staging-publishing.test.mjs`
-- `scripts/rehearse-local-release.mjs`, `scripts/verify-studio-browser.mjs`
-- `docs/atlas/README.md`, `docs/command-center/ENGINEERING_STATUS.md`
-- `docs/operations/overnight-readiness/01-repository.md` through `08-morning-handover.md` and `images/owner-review-desktop.png`, `images/owner-review-mobile.png`
-
-## Final verification
-
-A clean local clone with its remote removed used an offline dependency cache and disabled lifecycle scripts. FFmpeg was available for the optional test. Logs are in `D:\Ramoel\PORTFOLIO\MLN-final-verification-c135d39`. The existing ESLint dependency reported a deprecation warning during installation.
+## Final local verification
 
 | Check | Result |
 | --- | --- |
-| Dependency install | 462 packages, offline |
-| Content validation, lint, typecheck | Passed |
-| `npm test` | 33 site and 95 Atlas tests passed, 0 failed, 0 skipped |
-| `build:release` | Passed with test origin, 14 pages, 12 sitemap URLs, 170 files, 32,150,799 bytes |
-| Budgets | JS 228,154/250,000 bytes gzip, CSS 39,256/45,000 bytes gzip, images 1,731,489/4,194,304 bytes, videos 26,938,865/30,000,000 bytes |
-| Static HTTP | 14 direct pages, 4 indexes, 14 absent paths, 13 router segments, security headers, ranges and redirects passed |
-| Site browser | Chromium 159.0.8154.108, 252 layouts, 58 accessibility scans, 0 violations or browser errors |
-| Studio browser | 22 scenarios, 11 accessibility scans, 0 violations, overflow or errors |
-| Signed rehearsal | 33 assets checked, 17 deterministic image optimizations, 3 product pages and 4 service summaries compared, 2 simulated deployments and rollback passed |
+| 
+pm run lint` and 
+pm run typecheck` | Passed |
+| 
+pm test` | 34 site and 120 Studio passed, 0 failed, 1 optional FFmpeg test skipped |
+| FFmpeg test with installed encoder | 1 passed, 0 skipped |
+| 
+pm run build:preview` | Passed with samples and Atlas preview disabled, 14 pages, 170 files, 32,075,922 bytes |
+| 
+pm run verify:budgets` | JS 229,008/250,000 gzip bytes, CSS 39,573/45,000, images 1,731,489/4,194,304, video 26,938,865/30,000,000 |
+| 
+pm run verify:search -- --preview` | 14 pages, 14 entries, 2 listed products, 3 variants passed |
+| 
+pm run verify:http` | 14 direct pages, 4 indexes, 14 absent paths, 13 router segments, security headers, media ranges and redirects passed |
+| 
+pm run verify:studio-browser` | 22 scenarios, 11 accessibility scans, 0 violations, overflow or errors |
+| 
+pm run verify:browser` | Chrome 159.0.8154.108, 252 layouts, 58 accessibility scans, 0 violations or browser errors. Customer journeys added 8 scans and passed keyboard, touch, no-JavaScript navigation and text reflow checks |
+| Focused Studio checks | Concurrency browser checks passed. Marketing verification generated 29 labeled files and 7 documents |
+| Fresh signed staging rehearsal | Attestation verified, 170 files, successful and rejected simulations plus rollback passed, 0 external calls. Temporary candidate and private signing state removed |
+| Diff and export safety | No protected source changes. Export validation rejected private paths and checked credential patterns. Added-line credential scan found 0 matches for the selected patterns |
 
-The first release comparison exposed a service heading casing mismatch in the test. Commit `99a4fcd` corrected the comparison and the complete rehearsal passed. A bounded credential-pattern scan and private canary checks passed. These checks do not certify absence of all secrets.
+The staging rehearsal used source `11d63d30ddf7a7e5883edc8eed6ff8e06d30474f`, candidate `rc-20261220t233458-84174b4e` and artifact digest `d3065783a81f3ffd8ba7d56444fe6aeb9f972d54fa59b6d5c33605657addc882`. It was deleted after verification and is not available for upload. The first rehearsal invocation used an invalid scenario name and failed before the corrected run passed. A fresh candidate is required after the handover commit.
 
-## Release candidate
+Browser evidence and logs were saved under `%TEMP%\mln-consolidated-public-browser`, `%TEMP%\mln-consolidated-studio-browser`, `%TEMP%\mln-consolidated-browser.log` and `%TEMP%\mln-consolidated-gates.log`. These are local temporary files. Earlier focused checks and screenshots remain in the numbered checkpoints in this directory.
 
-The retained candidate is `D:\Ramoel\PORTFOLIO\MLN-final-verification-c135d39\candidate-state\production\candidates\rc-20261220t200712-931ab639\`. Its `artifact/`, `manifest.json` and attestation are local. The manifest file SHA-256 is `b0785ae237b65589363903071935506339586735ca3b58e6cf17898817881492`. The artifact digest is `c96144b1838cdee7206492dce3d4bc6fba7ca59cb1d5ed99111816d61a692d65`. The approved-content digest is `257cabe8b2cbfe54afd206e6a5ec647e4a095807572e1e5b940584d18d584cf1`.
+## Security and integration review
 
-The signature and file hashes were independently rechecked. The local private signing state stays outside Git. The build used the existing test origin `https://mln-evidence.com`, which was never contacted and has no owner approval for launch. Generated bytes may differ on a rebuild. The earlier candidate remains preserved.
+Studio saves drafts to private local state. Local approval requires review and confirmation, checks the approved base and preserves recoverable drafts. The staging simulation validates the destination, source revision and signed artifact. It uses mock provider responses and keeps its ledger separate from production. The static export contains approved public content, excludes review samples and private paths, disables indexing and has an empty sitemap. Pattern scans are bounded and cannot prove the absence of every secret.
 
-## Studio publishing
+The current staging package is static-only and contains no Pages Functions bundle. The prior hosted Range solution requires separate compatibility review. Historical dashboard evidence showed an ad hoc project with `main` as its production branch. Current account settings, deployment identity, domains, plan and rollback availability were not checked live in this review. A manual `main` upload would update the staging project's primary alias. The [staging guide](../../atlas/STAGING_PUBLISHING.md) describes the separate authorization and checks.
 
-Local simulations passed with a disposable Git target and mocked provider checks. The historical read-only project inspection found direct uploads for `mln-staging`. Studio's live deployment is disabled, and its Git path requires a Git-connected project. Direct upload and preview-specific status checks are not integrated into the live workflow. No live publication or rollback was tested. See [the configuration and limits](02-pages-simulation.md).
+## Remaining decisions and risks
 
-## Owner decisions and technical risks
+- MLN must approve pending owner content and provisional artwork, confirm current prices, specifications and claims, and approve the official domain. The previously approved VoltShield views omit the rear option for 30–120 µF.
+- The owner must authorize any staging upload and its target alias. Confirm current project settings, Free plan, existing rollback reference and required Functions before proceeding.
+- Hosted Access, playback, Range, security, resource usage and rollback remain unverified in this review. Local simulations cannot establish hosted CPU headroom. Physical touch, screen-reader and printer checks also remain outside the automated evidence.
+- Mission 030 remains unresolved. Its owner approvals and activation are separate. PR #53 was not changed or merged.
 
-- Review the candidate and pending operator content separately. The operator workspace was preserved and its pending edits are excluded from this candidate.
-- Confirm final company content, specifications, imagery and the official domain. The owner approved VoltShield views with the rear option removed for 30–120 µF. Remaining provisional artwork requires its own approval.
-- Authorize any staging integration or publication separately. Confirm the current destination, deployment method, status checks and rollback procedure first.
-- Mission 030 remains on standby pending owner content and domain sign-off and explicit activation. Launch authorization is separate. Prior hosted resource compatibility and authenticated acceptance evidence remain unresolved where applicable. This local run did not recheck hosted gates.
-- Local signing proves integrity with this workstation's key. Physical-device acceptance and live deployment recovery remain unverified.
+## Recommended next action
 
-## Recommended next mission
+Review the local branch and owner decisions. If staging is authorized later, prepare a new signed candidate from the final clean commit, reconcile the static-only package with the required Range handler, and verify the exact deployment and rollback plan before any upload. Keep production publishing and Mission 030 on hold.
 
-Review the local candidate and reconcile owner-pending content, artwork and domain decisions. Then scope an authorized staging integration and bounded hosted acceptance plan. Keep PR #53 untouched and retain all rollback references until the owner authorizes a change.
+## Earlier retained rehearsal
+
+The prior production-mode test candidate from `c135d39` was recorded at `D:\Ramoel\PORTFOLIO\MLN-final-verification-c135d39\candidate-state\production\candidates\rc-20261220t200712-931ab639\`. Its recorded artifact digest is `c96144b1838cdee7206492dce3d4bc6fba7ca59cb1d5ed99111816d61a692d65`. It predates the later sprint changes and used a test origin. The recorded manifest SHA-256 is `b0785ae237b65589363903071935506339586735ca3b58e6cf17898817881492` and approved-content digest is `257cabe8b2cbfe54afd206e6a5ec647e4a095807572e1e5b940584d18d584cf1`. It has no launch approval.
