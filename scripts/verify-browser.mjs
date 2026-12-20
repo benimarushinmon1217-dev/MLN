@@ -233,7 +233,8 @@ const interactions = async (browser) => {
   assert.ok(diffRowsCount <= totalDesktopRows && diffRowsCount === await desktop.locator('.silva-table tbody tr[data-diff="true"]').count(), "diff mode shows only differing specification rows");
   await open(desktop, `${compareUrl}?items=nonexistent-id`);
   await desktop.getByRole("status").filter({ hasText: /unavailable|exceed/iu }).waitFor();
-  await desktop.getByRole("button", { name: "Clear all" }).click();
+  assert.equal(await desktop.getByRole("checkbox", { checked: true }).count(), 0, "unavailable links do not select default products");
+  await desktop.getByText("Choose products or variants above to compare specifications side by side.").waitFor();
   await desktop.getByRole("button", { name: "Restore default comparison" }).click();
   assert.ok(await desktop.getByRole("table").isVisible(), "restore default comparison recovers table view");
   await desktop.close();

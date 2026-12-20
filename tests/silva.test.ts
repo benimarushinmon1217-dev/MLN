@@ -13,7 +13,7 @@ import {
   safeContentLink, type PublicResource,
 } from "../src/lib/publication";
 import { filterResources, printableSections, resourceFormat, resourceHref, resourceSize } from "../src/lib/resources";
-import { buildSearchIndex, searchEntries } from "../src/lib/showroom-search";
+import { buildSearchIndex, searchEntries, suggestSearch } from "../src/lib/showroom-search";
 import { socialCardFile } from "../src/lib/social-card";
 import type { AboutPageContent, BulletinEntry, Product, Service } from "../src/types/content";
 
@@ -45,6 +45,27 @@ test("search indexes every public kind and ranks normalized capacitance queries"
   assert.equal(searchEntries(index, "TECHNICAL SHEET", "Resource")[0].title, sheet.title);
   assert.deepEqual(searchEntries(index, "  --  "), []);
   assert.deepEqual(searchEntries(index, "impossible unknown token"), []);
+});
+
+test("variant searches retain their parent name and suggestions use indexed content", () => {
+  const volt = { ...product, name: "VoltShield" };
+  const withdrawn = { ...product, id: "withdrawn", slug: "withdrawn", name: "Withdrawn fixture", publication: "archived" as const };
+  const index = buildSearchIndex({ products: publishedProducts([volt, withdrawn]), services: [service],
+    bulletins: [], resources: [sheet], company: [] });
+  for (const value of [30, 60, 120]) {
+    const hit = searchEntries(index, `VoltShield ${value} µF`)[0];
+    assert.equal(hit.href, `/products/example-hardware/#variant-${value}-uf`);
+    assert.match(hit.title, /VoltShield/);
+    assert.equal(searchEntries(index, `${value}μF`)[0].href, hit.href);
+  }
+  assert.equal(searchEntries(index, "electrical review", "Service")[0].href, "/services/#service-01");
+  assert.equal(searchEntries(index, "technical sheet", "Resource")[0].href, "/resources/fixture-sheet/");
+  assert.deepEqual(searchEntries(index, "Withdrawn fixture"), []);
+  assert.equal(suggestSearch([{ href: "/products/", title: "VoltShield", description: "", kind: "Product" }],
+    "VoltSheild"), "voltshield");
+  assert.equal(suggestSearch(index, "zzzzzzzzzz"), undefined);
+  assert.equal(suggestSearch(index, "60 µF", "Service"), undefined);
+  assert.equal(formatSpecification(productChoices([volt])[0], specificationFields[1]), missingSpecification);
 });
 
 test("comparison keeps stable IDs, explicit missing readings and units", () => {

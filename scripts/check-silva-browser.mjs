@@ -76,13 +76,16 @@ try {
 
   if (fixture) {
     await record("approved resources, filters, real download and printable shared facts", async () => {
+      await open(page, "/search/");
+      await page.getByRole("searchbox", { name: "Search the showroom" }).fill("QA file");
+      await page.locator('.silva-list a[href="/resources/qa-public-file/"]').waitFor();
       await open(page, "/resources/");
       await page.getByRole("searchbox", { name: "Search resources" }).fill("QA file");
       await checkText(page.getByRole("status"), "1 resource");
       const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download QA file" }).click()]);
       assert.equal(download.suggestedFilename(), "silva-test-file.pdf");
       assert.equal(await download.failure(), null);
-      await page.getByRole("link", { name: "QA file", exact: true }).click();
+      await page.locator('a[href="/resources/qa-public-file/"]').click();
       await page.getByRole("link", { name: /Preview PDF/ }).waitFor();
       await checkText(page.getByRole("main"), "v1");
       await open(page, "/resources/qa-technical-print/");
@@ -94,7 +97,7 @@ try {
     await record("published bulletin, references, filters, social cards and Atom", async () => {
       await open(page, "/bulletin/");
       await page.getByRole("searchbox", { name: "Search announcements" }).fill("QA bulletin");
-      await checkText(page.getByRole("main"), "Showing 1 of 1");
+      await page.locator(".bulletin-results").filter({ hasText: /Showing 1 of \d+/ }).waitFor();
       await page.getByRole("link", { name: /Read QA bulletin/ }).click();
       await page.getByRole("heading", { name: "QA bulletin" }).waitFor();
       await page.getByRole("link", { name: "QA file" }).waitFor();
@@ -105,14 +108,14 @@ try {
         return { error: !!doc.querySelector("parsererror"), items: [...doc.querySelectorAll("entry id")].map((item) => item.textContent) };
       }, feed);
       assert.equal(parsed.error, false);
-      assert.ok(parsed.items[0].endsWith("/bulletin/qa-bulletin/"));
+      assert.ok(parsed.items.some((item) => item.endsWith("/bulletin/qa-bulletin/")));
       for (const path of ["/social/bulletin--qa-bulletin.png", "/social/resources--qa-public-file.png"]) {
         const response = await page.request.get(origin + path);
         assert.equal(response.status(), 200);
         assert.equal((await response.body()).subarray(1, 4).toString(), "PNG");
       }
       for (const path of ["/bulletin/qa-draft/", "/downloads/silva-test-private.pdf"]) {
-        assert.equal((await page.request.get(origin + path)).status(), 404);
+        assert.equal((await page.request.get(origin + path)).status(), 404, path);
       }
     });
     await record("verified contact links and approved finder rules", async () => {

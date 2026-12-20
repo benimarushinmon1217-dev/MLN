@@ -63,6 +63,31 @@ export function searchEntries(entries: SearchEntry[], query: string, kind?: Sear
   }).sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title)).map(({ entry }) => entry);
 }
 
+function oneEditApart(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false;
+  if (a.length === b.length) {
+    const mismatches = [...a].flatMap((letter, index) => letter === b[index] ? [] : [index]);
+    return mismatches.length === 1 || (mismatches.length === 2 && mismatches[1] === mismatches[0] + 1 &&
+      a[mismatches[0]] === b[mismatches[1]] && a[mismatches[1]] === b[mismatches[0]]);
+  }
+  const [shorter, longer] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0;
+  while (i < shorter.length && shorter[i] === longer[i]) i++;
+  return shorter.slice(i) === longer.slice(i + 1);
+}
+
+export function suggestSearch(entries: SearchEntry[], query: string, kind?: SearchKind) {
+  const terms = searchText(query.slice(0, 120)).split(" ").filter(Boolean);
+  const words = [...new Set(entries.filter((entry) => !kind || entry.kind === kind)
+    .flatMap((entry) => prepareSearchEntry(entry).words))];
+  const unknown = terms.filter((term) => !words.some((word) => word === term || (term.length >= 2 && word.startsWith(term))));
+  if (unknown.length !== 1 || !/^[a-z]{4,}$/.test(unknown[0])) return undefined;
+  const candidates = words.filter((word) => /^[a-z]{4,}$/.test(word) && oneEditApart(unknown[0], word))
+    .map((word) => terms.map((term) => term === unknown[0] ? word : term).join(" "))
+    .filter((candidate) => searchEntries(entries, candidate, kind).length > 0);
+  return candidates.length === 1 ? candidates[0] : undefined;
+}
+
 export function serviceAnchor(service: Pick<Service, "id" | "iconLabel">) {
   return service.id ?? `service-${service.iconLabel}`;
 }
@@ -75,8 +100,11 @@ export function buildSearchIndex({ products, services, bulletins, resources, com
     ...productChoices(products, [], { includeFamilies: true }).map((choice): SearchEntry => {
       const specs = specificationFields.flatMap((field) => choice.specifications[field.id] === undefined
         ? [] : [`${field.name} ${formatSpecification(choice, field)}`]);
+      const parent = bySlug.get(choice.slug)?.name;
+      const title = choice.id !== choice.productId && parent && !choice.title.startsWith(parent + " · ")
+        ? parent + " · " + choice.title : choice.title;
       return {
-        href: choice.href, title: choice.title, kind: choice.id === choice.productId ? "Product" : "Variant",
+        href: choice.href, title, kind: choice.id === choice.productId ? "Product" : "Variant",
         description: choice.id === choice.productId ? bySlug.get(choice.slug)?.shortDescription ?? choice.category : specs.join(" · ") || choice.category,
         keywords: [choice.category, ...specs, ...choice.applications,
           ...(bySlug.get(choice.slug)?.additionalSpecifications ?? []).map((entry) => `${entry.label} ${entry.value}`)].join(" "),

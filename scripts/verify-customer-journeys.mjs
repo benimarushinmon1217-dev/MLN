@@ -83,8 +83,27 @@ try {
   await search.fill("VoltShield");
   await mobile.getByRole("button", { name: "Search", exact: true }).click();
   assert.ok(await mobile.getByRole("link", { name: /VoltShield/i }).count());
+  for (const value of [30, 60, 120]) {
+    await search.fill(`VoltShield ${value} µF`);
+    const result = mobile.locator(".silva-list h2 a").first();
+    await result.waitFor();
+    assert.equal(await result.getAttribute("href"), `/products/electric-current-correctors/#variant-${value}-uf`);
+  }
+  await search.fill("CardioVolt");
+  await mobile.locator(".silva-list h2 a").first().waitFor();
+  assert.match(await mobile.locator(".silva-list h2 a").first().getAttribute("href"), /cardiovolt/);
+  await search.fill("VoltSheild");
+  await mobile.getByRole("button", { name: "voltshield", exact: true }).tap();
+  assert.equal(await search.inputValue(), "voltshield");
   await search.fill("no-matching-fixture-xyz");
   await mobile.getByRole("status").filter({ hasText: /no results/i }).waitFor();
+  await search.fill("");
+  await mobile.getByLabel("Suggested searches").waitFor();
+  await open(mobile, "/products/compare/?items=withdrawn-fixture");
+  await mobile.getByText("Choose products or variants above to compare specifications side by side.").waitFor();
+  assert.equal(await mobile.getByRole("checkbox", { checked: true }).count(), 0);
+  await open(mobile, "/products/shortlist/");
+  await mobile.getByText("Your shortlist is empty.").waitFor();
   await open(mobile, "/resources/");
   await mobile.getByRole("heading", { name: "Resource Center" }).waitFor();
   await mobile.getByRole("link", { name: "Contact MLN" }).waitFor();
