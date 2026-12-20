@@ -5,6 +5,8 @@ codex/overnight-operational-readiness. The starting checkpoint was 0039f8f.
 Mission 030 and PR #53 remain untouched. No search submission, DNS change,
 deployment or hosted configuration change was made.
 
+Next checkpoint: [13 — Showroom performance](13-showroom-performance.md).
+
 ## Findings
 
 The product detail page omitted the approved per-variant prices shown on the

@@ -1,0 +1,3478 @@
+{
+  "date": "2026-12-20T21:49:56.837Z",
+  "browser": "159.0.8154.108",
+  "viewport": "1440x900",
+  "trials": 3,
+  "settleMs": 1500,
+  "conditions": "Local static server, cold browser context per run, external requests blocked, no interaction",
+  "results": [
+    {
+      "route": "/",
+      "summary": {
+        "lcp": 1088,
+        "cls": 0,
+        "fcp": 1088,
+        "domContentLoaded": 1030.1000000014901,
+        "load": 1393.7000000029802,
+        "longTasks": 2,
+        "longTaskMs": 138,
+        "requests": 45,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 149628,
+          "Image": 585813,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 53856
+        }
+      },
+      "samples": [
+        {
+          "lcp": null,
+          "cls": 0,
+          "longTasks": 3,
+          "longTaskMs": 285,
+          "fcp": null,
+          "domContentLoaded": 1280.9000000022352,
+          "load": 1898.800000000745,
+          "requests": 23,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137173,
+            "Image": 585813,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 14119
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience.webp",
+              "type": "Image",
+              "bytes": 108533,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience.webp",
+              "type": "Image",
+              "bytes": 87714,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/images/facility-audience.webp",
+              "type": "Image",
+              "bytes": 52552,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1088,
+          "cls": 0,
+          "longTasks": 2,
+          "longTaskMs": 133,
+          "fcp": 1088,
+          "domContentLoaded": 1024.1000000014901,
+          "load": 1393.699999999255,
+          "requests": 45,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 585813,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 53856
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience.webp",
+              "type": "Image",
+              "bytes": 108533,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience.webp",
+              "type": "Image",
+              "bytes": 87714,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/images/facility-audience.webp",
+              "type": "Image",
+              "bytes": 52552,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1084,
+          "cls": 0,
+          "longTasks": 2,
+          "longTaskMs": 138,
+          "fcp": 1084,
+          "domContentLoaded": 1030.1000000014901,
+          "load": 1393.7000000029802,
+          "requests": 45,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 585813,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 53856
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience.webp",
+              "type": "Image",
+              "bytes": 108533,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience.webp",
+              "type": "Image",
+              "bytes": 87714,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/images/facility-audience.webp",
+              "type": "Image",
+              "bytes": 52552,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/",
+      "summary": {
+        "lcp": 1136,
+        "cls": 0,
+        "fcp": 1128,
+        "domContentLoaded": 908.9000000022352,
+        "load": 1270.3999999985099,
+        "longTasks": 1,
+        "longTaskMs": 71,
+        "requests": 40,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 149628,
+          "Image": 262405,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 49840
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1260,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 72,
+          "fcp": 1252,
+          "domContentLoaded": 903.1999999992549,
+          "load": 1270.3999999985099,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49840
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 948,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 66,
+          "fcp": 948,
+          "domContentLoaded": 908.9000000022352,
+          "load": 1241.1000000014901,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49840
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1136,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 71,
+          "fcp": 1128,
+          "domContentLoaded": 1089.1000000014901,
+          "load": 1441.300000000745,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49840
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/electric-current-correctors/",
+      "summary": {
+        "lcp": 916,
+        "cls": 0,
+        "fcp": 916,
+        "domContentLoaded": 873.5,
+        "load": 1242,
+        "longTasks": 1,
+        "longTaskMs": 67,
+        "requests": 40,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 154222,
+          "Image": 141822,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 50187
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1232,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 71,
+          "fcp": 1232,
+          "domContentLoaded": 917.1000000014901,
+          "load": 1295.800000000745,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 50187
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 872,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 872,
+          "domContentLoaded": 835.5999999977648,
+          "load": 1223.5999999977648,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 50187
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 916,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 916,
+          "domContentLoaded": 873.5,
+          "load": 1242,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 50187
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/cardiovolt-food-supplement/",
+      "summary": {
+        "lcp": 1012,
+        "cls": 0.002924189814814815,
+        "fcp": 1012,
+        "domContentLoaded": 965.1000000014901,
+        "load": 1411.699999999255,
+        "longTasks": 1,
+        "longTaskMs": 69,
+        "requests": 40,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 154222,
+          "Image": 133426,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 49625
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1112,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 69,
+          "fcp": 1112,
+          "domContentLoaded": 1037.7999999970198,
+          "load": 1466.5999999977648,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49625
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1012,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 72,
+          "fcp": 1012,
+          "domContentLoaded": 965.1000000014901,
+          "load": 1411.699999999255,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49625
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 904,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 904,
+          "domContentLoaded": 859.6999999992549,
+          "load": 1247.6000000014901,
+          "requests": 40,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 154222,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 49625
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/services/",
+      "summary": {
+        "lcp": 892,
+        "cls": 0,
+        "fcp": 892,
+        "domContentLoaded": 846,
+        "load": 1242.9000000022352,
+        "longTasks": 1,
+        "longTaskMs": 74,
+        "requests": 38,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 149628,
+          "Image": 12843,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 48472
+        }
+      },
+      "samples": [
+        {
+          "lcp": 892,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 74,
+          "fcp": 892,
+          "domContentLoaded": 846,
+          "load": 1242.9000000022352,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 48472
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 908,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 75,
+          "fcp": 908,
+          "domContentLoaded": 873.1999999992549,
+          "load": 1297.300000000745,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 48472
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 868,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 68,
+          "fcp": 868,
+          "domContentLoaded": 828,
+          "load": 1214.2000000029802,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 48472
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/bulletin/",
+      "summary": {
+        "lcp": 792,
+        "cls": 0,
+        "fcp": 792,
+        "domContentLoaded": 749,
+        "load": 1183.699999999255,
+        "longTasks": 1,
+        "longTaskMs": 66,
+        "requests": 38,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 149628,
+          "Image": 12843,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 47150
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1184,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 66,
+          "fcp": 1184,
+          "domContentLoaded": 749,
+          "load": 1183.699999999255,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 47150
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 792,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 76,
+          "fcp": 792,
+          "domContentLoaded": 754.0999999977648,
+          "load": 1232.0999999977648,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 47150
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 776,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 66,
+          "fcp": 776,
+          "domContentLoaded": 746.3000000007451,
+          "load": 1175.5999999977648,
+          "requests": 38,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 149628,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 47150
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/about/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/products/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/services/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/about/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/services/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/products/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/contact/",
+              "type": "Fetch",
+              "bytes": 760,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3541,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6845,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1098,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1096,
+              "finished": true
+            },
+            {
+              "path": "/about/__next.about.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4243,
+              "finished": true
+            },
+            {
+              "path": "/products/__next.products.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 4616,
+              "finished": true
+            },
+            {
+              "path": "/services/__next.services.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3779,
+              "finished": true
+            },
+            {
+              "path": "/bulletin/__next.bulletin.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 2444,
+              "finished": true
+            },
+            {
+              "path": "/contact/__next.contact.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 3144,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/1vpf6vdoqn6fc.js",
+              "type": "Script",
+              "bytes": 11407,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

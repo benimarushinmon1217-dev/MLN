@@ -44,6 +44,7 @@ export function SiteNavigationLinks({
               aria-current={isCurrent ? "page" : undefined}
               className={linkClassName || "desktop-navigation__link"}
               href={showroomHref(item.href)}
+              prefetch={false}
               onNavigate={onNavigate}
               transitionTypes={[transitionType]}
             >

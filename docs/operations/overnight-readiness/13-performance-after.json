@@ -1,0 +1,1948 @@
+{
+  "date": "2026-12-20T22:01:43.825Z",
+  "browser": "159.0.8154.108",
+  "viewport": "1440x900",
+  "trials": 3,
+  "settleMs": 1500,
+  "conditions": "Local static server, cold browser context per run, external requests blocked, no interaction",
+  "results": [
+    {
+      "route": "/",
+      "summary": {
+        "lcp": 1084,
+        "cls": 0,
+        "fcp": 1084,
+        "domContentLoaded": 1018,
+        "load": 1411.5999999977648,
+        "longTasks": 2,
+        "longTaskMs": 141,
+        "requests": 27,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 137238,
+          "Image": 418256,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 26452
+        }
+      },
+      "samples": [
+        {
+          "lcp": null,
+          "cls": 0,
+          "longTasks": 2,
+          "longTaskMs": 142,
+          "fcp": null,
+          "domContentLoaded": 1258.0999999977648,
+          "load": 1838.3999999985099,
+          "requests": 23,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 418256,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 14190
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 35258,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 28466,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1076,
+          "cls": 0,
+          "longTasks": 2,
+          "longTaskMs": 141,
+          "fcp": 1076,
+          "domContentLoaded": 1014.5,
+          "load": 1381.699999999255,
+          "requests": 27,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 418256,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 26452
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 35258,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 28466,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1084,
+          "cls": 0,
+          "longTasks": 2,
+          "longTaskMs": 138,
+          "fcp": 1084,
+          "domContentLoaded": 1018,
+          "load": 1411.5999999977648,
+          "requests": 27,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 418256,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 26452
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-front-face-hd.webp",
+              "type": "Image",
+              "bytes": 188684,
+              "finished": true
+            },
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/images/home-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 35258,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/images/business-audience-mobile.avif",
+              "type": "Image",
+              "bytes": 28466,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/",
+      "summary": {
+        "lcp": 1136,
+        "cls": 0,
+        "fcp": 1124,
+        "domContentLoaded": 958.3000000007451,
+        "load": 1344,
+        "longTasks": 1,
+        "longTaskMs": 74,
+        "requests": 23,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 140340,
+          "Image": 262405,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 22374
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1264,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 73,
+          "fcp": 1256,
+          "domContentLoaded": 902.6999999992549,
+          "load": 1255.5999999977648,
+          "requests": 23,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 140340,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22374
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1008,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 74,
+          "fcp": 1000,
+          "domContentLoaded": 958.3000000007451,
+          "load": 1344,
+          "requests": 23,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 140340,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22374
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 1136,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 79,
+          "fcp": 1124,
+          "domContentLoaded": 1080.800000000745,
+          "load": 1455.300000000745,
+          "requests": 23,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 140340,
+            "Image": 262405,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22374
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/electric-current-correctors/",
+      "summary": {
+        "lcp": 908,
+        "cls": 0,
+        "fcp": 908,
+        "domContentLoaded": 872,
+        "load": 1232.2999999970198,
+        "longTasks": 1,
+        "longTaskMs": 63,
+        "requests": 22,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 141870,
+          "Image": 141822,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 22713
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1188,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 1188,
+          "domContentLoaded": 889.3000000007451,
+          "load": 1276.9000000022352,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22713
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 908,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 63,
+          "fcp": 908,
+          "domContentLoaded": 872,
+          "load": 1232.2999999970198,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22713
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 904,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 62,
+          "fcp": 904,
+          "domContentLoaded": 871.5999999977648,
+          "load": 1226.0999999977648,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 141822,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22713
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/voltshield-product-cutout.webp",
+              "type": "Image",
+              "bytes": 128979,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/products/cardiovolt-food-supplement/",
+      "summary": {
+        "lcp": 872,
+        "cls": 0.002924189814814815,
+        "fcp": 872,
+        "domContentLoaded": 838.5,
+        "load": 1221.199999999255,
+        "longTasks": 1,
+        "longTaskMs": 66,
+        "requests": 22,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 141870,
+          "Image": 133426,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 22167
+        }
+      },
+      "samples": [
+        {
+          "lcp": 956,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 66,
+          "fcp": 956,
+          "domContentLoaded": 892.6999999992549,
+          "load": 1285.7999999970198,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22167
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 856,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 64,
+          "fcp": 856,
+          "domContentLoaded": 821,
+          "load": 1191.8999999985099,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22167
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 872,
+          "cls": 0.002924189814814815,
+          "longTasks": 1,
+          "longTaskMs": 68,
+          "fcp": 872,
+          "domContentLoaded": 838.5,
+          "load": 1221.199999999255,
+          "requests": 22,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 141870,
+            "Image": 133426,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 22167
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/images/cardiovolt-product-cutout.webp",
+              "type": "Image",
+              "bytes": 120583,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/services/",
+      "summary": {
+        "lcp": 892,
+        "cls": 0,
+        "fcp": 892,
+        "domContentLoaded": 848.1000000014901,
+        "load": 1232.6000000014901,
+        "longTasks": 1,
+        "longTaskMs": 67,
+        "requests": 20,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 137238,
+          "Image": 12843,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 20999
+        }
+      },
+      "samples": [
+        {
+          "lcp": 896,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 74,
+          "fcp": 896,
+          "domContentLoaded": 848.1000000014901,
+          "load": 1252.9000000022352,
+          "requests": 20,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 20999
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 872,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 872,
+          "domContentLoaded": 833.6999999992549,
+          "load": 1232.6000000014901,
+          "requests": 20,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 20999
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 892,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 61,
+          "fcp": 892,
+          "domContentLoaded": 848.8000000007451,
+          "load": 1223.8999999985099,
+          "requests": 20,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 137238,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 20999
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "route": "/bulletin/",
+      "summary": {
+        "lcp": 756,
+        "cls": 0,
+        "fcp": 756,
+        "domContentLoaded": 723.1999999992549,
+        "load": 1163.199999999255,
+        "longTasks": 1,
+        "longTaskMs": 64,
+        "requests": 21,
+        "unfinished": 1,
+        "bytes": {
+          "Script": 142529,
+          "Image": 12843,
+          "Media": 0,
+          "Stylesheet": 34703,
+          "Font": 74240,
+          "Other": 19695
+        }
+      },
+      "samples": [
+        {
+          "lcp": 1200,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 67,
+          "fcp": 1200,
+          "domContentLoaded": 800.5999999977648,
+          "load": 1245.5999999977648,
+          "requests": 21,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 142529,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 19695
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 756,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 62,
+          "fcp": 756,
+          "domContentLoaded": 723.1999999992549,
+          "load": 1142.0999999977648,
+          "requests": 21,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 142529,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 19695
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        },
+        {
+          "lcp": 756,
+          "cls": 0,
+          "longTasks": 1,
+          "longTaskMs": 64,
+          "fcp": 756,
+          "domContentLoaded": 721.8000000007451,
+          "load": 1163.199999999255,
+          "requests": 21,
+          "unfinished": 1,
+          "bytes": {
+            "Script": 142529,
+            "Image": 12843,
+            "Media": 0,
+            "Stylesheet": 34703,
+            "Font": 74240,
+            "Other": 19695
+          },
+          "background": [
+            {
+              "path": "/favicon.ico",
+              "type": "Other",
+              "bytes": 0,
+              "finished": false
+            },
+            {
+              "path": "/",
+              "type": "Fetch",
+              "bytes": 761,
+              "finished": true
+            },
+            {
+              "path": "/__next._tree.txt",
+              "type": "Fetch",
+              "bytes": 1078,
+              "finished": true
+            },
+            {
+              "path": "/__next._index.txt",
+              "type": "Fetch",
+              "bytes": 3537,
+              "finished": true
+            },
+            {
+              "path": "/__next.__PAGE__.txt",
+              "type": "Fetch",
+              "bytes": 6886,
+              "finished": true
+            }
+          ],
+          "largest": [
+            {
+              "path": "/_next/static/chunks/092r-mewpaf3q.js",
+              "type": "Script",
+              "bytes": 62052,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/inter_latin-s.p.27fa3ydrbgk29.woff2",
+              "type": "Font",
+              "bytes": 49031,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3hcg696yt7n09.js",
+              "type": "Script",
+              "bytes": 39176,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3fhror9_7eg82.css",
+              "type": "Stylesheet",
+              "bytes": 29912,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/media/manrope_latin-s.p.0p-wng2nn8o-p.woff2",
+              "type": "Font",
+              "bytes": 25209,
+              "finished": true
+            },
+            {
+              "path": "/images/mln-mark-compact.webp",
+              "type": "Image",
+              "bytes": 12843,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/3wik0sjv2ak1a.js",
+              "type": "Script",
+              "bytes": 11443,
+              "finished": true
+            },
+            {
+              "path": "/_next/static/chunks/0li7vzj18bfpo.js",
+              "type": "Script",
+              "bytes": 8807,
+              "finished": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

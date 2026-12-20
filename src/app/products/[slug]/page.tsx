@@ -170,7 +170,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
                 const id = `${productId}~${variant.id}`;
                 return <li key={variant.id} id={`variant-${variant.id}`}>
                   <h3>{variant.name}</h3>
-                  {variant.priceLabel ? <p className="product-detail__price">{variant.priceLabel}</p> : null}
+                  {variant.priceLabel ? <p><strong>{variant.priceLabel}</strong></p> : null}
                   <dl>{specificationFields.filter((field) => variant.specifications[field.id] !== undefined).map((field) => <div key={field.id}>
                     <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: variant.specifications }, field)}</dd>
                   </div>)}</dl>
