@@ -46,13 +46,21 @@ export function within(parent, target) {
 }
 
 export async function privateState(root, configured) {
+  if (configured && (typeof configured !== "string" || !path.isAbsolute(configured) || (process.platform === "win32" && path.parse(configured).root.length < 2) || /\p{Cc}/u.test(configured))) {
+    throw new AtlasError("Set MLN_ATLAS_STATE to an absolute private directory.");
+  }
   const local = path.join(root, ".atlas");
   const state = path.resolve(configured || local);
   if (state !== local && (within(root, state) || within(state, root))) {
     throw new AtlasError("Place Studio state in .atlas or an independent private directory.");
   }
-  await mkdir(state, { recursive: true, mode: 0o700 });
-  const actual = await realpath(state);
+  let actual;
+  try {
+    await mkdir(state, { recursive: true, mode: 0o700 });
+    actual = await realpath(state);
+  } catch (error) {
+    throw new AtlasError(`Could not open the Studio state directory (${error.code ?? "filesystem error"}). Check MLN_ATLAS_STATE and folder permissions.`);
+  }
   if (path.relative(state, actual)) throw new AtlasError("The Studio state directory must resolve to itself.");
   return actual;
 }
