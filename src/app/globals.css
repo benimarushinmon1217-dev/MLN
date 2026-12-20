@@ -7184,3 +7184,55 @@ body {
   .product-detail__variants a { justify-content: flex-start; }
   .product-detail__variants li + li { border-inline-start: 0; border-top: 1px solid var(--apex-page-line); }
 }
+
+/* Keep the native menu usable before hydration and without JavaScript. */
+.mobile-navigation__toggle { list-style: none; cursor: pointer; }
+.mobile-navigation__toggle::-webkit-details-marker { display: none; }
+.mobile-navigation[open] .mobile-navigation__toggle span > span:first-child { transform: translateY(0.3rem) rotate(45deg); }
+.mobile-navigation[open] .mobile-navigation__toggle span > span:nth-child(2) { opacity: 0; }
+.mobile-navigation[open] .mobile-navigation__toggle span > span:last-child { transform: translateY(-0.3rem) rotate(-45deg); }
+
+@media (max-width: 699px) {
+  .site-header { height: auto; min-height: min(4.75rem, 100px); }
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-content: center;
+    height: auto;
+    min-height: inherit;
+    gap: 0.4rem;
+    padding-block: 0.35rem;
+  }
+  .site-navigation { display: none; }
+  .site-brand { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .site-brand__wordmark { min-width: 0; overflow-wrap: anywhere; }
+  .site-header__actions { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; }
+  .mobile-navigation__panel {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: calc(100vh - 100%);
+    height: calc(100dvh - 100%);
+  }
+}
+
+/* Icon controls keep usable hit areas when text is enlarged. */
+@media (max-width: 699px) {
+  .site-header__actions :is(.silva-search-link, .theme-toggle, .motion-toggle, .mobile-navigation__toggle) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .site-header__actions :is(.silva-search-link, .theme-toggle, .motion-toggle, .mobile-navigation__toggle) {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 699px) {
+  .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+}

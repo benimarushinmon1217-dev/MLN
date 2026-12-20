@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import type { SiteNavigationItem } from "@/types/content";
 import { SiteNavigationLinks } from "./site-navigation-links";
 
@@ -9,46 +9,46 @@ type MobileNavigationProps = {
 };
 
 export function MobileNavigation({ navigation }: MobileNavigationProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const toggleRef = useRef<HTMLElement>(null);
+
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false;
+  };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape" && isOpen) {
-      setIsOpen(false);
+    if (event.key === "Escape" && menuRef.current?.open) {
+      closeMenu();
       toggleRef.current?.focus();
     }
   };
 
   return (
-    <div className="mobile-navigation" onKeyDown={handleKeyDown}>
-      <button
+    <details className="mobile-navigation" onKeyDown={handleKeyDown} ref={menuRef}>
+      <summary
         className="mobile-navigation__toggle"
         aria-controls="mobile-primary-navigation"
-        aria-expanded={isOpen}
-        aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-        onClick={() => setIsOpen((open) => !open)}
+        aria-label="Navigation menu"
         ref={toggleRef}
-        type="button"
       >
         <span aria-hidden="true" style={{ display: "grid", width: "1.125rem", gap: "0.2rem" }}>
-          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor", transition: "transform var(--transition-fast)", transform: isOpen ? "translateY(0.3rem) rotate(45deg)" : "none" }} />
-          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor", transition: "opacity var(--transition-fast)", opacity: isOpen ? 0 : 1 }} />
-          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor", transition: "transform var(--transition-fast)", transform: isOpen ? "translateY(-0.3rem) rotate(-45deg)" : "none" }} />
+          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor" }} />
+          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor" }} />
+          <span style={{ display: "block", height: "2px", borderRadius: "2px", background: "currentColor" }} />
         </span>
-      </button>
+      </summary>
       <nav
         className="mobile-navigation__panel"
         aria-label="Mobile primary navigation"
         id="mobile-primary-navigation"
-        hidden={!isOpen}
       >
         <SiteNavigationLinks
           className="mobile-navigation__links"
           items={navigation}
-          onNavigate={() => setIsOpen(false)}
+          onNavigate={closeMenu}
           linkClassName="mobile-navigation__link"
         />
       </nav>
-    </div>
+    </details>
   );
 }

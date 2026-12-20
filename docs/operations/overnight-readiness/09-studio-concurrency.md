@@ -1,5 +1,7 @@
 # 09 — Studio concurrent editing
 
+Next checkpoint: [10 — Public showroom accessibility](10-showroom-accessibility.md).
+
 ## Result
 
 Local verification passed. The isolated sprint branch is `codex/overnight-operational-readiness`, based on checkpoint `fd7db48`. The operator workspace and its pending content were preserved. No push, merge, deployment or Cloudflare change was made.

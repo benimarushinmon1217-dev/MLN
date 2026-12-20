@@ -112,7 +112,7 @@ const interactions = async (browser) => {
     reducedMotion: "reduce", hasTouch: true, isMobile: true });
   observe(page, "interactions");
   await open(page, "/");
-  for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Open navigation menu"]) {
+  for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Navigation menu"]) {
     const box = await page.getByLabel(label).boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44, `${label} mobile touch target (${box?.width}x${box?.height}) must be at least 44x44px`);
   }
@@ -125,7 +125,7 @@ const interactions = async (browser) => {
   assert.equal(await frontPreset.getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "Zoom in" }).click();
   await page.getByRole("button", { name: "Reset product zoom" }).click();
-  const mobile = page.getByRole("button", { name: "Open navigation menu" });
+  const mobile = page.getByLabel("Navigation menu");
   await mobile.tap();
   await page.getByRole("navigation", { name: "Mobile primary navigation" }).waitFor();
   await page.getByRole("navigation", { name: "Mobile primary navigation" }).getByRole("link", { name: "About Us" }).focus();
