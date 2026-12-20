@@ -16,6 +16,8 @@ Verified locally on 2026-12-20 UTC in the operations sprint worktree. No publish
 - Graphics reject text that cannot fit instead of silently shortening it.
 - Announcement exports use the public publication rules.
 
+Next checkpoint: [12 — Search visibility](12-search-visibility.md).
+
 ## Verification
 
 - `npm run verify:marketing` passed with 29 labeled sample files, including local Studio downloads.
