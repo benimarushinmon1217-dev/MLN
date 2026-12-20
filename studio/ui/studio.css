@@ -370,3 +370,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; border-r
 @media (max-width: 380px) {
   .rail-toggle nav { grid-template-columns: 1fr; }
 }
+
+.draft-recovery { margin: 16px clamp(16px, 3vw, 44px) 0; }

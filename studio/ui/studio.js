@@ -138,6 +138,7 @@ async function api(path, data, file = false) {
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
     const error = new Error(result.error || `Studio request failed (${response.status}).`);
+    error.status = response.status;
     if (response.status === 404 && result.error === "That Studio address is unavailable.") {
       error.code = "STUDIO_SERVER_MISMATCH";
       error.message = "This Studio tab is newer than its running server. Stop the old Studio terminal, relaunch Studio from the MLN folder, and open the fresh launcher tab.";
@@ -198,9 +199,60 @@ function changed(key) {
   saveTimer = setTimeout(() => run(save), 900);
 }
 
+const recovery = panel();
+recovery.hidden = true;
+recovery.classList.add("draft-recovery");
+recovery.setAttribute("aria-label", "Draft recovery");
+main.before(recovery);
+
+function downloadEdits() {
+  const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = make("a", { href: url, download: "mln-private-draft-recovery.json" });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function recoverDraft(action) {
+  if (action === "reload" && !window.confirm("Reload the saved draft? Unsaved edits in this tab will be discarded. Download them first if needed.")) return;
+  const shell = document.querySelector(".shell");
+  shell.inert = true;
+  clearTimeout(saveTimer);
+  try {
+    if (savePromise) await savePromise.catch(() => {});
+    const saved = action === "reload" ? await api("draft")
+      : await api("drafts/reconcile", { revision: model.revision, content: model.content, decisions: model.decisions });
+    model = saved;
+    generation = savedGeneration = 0;
+    recovery.hidden = true;
+    setSaveStatus("saved", "Saved locally", "All changes saved locally");
+    await show(false);
+    message(action === "reload" ? "Saved draft reloaded." : "Changes reconciled and saved locally.");
+  } finally {
+    shell.inert = false;
+  }
+}
+
+function showRecovery(error) {
+  recovery.replaceChildren(
+    make("h2", {}, "Recover your edits"),
+    make("p", {}, "Your edits are still in this tab. Download a private copy before closing or reloading it."),
+    make("p", { role: "status" }, error.message),
+    actions(
+      error.status === 409 ? button("Combine with saved draft", () => run(() => recoverDraft("combine")), "primary")
+        : button("Retry save", () => run(save), "primary"),
+      button("Download my edits", downloadEdits),
+      button("Reload saved draft", () => run(() => recoverDraft("reload"))),
+    ),
+  );
+  recovery.hidden = false;
+}
+
 async function save() {
   clearTimeout(saveTimer);
-  if (savePromise) await savePromise;
+  if (savePromise) { await savePromise; return save(); }
   if (generation === savedGeneration) return model;
   const current = generation;
   setSaveStatus("saving", "Saving draft locally…", "Saving…");
@@ -214,10 +266,18 @@ async function save() {
       baseDigest: saved.baseDigest,
     });
     savedGeneration = current;
-    setSaveStatus("saved", `Saved locally ${dateTime(saved.savedAt)}`, "All changes saved locally");
+    recovery.hidden = true;
+    if (generation === current) {
+      setSaveStatus("saved", `Saved locally ${dateTime(saved.savedAt)}`, "All changes saved locally");
+    } else {
+      setSaveStatus("unsaved", "Newer changes are waiting to save", "Unsaved changes");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => run(save), 900);
+    }
     return model;
   } catch (error) {
     setSaveStatus("error", "Draft save failed. Your edits remain open in this tab.", "Save failed — edits still open");
+    showRecovery(error);
     throw error;
   } finally {
     savePromise = undefined;
@@ -954,6 +1014,28 @@ async function drafts() {
             description: "All items currently match the baseline content.",
             action: linkButton("Edit products", "#products", "primary"),
           }),
+      ),
+      panel(
+        make("h2", {}, "Restore a downloaded draft"),
+        make("p", { class: "subtle" }, "Recovery files contain private content. Restoring replaces the working draft and keeps the current version in autosaves."),
+        (() => {
+          const file = make("input", { type: "file", accept: ".json,application/json" });
+          return make("div", {}, field("Private recovery file", file), button("Restore recovery file", () => run(async () => {
+            if (!file.files[0]) throw new Error("Choose a recovery file first.");
+            if (file.files[0].size > 4000000) throw new Error("The recovery file exceeds the 4 MB limit.");
+            const workspace = JSON.parse(await file.files[0].text());
+            await save();
+            const typed = await typedConfirmDialog({
+              headingId: "confirm-heading", title: "Restore this private draft?",
+              description: "This replaces the current working draft. Type RESTORE DRAFT to continue.",
+              expected: "RESTORE DRAFT", confirmLabel: "Restore draft", dangerous: true,
+            });
+            if (typed !== "RESTORE DRAFT") return;
+            model = await api("drafts/import", { workspace, revision: model.revision, confirmation: typed });
+            message("Private recovery file restored locally.");
+            await show(false);
+          })));
+        })(),
       ),
       panel(
         make("h2", {}, "Recent autosaves (recovery)"),
@@ -1826,13 +1908,17 @@ mobileRailQuery.addEventListener("change", syncRailToggle);
 
 window.addEventListener("hashchange", () => run(async () => {
   if (model) {
-    try { await save(); } catch (error) { message(`${error.message} Edits stay open in your browser.`, true); }
+    try { await save(); } catch (error) {
+      history.replaceState(null, "", "#" + route);
+      message(error.message, true);
+      return;
+    }
   }
   await show(true);
 }));
 
 window.addEventListener("beforeunload", (event) => {
-  if (generation !== savedGeneration) event.preventDefault();
+  if (generation !== savedGeneration) { event.preventDefault(); event.returnValue = ""; }
 });
 
 run(async () => {

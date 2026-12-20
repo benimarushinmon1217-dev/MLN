@@ -102,12 +102,15 @@ test("release approval rejects a changed staged tree without promoting it", asyn
   await git(work, [...identity, "commit", "--quiet", "-m", "Fixture base"]);
   const base = (await git(work, ["rev-parse", "HEAD"])).stdout.trim();
   const tree = (await git(work, ["write-tree"])).stdout.trim();
-  const workspace = { baseDigest: digest("fixture base") };
+  const root = path.join(dir, "source");
+  const approved = { title: "Approved" };
+  await saveJson(path.join(root, contentPath), approved);
+  const workspace = { baseDigest: digest(json(approved)) };
   await saveJson(path.join(release, "private.json"), { workspace, candidate: {} });
   await saveJson(path.join(release, "review.json"), { id, state: "ready", base, tree });
   await saveJson(path.join(work, "content.json"), { title: "Unauthorized edit" });
   await git(work, ["add", "content.json"]);
-  const publishing = createPublishing({ root: work, state, drafts: { get: async () => workspace } });
+  const publishing = createPublishing({ root, state, drafts: { get: async () => workspace } });
   await assert.rejects(() => publishing.approve({ id, confirmation: `PUBLISH ${id}` }), /staged Git tree changed/);
   assert.equal((await publishing.readReview(id)).state, "ready");
   assert.equal((await git(work, ["rev-parse", "HEAD"])).stdout.trim(), base);

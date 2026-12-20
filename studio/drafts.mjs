@@ -90,6 +90,12 @@ export function summarizeChanges(base, candidate) {
 export function createDraftStore({ root, state }) {
   const file = path.join(state, "draft.json");
   const checkpoints = path.join(state, "draft-checkpoints");
+  let pending = Promise.resolve();
+  function exclusive(operation) {
+    const result = pending.then(operation);
+    pending = result.catch(() => {});
+    return result;
+  }
   const approved = () => readJson(path.join(root, contentPath));
 
   async function get() {
@@ -100,7 +106,7 @@ export function createDraftStore({ root, state }) {
   }
 
   async function checkpoint(previous) {
-    if (previous.revision > 0) await saveJson(path.join(checkpoints, `autosave-${previous.revision % 12}.json`), previous);
+    await saveJson(path.join(checkpoints, `autosave-${previous.revision % 12}.json`), previous);
   }
 
   async function save({ revision, content, decisions }) {
@@ -111,6 +117,52 @@ export function createDraftStore({ root, state }) {
     await checkpoint(previous);
     await saveJson(file, next);
     return next;
+  }
+
+  async function reconcile({ revision, content, decisions }) {
+    const current = await get();
+    if (revision === current.revision) return save({ revision, content, decisions });
+    if (!Number.isSafeInteger(revision) || revision < 0 || revision > current.revision) {
+      throw new AtlasError("The draft revision is invalid. Download your edits before reloading.", 409);
+    }
+    const base = await readJson(path.join(checkpoints, `autosave-${revision % 12}.json`), null);
+    if (!base || base.revision !== revision || base.baseDigest !== current.baseDigest) {
+      throw new AtlasError("The draft history or approved base changed. Download your edits before reloading.", 409);
+    }
+    validateWorkspace({ ...base, content, decisions }, current.base);
+    const merged = structuredClone(current);
+    const conflicts = [];
+    function choose(key, before, local, latest, apply) {
+      if (same(before, local) || same(local, latest)) return;
+      if (!same(before, latest)) { conflicts.push(key); return; }
+      apply(local);
+    }
+    for (const key of Object.keys(content)) {
+      if (key === "schemaVersion") continue;
+      if (!collections.includes(key)) {
+        const pair = (workspace) => [workspace.content[key], workspace.decisions[key]];
+        choose(key, pair(base), pair({ content, decisions }), pair(current), ([value, choice]) => {
+          merged.content[key] = value;
+          if (choice === undefined) delete merged.decisions[key]; else merged.decisions[key] = choice;
+        });
+        continue;
+      }
+      const maps = [base.content[key], content[key], current.content[key]]
+        .map((rows) => new Map(rows.map((row) => [row.id, row])));
+      const result = new Map(current.content[key].map((row) => [row.id, row]));
+      for (const id of new Set(maps.flatMap((map) => [...map.keys()]))) {
+        const decisionKey = key + "/" + id;
+        const pair = (map, choices) => [map.get(id), choices[decisionKey]];
+        choose(decisionKey, pair(maps[0], base.decisions), pair(maps[1], decisions), pair(maps[2], current.decisions),
+          ([value, choice]) => {
+            if (value === undefined) result.delete(id); else result.set(id, value);
+            if (choice === undefined) delete merged.decisions[decisionKey]; else merged.decisions[decisionKey] = choice;
+          });
+      }
+      merged.content[key] = [...result.values()];
+    }
+    if (conflicts.length) throw new AtlasError("Both tabs changed " + conflicts.slice(0, 8).join(", ") + ". Download your edits before reloading.", 409);
+    return save({ revision: current.revision, content: merged.content, decisions: merged.decisions });
   }
 
   async function importDraft(remote, revision) {
@@ -131,15 +183,29 @@ export function createDraftStore({ root, state }) {
       const [section, id] = key.split("/");
       const currentValue = id ? previous.content[section].find((item) => item.id === id) : previous.content[section];
       const preparedValue = id ? preparedWorkspace.content[section].find((item) => item.id === id) : preparedWorkspace.content[section];
-      if (choice === "ready" && decisions[key] === choice && same(currentValue, preparedValue)) delete decisions[key];
-      if (["withdraw", "archived"].includes(choice) && id && !candidate[section]?.some((item) => item.id === id)) delete decisions[key];
+      const publishedValue = id ? candidate[section]?.find((item) => item.id === id) : candidate[section];
+      if (choice === "ready" && decisions[key] === choice && same(currentValue, preparedValue) &&
+          same(currentValue, publishedValue)) delete decisions[key];
+      if (["withdraw", "archived"].includes(choice) && id && decisions[key] === choice &&
+          same(currentValue, preparedValue) && !candidate[section]?.some((item) => item.id === id)) delete decisions[key];
     }
     const next = { ...previous, base: candidate, baseDigest: digest(json(candidate)), decisions,
-      revision: previous.revision + 1, savedAt: time() };
-    // A previous revision restored into the base is also available for future edits.
-    for (const key of collections) {
-      const ids = new Set(next.content[key].map((item) => item.id));
-      next.content[key] = [...next.content[key], ...candidate[key].filter((item) => !ids.has(item.id))];
+      content: structuredClone(previous.content), revision: previous.revision + 1, savedAt: time() };
+    // Refresh unchanged records after a rollback while retaining private edits.
+    for (const key of Object.keys(next.content)) {
+      if (key === "schemaVersion") continue;
+      if (!collections.includes(key)) {
+        if (!previous.decisions[key] && same(previous.content[key], previous.base[key])) next.content[key] = structuredClone(candidate[key]);
+        continue;
+      }
+      const old = new Map(previous.base[key].map((item) => [item.id, item]));
+      const current = new Map(previous.content[key].map((item) => [item.id, item]));
+      const published = new Map(candidate[key].map((item) => [item.id, item]));
+      for (const id of new Set([...old.keys(), ...current.keys(), ...published.keys()])) {
+        if (previous.decisions[key + "/" + id] || !same(current.get(id), old.get(id))) continue;
+        if (published.has(id)) current.set(id, structuredClone(published.get(id))); else current.delete(id);
+      }
+      next.content[key] = [...current.values()];
     }
     validateWorkspace(next, candidate);
     await checkpoint(previous);
@@ -174,5 +240,12 @@ export function createDraftStore({ root, state }) {
     return entries;
   }
 
-  return { approved, get, save, importDraft, markPublished, restoreCheckpoint, listCheckpoints };
+  return {
+    approved, get, listCheckpoints,
+    save: (input) => exclusive(() => save(input)),
+    reconcile: (input) => exclusive(() => reconcile(input)),
+    importDraft: (...args) => exclusive(() => importDraft(...args)),
+    markPublished: (...args) => exclusive(() => markPublished(...args)),
+    restoreCheckpoint: (...args) => exclusive(() => restoreCheckpoint(...args)),
+  };
 }

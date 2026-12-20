@@ -1,5 +1,7 @@
 # 08 — Morning handover
 
+Follow-up verification is in [09 — Studio concurrent editing](09-studio-concurrency.md).
+
 ## Executive summary
 
 Local overnight sprint complete. The Studio recovery fixes, staff workflow improvement and clean release rehearsal passed final local verification on 2026-12-20 UTC. The signed candidate is for review only. No publishing, push, merge or hosted changes occurred. PR #53 was left untouched.
