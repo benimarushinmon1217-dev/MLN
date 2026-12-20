@@ -1189,7 +1189,7 @@ async function publishing() {
   const prepareButton = button("Prepare changes for release review", () => prepare(undefined), "primary");
   prepareButton.disabled = !readiness.canPrepare;
 
-  const latestCandidate = bridge?.candidates?.[0] || null;
+  const latestCandidate = bridge?.candidates?.find((item) => item.mode !== "staging") || null;
   const prepareCandidateBtn = button("Prepare verified local candidate", () => run(async () => {
     prepareCandidateBtn.disabled = true;
     try {
@@ -1250,8 +1250,66 @@ async function publishing() {
   runSimRollbackBtn.id = "run-sim-rollback";
   runSimRollbackBtn.disabled = !hasSimDeployTarget;
 
+  const staging = bridge?.staging;
+  const stagingCandidate = staging?.candidate;
+  const stagingScenario = make("select", { "aria-label": "Staging rehearsal scenario" },
+    (bridge?.simulation?.scenarios ?? []).map((item) => make("option", { value: item.id }, item.label)));
+  const stagingTargets = make("select", { "aria-label": "Retained staging deployment" },
+    (staging?.deployments ?? []).filter((item) => item.finalState === "DEPLOYED" && item.deploymentId)
+      .map((item) => make("option", { value: item.deploymentId }, item.deploymentId)));
+  const stagingConfirm = async (expected) => typedConfirmDialog({
+    headingId: "confirm-heading", title: "Confirm local staging rehearsal",
+    description: `Type ${expected}. No data will be sent to Cloudflare.`, expected, confirmLabel: "Confirm rehearsal",
+  });
+  const stagingButton = (label, disabled, action) => {
+    const control = button(label, () => run(action));
+    control.disabled = disabled;
+    return control;
+  };
+  const stagingPanel = panel(
+    make("h2", {}, "MLN staging rehearsal"),
+    make("p", { class: "small" }, "Target https://mln-staging.pages.dev. Builds use approved content and exclude review samples. All deployment actions here are simulated."),
+    actions(button("Prepare staging candidate", () => run(async () => {
+      const result = await api("production-bridge/candidate", { mode: "staging" });
+      message(`Prepared staging candidate ${result.candidateId}.`);
+      await show(false);
+    }))),
+    make("p", { class: "small" }, stagingCandidate
+      ? `${stagingCandidate.candidateId} · ${stagingCandidate.stale ? "Stale" : "Current"} · ${stagingCandidate.artifactDigest}`
+      : "No staging candidate prepared."),
+    field("Staging rehearsal scenario", stagingScenario, true),
+    actions(stagingButton("Simulate staging deployment", !stagingCandidate || stagingCandidate.stale || Boolean(staging?.inFlight) || staging?.currentState === "REMOTE_STATE_UNKNOWN", async () => {
+      const confirmation = await stagingConfirm("SIMULATE DEPLOY");
+      if (confirmation !== "SIMULATE DEPLOY") return;
+      const result = await api("production-bridge/simulate-staging", {
+        destination: "mln-staging", candidateId: stagingCandidate?.candidateId, scenario: stagingScenario.value, confirmation,
+      });
+      message(`Staging simulation ${result.finalState}.`);
+      await show(false);
+    })),
+    field("Retained staging deployment", stagingTargets, true),
+    actions(stagingButton("Simulate staging rollback", !stagingTargets.options.length || Boolean(staging?.inFlight) || staging?.currentState === "REMOTE_STATE_UNKNOWN", async () => {
+      const confirmation = await stagingConfirm("SIMULATE ROLLBACK");
+      if (confirmation !== "SIMULATE ROLLBACK") return;
+      const result = await api("production-bridge/rollback-staging", {
+        destination: "mln-staging", targetDeploymentId: stagingTargets.value, confirmation,
+      });
+      message(`Staging rollback ${result.finalState}.`);
+      await show(false);
+    })),
+    staging?.currentState === "REMOTE_STATE_UNKNOWN" || staging?.inFlight
+      ? actions(...["success", "failure"].map((outcome) => button(`Reconcile simulated ${outcome}`, () => run(async () => {
+        const confirmation = await stagingConfirm("RECONCILE STAGING");
+        if (confirmation !== "RECONCILE STAGING") return;
+        await api("production-bridge/reconcile-staging", { destination: "mln-staging", outcome, confirmation });
+        await show(false);
+      })))) : null,
+    make("p", { class: "small" }, `Last simulated status ${staging?.currentState ?? "LOCAL_READY"}.`),
+  );
+
   const bridgeGrid = bridge
     ? grid(
+      stagingPanel,
       panel(
         make("h2", {}, "Website publication stages"),
         make("p", { class: "subtle" }, "Tracks each local and online gate honestly. Local saving or builds never silently change the live website."),

@@ -485,6 +485,12 @@ try {
   await bPage.goto(bridgeStudio.loginUrl, { waitUntil: "networkidle" });
   await bPage.waitForSelector('main[aria-busy="false"] h1');
   await bPage.locator('#navigation a[href="#publishing"]').click();
+  await bPage.getByRole("heading", { name: "MLN staging rehearsal" }).waitFor();
+  assert.equal(await bPage.getByRole("button", { name: "Simulate staging deployment" }).isDisabled(), true);
+  assert.equal(await bPage.getByRole("button", { name: "Simulate staging rollback" }).isDisabled(), true);
+  await bPage.setViewportSize({ width: 390, height: 844 });
+  await assertNoOverflow(bPage, "staging-rehearsal-mobile");
+  await bPage.setViewportSize({ width: 1440, height: 900 });
   await bPage.waitForSelector("#prepare-candidate-btn:not([disabled])");
   await bPage.locator("#prepare-candidate-btn").click();
   await bPage.waitForFunction(() => document.body.innerText.includes("Current & verified"));

@@ -258,6 +258,15 @@ export async function startStudio({ port = 0, ...options } = {}) {
       if (route === "/api/production-bridge/simulate-deploy") {
         return send(response, 200, await mutate(() => productionBridge.simulateDeploy(input)));
       }
+      if (route === "/api/production-bridge/simulate-staging") {
+        return send(response, 200, await mutate(() => productionBridge.simulateStaging(input)));
+      }
+      if (route === "/api/production-bridge/rollback-staging") {
+        return send(response, 200, await mutate(() => productionBridge.rollbackStaging(input)));
+      }
+      if (route === "/api/production-bridge/reconcile-staging") {
+        return send(response, 200, await mutate(() => productionBridge.reconcileStaging(input)));
+      }
       if (route === "/api/production-bridge/simulate-rollback") {
         return send(response, 200, await mutate(() => productionBridge.simulateRollback(input)));
       }

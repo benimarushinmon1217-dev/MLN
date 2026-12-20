@@ -30,6 +30,8 @@ Use the media library to inspect references and copy a media path into the edito
 
 Draft transfer is an optional advanced workflow. Under **More tools → Draft sync**, an authorized operator can synchronize encrypted drafts between workstations using a separate private Git repository. Keep the transfer passphrase in the approved password manager. Concurrent edits stop synchronization until both copies are reconciled. [Backup and recovery guide](RECOVERY.md)
 
+For the local staging rehearsal and separately authorized manual procedure, see [Staging publishing](STAGING_PUBLISHING.md).
+
 ## Review and approve a release
 
 0. Open **Review → Release readiness** (`#releaseReadiness`) for a centralized read-only overview of preview vs production readiness across content validation, freshness, missing media, lifecycle blocks, schedules, backups, configuration, and manual owner sign-off.

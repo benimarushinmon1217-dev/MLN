@@ -33,7 +33,7 @@ async function fixture(t) {
 }
 
 async function installFixture(root) {
-  for (const name of ["studio", "src/content", "src/lib", "scripts/public-files.mjs", "package.json", "Launch Content Studio.cmd"]) {
+  for (const name of ["studio", "src/content", "src/lib", "scripts/public-files.mjs", "scripts/check-staging-samples.mjs", "scripts/check-staging-inputs.mjs", "package.json", "Launch Content Studio.cmd"]) {
     const target = path.join(root, name);
     await mkdir(path.dirname(target), { recursive: true });
     await cp(path.join(repository, name), target, { recursive: true });

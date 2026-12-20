@@ -5,6 +5,9 @@ import {
   AtlasError, buildEnv, cleanLog, contentPath, digest, filesUnder, git, json, npm, readJson, regularFile, saveJson, shaPattern, time, token,
 } from "./core.mjs";
 import { summarizeChanges } from "./drafts.mjs";
+import { assertStagingDestination, assertStagingExport, matchStagingDeployment, STAGING_PAGES } from "./staging-pages.mjs";
+import { assertCommittedInputs } from "../scripts/check-staging-inputs.mjs";
+import { planPublicFiles } from "../scripts/public-files.mjs";
 import { assertContent, assertExport, inspectExport } from "./health.mjs";
 import { validateContent } from "../src/content/schema.mjs";
 import { stageInstalledDependencies } from "./publishing.mjs";
@@ -70,9 +73,17 @@ function recordSimulation(history, entry) {
   return lastValid && !recent.includes(lastValid) ? [lastValid, ...recent.slice(-24)] : recent;
 }
 
+function recordStaging(history, entry) {
+  const retained = recordSimulation(history, entry);
+  const lastDeployment = [...(history ?? []), entry].findLast((item) => item.finalState === RELEASE_STATES.DEPLOYED);
+  if (lastDeployment && !retained.includes(lastDeployment)) retained.unshift(lastDeployment);
+  return retained;
+}
+
 function defaultLedger() {
   return {
     schemaVersion: 1,
+    staging: { currentState: RELEASE_STATES.LOCAL_READY, activeCandidateId: null, activeDeploymentId: null, lastDeployment: null, inFlight: null, deployments: [], updatedAt: null },
     production: {
       currentState: RELEASE_STATES.UNCONFIGURED,
       activeCandidateId: null,
@@ -189,6 +200,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     }
     return {
       schemaVersion: 1,
+      staging: { ...defaultLedger().staging, ...(raw.staging || {}) },
       production: { ...defaultLedger().production, ...(raw.production || {}) },
       simulation: { ...defaultLedger().simulation, ...(raw.simulation || {}) },
     };
@@ -222,6 +234,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       createdAt: manifest.createdAt,
       mode: manifest.mode,
       origin: manifest.origin,
+      destination: manifest.destination ?? null,
       approvedContentDigest: manifest.approvedContentDigest,
       stale,
       sourceIdentity: manifest.sourceIdentity,
@@ -240,6 +253,10 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     const all = await listCandidates();
     if (all.length <= MAX_RETAINED_CANDIDATES) return;
     const protectedIds = new Set([
+      ledger.staging.activeCandidateId,
+      ledger.staging.lastDeployment?.candidateId,
+      ledger.staging.deployments?.findLast(isSuccessfulSimulation)?.candidateId,
+      ...(ledger.staging.deployments ?? []).map((d) => d.candidateId),
       ledger.production.activeCandidateId,
       ledger.production.latestVerifiedCandidateId,
       ledger.simulation.activeCandidateId,
@@ -259,7 +276,16 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     try {
       await mkdir(work, { recursive: true });
       const entries = ["src", "public", "scripts", "next.config.ts", "tsconfig.json", "postcss.config.mjs", "package.json", "package-lock.json"];
-      for (const rel of entries) {
+      if (mode === "staging") {
+        const tracked = (await git(root, ["ls-files", "--cached", "-z", "--", ...entries])).stdout.split("\0").filter(Boolean);
+        for (const name of tracked) {
+          if (/(?:^|\/)\.(?:env|atlas|git)(?:[.\/]|$)/i.test(name)) throw new AtlasError("Private source file in staging checkout.", 422);
+          const source = await regularFile(root, name);
+          const target = path.join(work, name);
+          await mkdir(path.dirname(target), { recursive: true });
+          await copyFile(source, target);
+        }
+      } else for (const rel of entries) {
         const src = path.join(root, rel);
         const dst = path.join(work, rel);
         await copyRecursiveSafe(src, dst, root, state).catch((e) => {
@@ -267,9 +293,9 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         });
       }
       await saveJson(path.join(work, contentPath), approved);
-      await media?.copyReferencedMedia?.(approved, work);
+      if (mode !== "staging") await media?.copyReferencedMedia?.(approved, work);
       await stageInstalledDependencies(root, work, hooks);
-      const env = buildEnv(origin, mode === "draft");
+      const env = mode === "staging" ? { ...buildEnv("https://example.invalid"), MLN_REVIEW_SAMPLES: "0", MLN_ATLAS_PREVIEW: "0" } : buildEnv(origin, mode === "draft");
       await npm(work, ["run", mode === "release" ? "build:release" : "build:preview"], { ...hooks, env, timeout: 360_000 });
       await copyExportDirectory(path.join(work, "out"), targetOutDir);
     } finally {
@@ -280,6 +306,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
   async function prepareCandidate({ mode, sourceExportDir = null, buildExport = null } = {}, hooks = {}) {
     const releaseLock = await acquireOperationLock(prodDir, "prepare-candidate");
     const stages = [];
+    const stagingSource = mode === "staging" ? await readSourceIdentity(root) : null;
     const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15).toLowerCase();
     const candidateId = `rc-${stamp}-${token().slice(0, 8)}`;
     const candDir = path.join(candidatesDir, candidateId);
@@ -289,13 +316,20 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       const [approved, settings, ledger] = await Promise.all([drafts.approved(), config.read(), readLedger()]);
       assertContent(approved);
       const approvedContentDigest = digest(json(approved));
+      if (mode === "staging" && (!stagingSource?.hasGit || stagingSource.dirtyTree)) {
+        throw new AtlasError("Prepare staging from a clean committed checkout.", 409);
+      }
+      if (mode === "staging" && !sourceExportDir && !buildExport) {
+        const plan = planPublicFiles(root, { MLN_BUILD_MODE: "preview", MLN_REVIEW_SAMPLES: "0", MLN_ATLAS_PREVIEW: "0" }, approved);
+        assertCommittedInputs(root, ["src/content/approved.json", ...[...plan.publish, ...plan.downloads].map((name) => `public/${name}`)]);
+      }
 
       let effectiveMode = mode;
       if (!effectiveMode) {
         effectiveMode = settings.siteOrigin.endsWith(".invalid") ? "preview" : "release";
       }
-      if (!["preview", "release"].includes(effectiveMode)) {
-        throw new AtlasError("Candidate build mode must be preview or release.");
+      if (!["preview", "release", "staging"].includes(effectiveMode)) {
+        throw new AtlasError("Candidate build mode must be preview, release or staging.");
       }
 
       stages.push({ step: "Generating website", at: time(), status: "done" });
@@ -305,6 +339,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         await buildExport({ root, approved, mode: effectiveMode, origin: settings.siteOrigin, outputDir: artifactDir });
       } else if (sourceExportDir) {
         await copyExportDirectory(sourceExportDir, artifactDir);
+      } else if (effectiveMode === "staging") {
+        await runIsolatedBuild(approved, effectiveMode, settings.siteOrigin, artifactDir, hooks);
       } else {
         const existingOut = path.join(root, "out");
         let reused = false;
@@ -325,7 +361,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       }
 
       stages.push({ step: "Verifying public files", at: time(), status: "done" });
-      const health = await assertExport(artifactDir, {
+      const health = effectiveMode === "staging" ? await assertStagingExport(artifactDir, approved) : await assertExport(artifactDir, {
         content: approved,
         origin: effectiveMode === "release" ? settings.siteOrigin : undefined,
         preview: effectiveMode === "preview",
@@ -346,6 +382,9 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       const mediaCount = (health.files ?? []).filter((f) => /^(?:images|videos|media|downloads)\//.test(f.name)).length;
       const artifactDigest = digest(json(health.files));
       const srcId = await readSourceIdentity(root);
+      if (effectiveMode === "staging" && (!srcId.hasGit || srcId.dirtyTree || srcId.gitHead !== stagingSource.gitHead)) {
+        throw new AtlasError("The staging source changed during the build. Prepare a fresh candidate.", 409);
+      }
 
       stages.push({ step: "Recording release candidate", at: time(), status: "done" });
       const manifest = {
@@ -353,7 +392,8 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         candidateId,
         createdAt: time(),
         mode: effectiveMode,
-        origin: settings.siteOrigin,
+        origin: effectiveMode === "staging" ? STAGING_PAGES.origin : settings.siteOrigin,
+        ...(effectiveMode === "staging" ? { destination: STAGING_PAGES.project } : {}),
         approvedContentDigest,
         sourceIdentity: srcId,
         mediaCount,
@@ -375,6 +415,14 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       await saveJson(path.join(candDir, "manifest.json"), manifest);
       const attestation = await signCandidate({ prodDir, candDir, manifest });
       manifest.attestation = attestation;
+
+      if (effectiveMode === "staging") {
+        ledger.staging.activeCandidateId = candidateId;
+        ledger.staging.updatedAt = time();
+        await saveLedger(ledger);
+        await pruneCandidates(ledger);
+        return sanitizeManifest(manifest, approvedContentDigest);
+      }
 
       // Record state transition safely in ledger
       const nextProdState = RELEASE_STATES.CANDIDATE_VERIFIED;
@@ -502,6 +550,133 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     };
   }
 
+  async function simulateStaging({ candidateId, destination, scenario = "success", confirmation } = {}) {
+    assertStagingDestination(destination);
+    if (confirmation !== "SIMULATE DEPLOY") throw new AtlasError("Enter SIMULATE DEPLOY for the staging rehearsal.");
+    const releaseLock = await acquireOperationLock(prodDir, "simulate-staging");
+    try {
+      const ledger = await readLedger();
+      const staging = ledger.staging;
+      if (staging.currentState === RELEASE_STATES.REMOTE_STATE_UNKNOWN || staging.inFlight) {
+        throw new AtlasError("Reconcile the interrupted staging rehearsal before retrying.", 409);
+      }
+      if (!candidateId || candidateId !== staging.activeCandidateId) throw new AtlasError("Select the latest staging candidate.", 409);
+      const verification = await verifyCandidate(candidateId);
+      const manifest = verification.manifest;
+      if (!verification.valid || manifest.mode !== "staging" || manifest.destination !== destination ||
+          manifest.origin !== STAGING_PAGES.origin) throw new AtlasError("Staging candidate is stale, damaged or has the wrong destination.", 409);
+      const source = await readSourceIdentity(root);
+      if (!source.hasGit || source.dirtyTree || source.gitHead !== manifest.sourceIdentity.gitHead) {
+        throw new AtlasError("The staging source revision changed. Prepare a fresh candidate from a clean checkout.", 409);
+      }
+      if (!SIMULATION_SCENARIOS.some((item) => item.id === scenario)) throw new AtlasError("Unknown staging simulation scenario.");
+      staging.inFlight = { candidateId, scenario, revision: source.gitHead, startedAt: time() };
+      staging.currentState = RELEASE_STATES.DEPLOYING;
+      await saveLedger(ledger);
+      const raw = await simAdapter.initiateDeploy({ candidate: manifest, scenario });
+      const result = simAdapter.interpretResult(raw);
+      let status = null;
+      if (result.ok) {
+        status = matchStagingDeployment({ result: [{
+          id: result.deploymentId, project_name: destination, environment: "production",
+          deployment_trigger: { metadata: { branch: STAGING_PAGES.branch, commit_hash: source.gitHead } },
+          latest_stage: { name: "deploy", status: raw.forceVerifyFailure ? "failure" : "success" },
+        }] }, { deploymentId: result.deploymentId, revision: source.gitHead });
+      }
+      const finalState = result.ok ? (status?.status === "success" ? RELEASE_STATES.DEPLOYED : RELEASE_STATES.FAILED) :
+        result.reconciliationRequired ? RELEASE_STATES.REMOTE_STATE_UNKNOWN : RELEASE_STATES.FAILED;
+      const entry = {
+        id: `staging-sim-${token().slice(0, 10)}`, deploymentId: result.deploymentId || null,
+        versionId: result.versionId || null, candidateId, destination, revision: source.gitHead,
+        artifactDigest: manifest.artifactDigest, approvedContentDigest: manifest.approvedContentDigest,
+        scenario, finalState, providerStatus: status?.status ?? null,
+        failureKind: result.ok && status?.status !== "success" ? "remote_verification_failed" : result.failureKind,
+        reconciliationRequired: Boolean(result.reconciliationRequired), simulated: true, externalCallsMade: 0, recordedAt: time(),
+      };
+      staging.inFlight = null;
+      staging.currentState = finalState;
+      if (finalState === RELEASE_STATES.DEPLOYED) staging.activeDeploymentId = entry.deploymentId;
+      staging.lastDeployment = entry;
+      staging.deployments = recordStaging(staging.deployments, entry);
+      staging.updatedAt = time();
+      await saveLedger(ledger);
+      return entry;
+    } finally { await releaseLock(); }
+  }
+
+  async function rollbackStaging({ destination, targetDeploymentId, confirmation, scenario = "rollback_success" } = {}) {
+    assertStagingDestination(destination);
+    if (confirmation !== "SIMULATE ROLLBACK") throw new AtlasError("Enter SIMULATE ROLLBACK for the staging rehearsal.");
+    const releaseLock = await acquireOperationLock(prodDir, "rollback-staging");
+    try {
+      const ledger = await readLedger();
+      const staging = ledger.staging;
+      if (staging.currentState === RELEASE_STATES.REMOTE_STATE_UNKNOWN || staging.inFlight) {
+        throw new AtlasError("Reconcile the interrupted staging rehearsal before rollback.", 409);
+      }
+      const target = staging.deployments.findLast((entry) => entry.finalState === RELEASE_STATES.DEPLOYED &&
+        entry.destination === destination && entry.deploymentId === targetDeploymentId);
+      if (!target) throw new AtlasError("Select a verified staging deployment to restore.", 409);
+      const verification = await verifyCandidate(target.candidateId);
+      if (verification.tampered || verification.manifest.destination !== destination ||
+          verification.manifest.artifactDigest !== target.artifactDigest) {
+        throw new AtlasError("The retained staging candidate failed integrity verification.", 409);
+      }
+      const result = await simAdapter.executeRollback({ targetDeployment: target, scenario });
+      const entry = { ...target, id: `staging-rb-${token().slice(0, 10)}`, scenario,
+        finalState: result.ok ? RELEASE_STATES.ROLLED_BACK : RELEASE_STATES.FAILED,
+        failureKind: result.failureKind ?? null, simulated: true, externalCallsMade: 0, recordedAt: time() };
+      staging.currentState = entry.finalState;
+      if (entry.finalState === RELEASE_STATES.ROLLED_BACK) staging.activeDeploymentId = entry.deploymentId;
+      staging.lastDeployment = entry;
+      staging.deployments = recordStaging(staging.deployments, entry);
+      staging.updatedAt = time();
+      await saveLedger(ledger);
+      return entry;
+    } finally { await releaseLock(); }
+  }
+
+  async function reconcileStaging({ destination, confirmation, outcome } = {}) {
+    assertStagingDestination(destination);
+    if (confirmation !== "RECONCILE STAGING" || !["success", "failure"].includes(outcome)) {
+      throw new AtlasError("Confirm the simulated staging status before reconciliation.");
+    }
+    const releaseLock = await acquireOperationLock(prodDir, "reconcile-staging");
+    try {
+      const ledger = await readLedger();
+      const staging = ledger.staging;
+      if (!staging.inFlight && staging.currentState !== RELEASE_STATES.REMOTE_STATE_UNKNOWN) {
+        throw new AtlasError("No interrupted staging rehearsal needs reconciliation.", 409);
+      }
+      const previous = staging.inFlight || staging.lastDeployment;
+      const verification = await verifyCandidate(previous.candidateId);
+      if (verification.tampered || verification.manifest.destination !== destination) {
+        throw new AtlasError("The interrupted staging candidate failed integrity verification.", 409);
+      }
+      const deploymentId = previous.deploymentId || `sim-reconciled-${token().slice(0, 10)}`;
+      const revision = previous.revision;
+      const status = matchStagingDeployment({ result: [{ id: deploymentId, project_name: destination,
+        environment: "production", deployment_trigger: { metadata: { branch: STAGING_PAGES.branch, commit_hash: revision } },
+        latest_stage: { name: "deploy", status: outcome } }] }, { deploymentId, revision });
+      if (!status) throw new AtlasError("The simulated provider status could not be matched.", 409);
+      const entry = { id: `staging-rec-${token().slice(0, 10)}`, deploymentId,
+        versionId: outcome === "success" ? `sim-ver-${verification.manifest.artifactDigest.slice(0, 10)}` : null,
+        candidateId: previous.candidateId, destination, revision, artifactDigest: verification.manifest.artifactDigest,
+        approvedContentDigest: verification.manifest.approvedContentDigest, scenario: "reconciled",
+        finalState: outcome === "success" ? RELEASE_STATES.DEPLOYED : RELEASE_STATES.FAILED,
+        failureKind: outcome === "success" ? null : "provider_rejection", reconciliationRequired: false,
+        simulated: true, externalCallsMade: 0, recordedAt: time() };
+      staging.inFlight = null;
+      staging.currentState = entry.finalState;
+      if (entry.finalState === RELEASE_STATES.DEPLOYED) staging.activeDeploymentId = entry.deploymentId;
+      staging.lastDeployment = entry;
+      staging.deployments = recordStaging(staging.deployments, entry);
+      staging.updatedAt = time();
+      await saveLedger(ledger);
+      return entry;
+    } finally { await releaseLock(); }
+  }
+
   async function simulateDeploy({ candidateId, scenario = "success", confirmation } = {}) {
     if (confirmation !== "SIMULATE DEPLOY") {
       throw new AtlasError("Enter SIMULATE DEPLOY to run an isolated local publication simulation.");
@@ -513,6 +688,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       if (!targetId) throw new AtlasError("Prepare a local release candidate before running publication simulation.");
 
       const verification = await verifyCandidate(targetId);
+      if (verification.manifest.mode === "staging") throw new AtlasError("Use the separate staging rehearsal.", 409);
       if (verification.tampered) {
         throw new AtlasError(`Candidate "${targetId}" failed integrity verification: ${verification.issues.join(" ")}`, 409);
       }
@@ -680,8 +856,9 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
 
     const approvedErrors = approved ? validateContent(approved) : ["Approved content unreadable"];
     const approvedContentDigest = approved ? digest(json(approved)) : null;
-    const latestCandidate = candidates[0] ? sanitizeManifest(candidates[0], approvedContentDigest) : null;
-    const candidateCurrent = Boolean(latestCandidate && !latestCandidate.stale);
+    const latestCandidate = sanitizeManifest(candidates.find((item) => item.mode !== "staging"), approvedContentDigest);
+    const stagingCandidate = candidates.find((item) => item.candidateId === ledger.staging.activeCandidateId);
+    const candidateCurrent = Boolean(latestCandidate && latestCandidate.approvedContentDigest === approvedContentDigest);
     const candidateVerified = Boolean(latestCandidate && candidateCurrent && latestCandidate.status === "verified");
 
     const draftCount = workspace ? Object.values(workspace.decisions).filter((d) => d === "draft").length : 0;
@@ -736,6 +913,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
         needsReconciliation,
         lastPublishedAt: lastRealDeployment?.recordedAt || null,
       },
+      staging: { ...ledger.staging, candidate: sanitizeManifest(stagingCandidate, approvedContentDigest), target: STAGING_PAGES },
       production: {
         ...ledger.production,
         state: ledger.production.currentState,
@@ -786,6 +964,9 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
     prepareCandidate,
     verifyCandidate,
     simulateDeploy,
+    simulateStaging,
+    rollbackStaging,
+    reconcileStaging,
     simulateRollback,
     reconcileInterruptedSimulation,
     listCandidates,
