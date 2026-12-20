@@ -1,6 +1,6 @@
 # MLN Content Studio operator guide
 
-For everyday tasks and examples, start with the [everyday manual](EVERYDAY_MANUAL.md). It is also available under **More tools → Guides** in Studio.
+For everyday tasks and examples, start with the [everyday manual](EVERYDAY_MANUAL.md). It is also available under **More tools → Guides** in Studio. The [staff workflow review](../operations/overnight-readiness/04-owner-workflow.md) includes desktop and mobile examples.
 
 ## Start on an authorized workstation
 

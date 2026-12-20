@@ -178,6 +178,11 @@ function changed(key) {
     model.decisions[key] = "draft";
     const selector = document.getElementById("publication-choice");
     if (selector) selector.value = "draft";
+    const markReady = document.getElementById("mark-ready-record");
+    if (markReady) {
+      markReady.disabled = false;
+      document.querySelector(".next-step-bar p").textContent = "Your changes autosave here. When finished editing, mark this item Ready for review.";
+    }
     if (key.includes("/")) {
       const label = document.querySelector('.record-button[aria-current="true"] .small');
       if (label) label.textContent = "Private draft";
@@ -512,7 +517,7 @@ function engine(key, value, schema, title, deleteAction, media = [], validation 
 
   const saveNote = make("p", { class: "form-note", role: "status", "data-save-state": true },
     model.savedAt ? `Saved locally ${dateTime(model.savedAt)}` : "Edits save privately to this workstation.");
-  const markReadyBtn = status === "draft"
+  const markReadyBtn = status !== "ready"
     ? button("Mark ready for review", () => run(async () => {
       model.decisions[key] = "ready";
       choice.value = "ready";
@@ -521,13 +526,18 @@ function engine(key, value, schema, title, deleteAction, media = [], validation 
       await show(false);
       message("Marked Ready for review. You can now preview or review your changes.");
     }), "primary")
-    : linkButton("Go to Review & publish", "#publishing", status === "ready" ? "primary" : "");
+    : linkButton("Go to Review & publish", "#publishing", "primary");
+  if (status !== "ready") {
+    markReadyBtn.id = "mark-ready-record";
+    markReadyBtn.disabled = status !== "draft";
+  }
 
   const nextBar = make("div", { class: "next-step-bar" },
     make("div", {}, make("strong", {}, "What happens next"), make("p", { class: "small" },
       status === "ready"
         ? "This item is marked Ready for review. Preview your changes or apply them in Review & publish."
-        : "Your changes autosave here. When finished editing, mark this item Ready for review.")),
+        : status === "published" ? "This item is on the website. Editing it starts a private draft."
+          : "Your changes autosave here. When finished editing, mark this item Ready for review.")),
     actions(
       button("Save draft now", () => run(async () => { await save(); message("Draft saved locally."); })),
       markReadyBtn,
