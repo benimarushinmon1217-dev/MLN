@@ -89,8 +89,15 @@ if (verifyId) {
     }
     const response = await page.goto(site.origin + "/services/");
     assert.equal(response.status(), 200);
-    const text = await page.locator("main").innerText();
-    for (const item of services) assert.ok(text.includes(item.name), "Missing service: " + item.id);
+    const rows = await page.locator(".services-offering-row").all();
+    assert.equal(rows.length, services.length);
+    const names = await page.locator(".services-offering-row h3").allTextContents();
+    const summaries = await page.locator(".services-offering-row__description").allTextContents();
+    for (const item of services) {
+      assert.ok(names.some((name) => name.toLowerCase() === item.name.toLowerCase()), "Missing service: " + item.id);
+      assert.ok(summaries.includes(item.shortDescription), "Service summary differs: " + item.id);
+    }
+
     assert.deepEqual(external, []);
   } finally {
     await browser?.close();
