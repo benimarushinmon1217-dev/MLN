@@ -272,3 +272,24 @@ test("VELOCITY search and finder scale deterministically on synthetic 200-produc
   assert.ok(elapsedMs < 500, `Expected synthetic 800-choice search scaling under 500ms, took ${elapsedMs.toFixed(1)}ms`);
   assert.equal(finderChoices(choices, new URLSearchParams("category=power-management&capacitance=60"), []).results.length, 100);
 });
+
+import { appliances, estimateLoad, matchingCapacitance, parseMonthlyKwh } from "../src/lib/load-calculator";
+
+test("home load estimates use watt-hours and a 30-day month", () => {
+  assert.equal(appliances.length, 13);
+  assert.deepEqual(estimateLoad([{ quantity: "2", watts: "100", hours: "5" }, { quantity: "1", watts: "1000", hours: "2" }]),
+    { connectedWatts: 1200, dailyKwh: 3, monthlyKwh: 90 });
+  for (const entry of [
+    { quantity: "0", watts: "100", hours: "1" }, { quantity: "1.5", watts: "100", hours: "1" },
+    { quantity: "1", watts: "-1", hours: "1" }, { quantity: "1", watts: "100", hours: "25" },
+    { quantity: "1", watts: "100", hours: "" }, { quantity: "1", watts: "Infinity", hours: "1" },
+  ]) assert.equal(estimateLoad([entry]), null);
+  assert.equal(estimateLoad([]), null);
+  assert.equal(parseMonthlyKwh("300"), 300);
+  assert.equal(parseMonthlyKwh(""), null);
+  assert.equal(parseMonthlyKwh("-1"), null);
+  const choices = [30, 60, 120].map((capacitance) => ({ specifications: { capacitance } }));
+  assert.deepEqual(matchingCapacitance(choices, "60"), [choices[1]]);
+  assert.deepEqual(matchingCapacitance(choices, "45"), []);
+  assert.deepEqual(matchingCapacitance(choices, ""), []);
+});

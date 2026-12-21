@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "homepage": {
     "hero": {
-      "eyebrow": "Modern Life Network Incorporated / Philippines",
+      "eyebrow": "MODERN LIFE NETWORK INCORPORATED | PHILIPPINES",
       "tagline": "",
       "title": "Powering",
-      "titleAccent": "modern life.",
+      "titleAccent": "Modern Life.",
       "description": "Electrical power-management products and practical technical support for the places where life and business happen.",
       "note": "",
       "actions": [
@@ -19,12 +19,12 @@
         }
       ],
       "image": {
-        "src": "/images/voltshield-front-face-hd.webp",
-        "alt": "Black VoltShield retail carton with blue-and-white branding, a silver window, and a device illustration."
+        "src": "/images/voltshield-package-front-concept.webp",
+        "alt": "Black VoltShield carton with its power-management device displayed behind the front window."
       }
     },
     "audiences": {
-      "eyebrow": "Start with your context",
+      "eyebrow": "Find your way with MLN",
       "title": "What brings you to MLN?",
       "description": "Modern Life Network serves households, commercial establishments, business owners, electrical contractors, and industrial facilities. Choose the path closest to your needs.",
       "paths": [
@@ -175,7 +175,7 @@
         "name": "Jhonna Manimtim",
         "position": "Chief Operating Officer",
         "image": {
-          "src": "/images/jhonna-manimtim.png",
+          "src": "/images/jhonna-manimtim-exec.webp",
           "alt": "Jhonna Manimtim, Chief Operating Officer"
         }
       },
@@ -183,7 +183,7 @@
         "name": "Leomar Briones",
         "position": "Executive Vice President",
         "image": {
-          "src": "/images/leomar-briones.png",
+          "src": "/images/leomar-briones-exec.webp",
           "alt": "Leomar Briones, Executive Vice President"
         }
       }
@@ -404,6 +404,33 @@
       "name": "VoltShield capacitor-based products",
       "slug": "electric-current-correctors",
       "shortDescription": "VoltShield power-management devices are available in 30 µF, 60 µF, and 120 µF variants. Listed prices are transcribed from the supplied product sheet.",
+      "body": "The VoltShield package describes the product as a Power Factor Correction (PFC) device designed to improve the power factor of electrical loads by supplying reactive power compensation to suitable inductive loads.\n\nThe package states that VoltShield is not an energy-saving or power-generating device. Its stated purpose is to improve electrical power-factor performance and reduce unnecessary reactive power demand within an electrical system when properly applied.\n\nThe package explains that motors, pumps, air-conditioning systems, transformers, and other inductive loads use active power (kW) and reactive power (kVAR). It says a power factor corrector uses capacitors to compensate for part of the reactive power required by inductive loads, which can improve system power factor and may reduce current through portions of an electrical distribution system.\n\nThe package notes that results vary with the electrical installation, connected loads, operating conditions, existing power factor, load characteristics, and actual electricity consumption. This information is transcribed from owner-supplied package photographs and has not been independently verified by MLN.",
+      "additionalSpecifications": [
+        {
+          "label": "Rated voltage",
+          "value": "220–240 V AC"
+        },
+        {
+          "label": "Rated frequency",
+          "value": "60 Hz"
+        },
+        {
+          "label": "Primary protection",
+          "value": "10 A fuse"
+        },
+        {
+          "label": "Thermal protection",
+          "value": "115°C DC thermal fuse"
+        },
+        {
+          "label": "Device type",
+          "value": "Power Factor Correction (PFC) device"
+        },
+        {
+          "label": "Package-listed functions",
+          "value": "Protection · Power · Efficiency · Durability"
+        }
+      ],
       "priceLabel": "₱6,100–₱20,600 · supplied-sheet prices",
       "category": "Capacitor-based products",
       "categoryId": "capacitor-based-products",
@@ -417,12 +444,32 @@
           "src": "/images/voltshield-front-face-hd.webp",
           "alt": "Front face of the VoltShield unit in supplied product artwork",
           "caption": "Front view from supplied MLN artwork. Confirm the current model and labeling with MLN."
+        },
+        {
+          "src": "/images/voltshield-package-front-concept.webp",
+          "alt": "Owner-supplied VoltShield carton front reference with a display window.",
+          "caption": "Provisional package reference. Printed brand labeling and product details have not been confirmed."
+        },
+        {
+          "src": "/images/voltshield-device-30-view.webp",
+          "alt": "Owner-supplied VoltShield 30 µF device view sheet showing several sides and the top.",
+          "caption": "Illustrative 30 µF reference art. Printed specifications and performance statements are unverified."
+        },
+        {
+          "src": "/images/voltshield-device-60-view.webp",
+          "alt": "Owner-supplied VoltShield 60 µF device view sheet showing several sides and the bottom.",
+          "caption": "Illustrative 60 µF reference art. Printed specifications and performance statements are unverified."
+        },
+        {
+          "src": "/images/voltshield-device-120-view.webp",
+          "alt": "Owner-supplied VoltShield 120 µF device view sheet showing several sides, the top, and the bottom.",
+          "caption": "Illustrative 120 µF reference art. Printed specifications and performance statements are unverified."
         }
       ],
       "variants": [
         {
           "id": "30-uf",
-          "name": "30 µF",
+          "name": "SilverVolt · 30 µF",
           "specifications": {
             "capacitance": 30
           },
@@ -431,7 +478,7 @@
         },
         {
           "id": "60-uf",
-          "name": "60 µF",
+          "name": "GoldVolt · 60 µF",
           "specifications": {
             "capacitance": 60
           },
@@ -440,7 +487,7 @@
         },
         {
           "id": "120-uf",
-          "name": "120 µF",
+          "name": "DiamondVolt · 120 µF",
           "specifications": {
             "capacitance": 120
           },
@@ -454,31 +501,11 @@
         "label": "View product information",
         "href": "/products/electric-current-correctors"
       },
-      "variantLabel": "VoltShield capacitance variants"
-    },
-    {
-      "id": "product-capacitor-banks",
-      "order": 20,
-      "name": "Capacitor banks and power factor correction equipment",
-      "slug": "capacitor-banks-power-factor-correction",
-      "shortDescription": "Modern Life Network supplies capacitor banks and power factor correction equipment. Selection depends on measured demand, operating conditions, and system design.",
-      "category": "Power-management equipment",
-      "categoryId": "power-management-equipment",
-      "kind": "electrical",
-      "image": {
-        "src": "/images/voltshield-product-cutout.webp",
-        "alt": "Illustrative VoltShield power-management unit based on supplied MLN artwork; model selection depends on site measurements and system design."
-      },
-      "isPlaceholder": false,
-      "showInListings": false,
-      "cta": {
-        "label": "View product information",
-        "href": "/products/capacitor-banks-power-factor-correction"
-      }
+      "variantLabel": "VoltShield package models"
     },
     {
       "id": "product-cardiovolt",
-      "order": 30,
+      "order": 20,
       "name": "CardioVolt food supplement",
       "slug": "cardiovolt-food-supplement",
       "shortDescription": "A food supplement in a 30-capsule pack, listed at ₱1,500 in the supplied product sheet. Confirm current labeling and availability with MLN.",

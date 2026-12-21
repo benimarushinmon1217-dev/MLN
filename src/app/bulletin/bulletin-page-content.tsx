@@ -1,3 +1,4 @@
+import { LeadershipMessages } from "@/components/content/leadership-messages";
 import { BulletinFeed } from "@/components/bulletin/bulletin-feed";
 import { Container } from "@/components/ui/container";
 import { KineticGeometry } from "@/components/ui/kinetic-geometry";
@@ -33,6 +34,8 @@ export function BulletinPageContent() {
               </div>
             ) : null}
           </Reveal>
+
+          <LeadershipMessages variant="bulletin" />
 
           <Reveal direction="up" delay={100}>
             <BulletinFeed entries={bulletins} />

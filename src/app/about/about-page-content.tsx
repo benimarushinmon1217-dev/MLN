@@ -1,3 +1,4 @@
+import { LeadershipMessages } from "@/components/content/leadership-messages";
 import { ButtonLink } from "@/components/ui/button-link";
 import Image from "next/image";
 import Link from "next/link";
@@ -134,6 +135,8 @@ export function AboutPageContent() {
               </Reveal>
             </section>
           </Reveal>}
+
+          <LeadershipMessages variant="about" />
 
           {content.registration.length > 0 && <Reveal direction="up" delay={150}>
             <section aria-labelledby="registration-heading" style={{ marginBottom: "var(--space-3xl)" }}>

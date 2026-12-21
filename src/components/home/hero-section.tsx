@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Container } from "@/components/ui/container";
 import { StaticSection } from "@/components/ui/static-section";
@@ -44,6 +45,14 @@ export function HeroSection() {
             <ButtonLink href={hero.actions[0].href} size="large">{toTitleCase(hero.actions[0].label)}</ButtonLink>
             <ButtonLink href={hero.actions[1].href} variant="secondary" size="large">{toTitleCase(hero.actions[1].label)}</ButtonLink>
           </div>
+          <Link href="/calculator/" className="hero-calculator-link" prefetch={false}>
+            <span className="hero-calculator-link__copy">
+              <span className="hero-calculator-link__eyebrow">Electricity calculator</span>
+              <strong>Wondering where your electricity goes?</strong>
+              <span>Estimate your monthly usage with MLN.</span>
+            </span>
+            <span className="hero-calculator-link__arrow" aria-hidden="true">↗</span>
+          </Link>
           <HeroVideoDock />
         </div>
         <div className="hero-section__visual">

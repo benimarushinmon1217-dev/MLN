@@ -12,6 +12,8 @@ export const pagesFileLimit = 20_000;
 export const pagesAssetLimit = 25 * 1024 * 1024;
 const fixedUiFiles = [
   "favicon.ico",
+  "images/leadership-ceo-message.webp",
+  "images/leadership-vice-president-message.webp",
   "images/mln-mark-transparent.webp",
   "images/mln-mark-compact.webp",
   "images/home-audience.webp",
