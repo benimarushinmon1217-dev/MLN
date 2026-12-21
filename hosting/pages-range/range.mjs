@@ -80,6 +80,9 @@ export async function handleVideoRange(request, assets, waitUntil = () => {}, ma
   const length = selected.end - selected.start + 1;
   responseHeaders.set("content-range", `bytes ${selected.start}-${selected.end}/${size}`);
   responseHeaders.set("content-length", String(length));
+  if (selected.start === 0 && selected.end === size - 1 && declared !== null) {
+    return new Response(full.body, { status: 206, headers: responseHeaders });
+  }
   let body = sliceBody(full.body, selected.start, length);
   if (typeof globalThis.FixedLengthStream === "function") {
     const fixed = new FixedLengthStream(length);

@@ -43,7 +43,7 @@ test("optional Pages handler returns exact partial bytes and unsatisfiable respo
 
 test("Pages ranges use the verified size when the asset binding omits Content-Length", async () => {
   const binding = (headers = {}) => ({ fetch: async () => new Response(bytes, { headers: { etag: '"v1"', ...headers } }) });
-  for (const [range, start, end] of [["bytes=0-2", 0, 2], ["bytes=40-44", 40, 44], ["bytes=95-", 95, 99], ["bytes=-4", 96, 99]]) {
+  for (const [range, start, end] of [["bytes=0-", 0, 99], ["bytes=0-2", 0, 2], ["bytes=40-44", 40, 44], ["bytes=95-", 95, 99], ["bytes=-4", 96, 99]]) {
     const response = await handleVideoRange(request(range), binding());
     assert.equal(response.status, 206);
     assert.equal(response.headers.get("content-range"), `bytes ${start}-${end}/100`);
@@ -61,6 +61,21 @@ test("Pages ranges use the verified size when the asset binding omits Content-Le
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": "Sat, 19 Dec 2026 00:00:00 GMT" }), dated)).status, 206);
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": "Sun, 20 Dec 2026 00:00:00 GMT" }), dated)).status, 200);
   assert.equal((await handleVideoRange(request("bytes=0-1", { "if-range": 'W/"v1"' }), binding())).status, 200);
+});
+
+test("full-file Pages ranges pass through the validated stream without slicing", async () => {
+  let assetBody;
+  const binding = { async fetch() {
+    const response = new Response(bytes, { headers: { "content-length": "100", etag: '"v1"' } });
+    assetBody = response.body;
+    return response;
+  } };
+  const response = await handleVideoRange(request("bytes=0-"), binding);
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-range"), "bytes 0-99/100");
+  assert.equal(response.headers.get("content-length"), "100");
+  assert.strictEqual(response.body, assetBody);
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes);
 });
 
 test("Pages ranges preserve asset bytes, streaming failures and request boundaries", async () => {
