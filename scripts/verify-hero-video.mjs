@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { serveStatic } from "./serve-static.mjs";
 
+const approved = JSON.parse(await readFile(new URL("../src/content/approved.json", import.meta.url), "utf8"));
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 export const HERO_VIEWPORT_WIDTHS = [320, 375, 390, 430, 700, 701, 768, 1023, 1024, 1280, 1440, 1920];
