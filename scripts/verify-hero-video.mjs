@@ -56,6 +56,14 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
       let searchWrap = null;
       try {
         await open(page, "/");
+        const modelArt = await page.evaluate(() => ({
+          carton: getComputedStyle(document.querySelector(".hero-product-stage")).getPropertyValue("--carton-reference-image"),
+          windowUnit: document.querySelector(".reference-carton__product")?.getAttribute("src") ?? "",
+        }));
+        assert.match(modelArt.carton, /voltshield-carton-reference\.png/u, "the 3D carton uses its multi-view reference sheet");
+        assert.match(modelArt.windowUnit, /voltshield-package-window-unit\.webp/u, "the display window uses the standalone device artwork");
+        const windowUnitLoaded = await page.locator(".reference-carton__product").evaluate((image) => image.complete && image.naturalWidth > 0);
+        assert.ok(windowUnitLoaded, "the product artwork inside the carton window loads");
         geometry = await page.evaluate(() => {
           const box = (selector) => {
             const el = document.querySelector(selector);
@@ -101,8 +109,13 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
             `hero product caption fits above fold at ${width}x${height}/${theme} (bottom=${geometry.caption.bottom})`,
           );
         }
-        if (theme === "dark" && [768, 1280].includes(width)) {
+        if (theme === "dark" && [390, 768, 1280].includes(width)) {
           await page.screenshot({ path: join(evidence, `hero-geometry-${width}.png`), animations: "disabled" });
+        }
+        if (width === 390 && theme === "dark") {
+          await open(page, "/about/");
+          const renderedLeaders = await page.locator(".showroom-leader h3").allTextContents();
+          assert.deepEqual(renderedLeaders, approved.aboutPage.leadership.map(({ name }) => name), "all approved leadership profiles remain visible");
         }
 
         await open(page, "/products/electric-current-correctors/");

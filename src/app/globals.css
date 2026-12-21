@@ -6858,8 +6858,8 @@ body {
   .hero-section__visual { order: 1; min-width: 0; }
   .hero-product-stage__zoom-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: .5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
     align-items: center;
   }
   .hero-product-stage__zoom-shell .hero-product-stage__viewer {
@@ -6878,8 +6878,8 @@ body {
     min-width: 0;
     max-width: none;
     margin: 0;
-    padding: .2rem;
-    gap: .1rem;
+    padding: .25rem;
+    gap: .25rem;
     border-radius: .75rem;
     box-sizing: border-box;
   }
@@ -6890,9 +6890,10 @@ body {
     flex: 1;
     min-width: 0;
     min-height: 2.75rem;
-    padding: .25rem .15rem;
-    font-size: clamp(.65rem, 2.6vw, .82rem);
+    padding: .25rem .3rem;
+    font-size: clamp(.72rem, 3vw, .86rem);
     line-height: 1.2;
+    text-align: center;
     white-space: nowrap;
   }
   .hero-product-stage__caption {

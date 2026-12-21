@@ -188,6 +188,7 @@
         }
       }
     ],
+    "showLeadership": true,
     "registration": [
       {
         "label": "Registered corporate name",
