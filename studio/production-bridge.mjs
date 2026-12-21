@@ -7,6 +7,7 @@ import {
 import { summarizeChanges } from "./drafts.mjs";
 import { assertStagingDestination, assertStagingExport, matchStagingDeployment, STAGING_PAGES } from "./staging-pages.mjs";
 import { assertCommittedInputs } from "../scripts/check-staging-inputs.mjs";
+import { assertPagesRangePackage, writePagesRangePackage } from "../scripts/package-pages-range.mjs";
 import { planPublicFiles } from "../scripts/public-files.mjs";
 import { assertContent, assertExport, inspectExport } from "./health.mjs";
 import { validateContent } from "../src/content/schema.mjs";
@@ -321,7 +322,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       }
       if (mode === "staging" && !sourceExportDir && !buildExport) {
         const plan = planPublicFiles(root, { MLN_BUILD_MODE: "preview", MLN_REVIEW_SAMPLES: "0", MLN_ATLAS_PREVIEW: "0" }, approved);
-        assertCommittedInputs(root, ["src/content/approved.json", ...[...plan.publish, ...plan.downloads].map((name) => `public/${name}`)]);
+        assertCommittedInputs(root, ["src/content/approved.json", "hosting/pages-range/range.mjs", "hosting/pages-range/video-manifest.mjs", "scripts/package-pages-range.mjs", ...[...plan.publish, ...plan.downloads].map((name) => `public/${name}`)]);
       }
 
       let effectiveMode = mode;
@@ -361,6 +362,10 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       }
 
       stages.push({ step: "Verifying public files", at: time(), status: "done" });
+      if (effectiveMode === "staging") {
+        writePagesRangePackage(artifactDir);
+        assertPagesRangePackage(artifactDir);
+      }
       const health = effectiveMode === "staging" ? await assertStagingExport(artifactDir, approved) : await assertExport(artifactDir, {
         content: approved,
         origin: effectiveMode === "release" ? settings.siteOrigin : undefined,
@@ -369,7 +374,7 @@ export function createProductionBridge({ root, state, drafts, config, media, ada
       });
 
       stages.push({ step: "Checking hosting compatibility", at: time(), status: "done" });
-      const compatibility = evaluateHostingCompatibility(health);
+      const compatibility = evaluateHostingCompatibility(health, effectiveMode === "staging" ? { target: "cloudflare-pages" } : undefined);
       if (!compatibility.compatible) {
         throw new AtlasError(`Hosting compatibility check failed: ${compatibility.blockingReasons.join("; ")}`, 422);
       }

@@ -4,8 +4,8 @@ import { execFileSync } from "node:child_process";
 export function assertCommittedInputs(root, names) {
   const git = (args, input) => execFileSync("git", args, { cwd: root, input, encoding: "utf8", windowsHide: true });
   const paths = [...new Set(names)].sort();
-  assert.ok(paths.length && paths.every((name) => /^(?:src\/content\/approved\.json|public\/[a-z0-9/_.-]+)$/i.test(name) && !name.split("/").includes("..")), "Invalid staging input path.");
-  const tree = new Map(git(["ls-tree", "-rz", "HEAD", "--", "src/content/approved.json", "public"]).split("\0").filter(Boolean).map((line) => {
+  assert.ok(paths.length && paths.every((name) => /^(?:src\/content\/approved\.json|public\/[a-z0-9/_.-]+|hosting\/pages-range\/(?:range|video-manifest)\.mjs|scripts\/package-pages-range\.mjs)$/i.test(name) && !name.split("/").includes("..")), "Invalid staging input path.");
+  const tree = new Map(git(["ls-tree", "-rz", "HEAD", "--", "src/content/approved.json", "public", "hosting/pages-range", "scripts/package-pages-range.mjs"]).split("\0").filter(Boolean).map((line) => {
     const match = /^(100644|100755) blob ([0-9a-f]+)\t(.+)$/.exec(line);
     return match ? [match[3], match[2]] : [null, null];
   }));

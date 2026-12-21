@@ -2,7 +2,7 @@
 
 ## Scope and destination
 
-The Studio staging rehearsal prepares a signed, static-only candidate for `mln-staging` at `https://mln-staging.pages.dev`. Its proposed Pages branch is `main`. This is the production environment *of the staging project*, which updates the staging alias. It is separate from the corporate production website and from Studio's existing Git publication mode.
+The Studio staging rehearsal prepares a signed Pages candidate with a restricted Range worker for `mln-staging` at `https://mln-staging.pages.dev`. Its proposed Pages branch is `main`. This is the production environment *of the staging project*, which updates the staging alias. It is separate from the corporate production website and from Studio's existing Git publication mode.
 
 The last owner-provided dashboard evidence showed an ad hoc deployment and a Git repository Connect control. Direct Upload supports a prebuilt folder through Wrangler or dashboard upload. A Git push alone does not publish a Direct Upload project. Git integration can also use Wrangler manual uploads, but its automatic build settings must be checked separately. The current account, branch, domains and deployment type have not been checked live in this mission.
 
@@ -16,14 +16,14 @@ The rehearsal never uploads, pushes, changes settings or enables publishing. Its
 4. For an interrupted result, inspect the simulated outcome and use the matching reconciliation action. Type `RECONCILE STAGING`. The outcome buttons only simulate provider status. No live state is inferred.
 5. Choose a retained successful staging deployment and select **Simulate staging rollback**. Type `SIMULATE ROLLBACK`. Studio rechecks the retained candidate. A failed rollback leaves the last known simulated deployment recorded.
 
-The candidate artifact is at `<Studio state>/production/candidates/<candidate-id>/artifact`. The adjacent manifest and attestation are private records and must never be uploaded. The default Studio state is `.atlas` in the checkout, or the absolute directory configured in `MLN_ATLAS_STATE`. The candidate source revision and digest are signed for staging. A changed checkout or approved content requires a fresh candidate.
+The candidate includes the generated _worker.js and _routes.json. Their hashes are covered by the candidate signature. The video manifest and worker source must match committed inputs. The candidate artifact is at `<Studio state>/production/candidates/<candidate-id>/artifact`. The adjacent manifest and attestation are private records and must never be uploaded. The default Studio state is `.atlas` in the checkout, or the absolute directory configured in `MLN_ATLAS_STATE`. The candidate source revision and digest are signed for staging. A changed checkout or approved content requires a fresh candidate.
 
 ## Separately authorized staging publication
 
 These steps describe a future manual operation. Studio does not perform a live upload. Obtain explicit owner authorization before any upload or rollback.
 
 1. In Cloudflare **Workers & Pages → mln-staging**, confirm the account, project type, current deployment, production branch `main`, and all attached domains. Confirm this project serves only the intended staging environment. If any value differs, stop and reconcile the destination. Record the current successful production deployment ID and URL for rollback. Check Access and Free-plan limits without changing them.
-2. Confirm the project can serve the static-only package. If it relies on Pages Functions, bindings, or the video Range handler, stop. This package does not contain a Functions bundle. Arrange a separately reviewed package and verify Range, playback and seeking before any alias change.
+2. Confirm the project can serve Pages advanced mode with its default ASSETS binding. The package includes _worker.js and _routes.json for the three reviewed video paths. Verify the local package and confirm the required rollback deployment remains available before any alias change.
 3. Prepare the candidate in Studio from the clean reviewed checkout. Run the successful staging simulation to recheck integrity and source freshness. Record the candidate ID, artifact digest, source Git SHA and exact artifact directory. Check the candidate again immediately before an authorized upload. Never upload the parent candidate directory, private state, source checkout or a general-purpose `out` folder.
 4. In an empty working directory with no Wrangler configuration or `functions` folder, use the approved installed Wrangler and the authorized Cloudflare account. Substitute the verified absolute artifact path and signed source SHA in the command below. The `main` branch updates the staging project's primary alias. Obtain explicit authorization for that effect before running it.
 

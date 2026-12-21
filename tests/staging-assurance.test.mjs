@@ -3,11 +3,12 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { handleVideoRange, parseByteRange } from "../hosting/pages-range/range.mjs";
+import { handleVideoRange as handleRange, parseByteRange } from "../hosting/pages-range/range.mjs";
 import { assertNoReviewSamples } from "../scripts/check-staging-samples.mjs";
 import { checkRangeResponse } from "../scripts/verify-staging-range.mjs";
 
 const bytes = Uint8Array.from({ length: 100 }, (_, i) => i);
+const handleVideoRange = (request, assets) => handleRange(request, assets, undefined, { "/videos/test.mp4": { bytes: 100 } });
 function asset(status = 200) {
   return { async fetch(request) {
     assert.equal(request.headers.get("range"), null);
