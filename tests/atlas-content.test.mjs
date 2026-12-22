@@ -17,11 +17,23 @@ test("the migration preserves the documented variants and excludes local review 
     assert.ok(variant.name.endsWith(`${variant.specifications.capacitance} µF`), `Unexpected variant label: ${variant.name}`);
   }
   const originalPath = "/products/electric-current-correctors/";
-  const demoPath = `/bulletin/${approved.bulletins[0].slug}/`;
+  const officialBulletinPath = `/bulletin/${approved.bulletins[0].slug}/`;
+  const reviewSample = {
+    ...approved.bulletins[0],
+    id: "local-review-bulletin",
+    slug: "local-review-bulletin",
+    isDemo: true,
+    publication: "published",
+  };
+  const withReviewSample = { ...approved, bulletins: [...approved.bulletins, reviewSample] };
+  const reviewSamplePath = `/bulletin/${reviewSample.slug}/`;
   assert.ok(publicPaths(approved).includes(originalPath));
-  assert.ok(publicPaths(approved, { samples: true }).includes(demoPath));
-  assert.ok(!publicPaths(approved).includes(demoPath));
-  assert.ok(!indexablePaths(approved).includes(demoPath));
+  assert.ok(publicPaths(approved).includes(officialBulletinPath));
+  assert.ok(publicPaths(approved, { samples: true }).includes(officialBulletinPath));
+  assert.ok(indexablePaths(approved).includes(officialBulletinPath));
+  assert.ok(publicPaths(withReviewSample, { samples: true }).includes(reviewSamplePath));
+  assert.ok(!publicPaths(withReviewSample).includes(reviewSamplePath));
+  assert.ok(!indexablePaths(withReviewSample).includes(reviewSamplePath));
   assert.ok(!indexablePaths(approved).includes("/products/shortlist/"));
 });
 
@@ -79,7 +91,7 @@ test("preview is protected from hosted contexts and normal builds remain indepen
   assert.throws(() => isAtlasPreview({ MLN_ATLAS_PREVIEW: "1", NEXT_PUBLIC_SITE_URL: "https://example.test" }), /local build/);
 });
 
-test("review bulletins appear only in local preview builds and never in published content", () => {
+test("official bulletin records are published while review samples remain local-only", () => {
   const local = withLocalPreviewSamples({ MLN_BUILD_MODE: "preview", NEXT_PUBLIC_SITE_URL: "http://localhost:4173" });
   assert.equal(local.MLN_REVIEW_SAMPLES, "1");
   assert.equal(resolveSiteBuild(local).samples, true);
@@ -93,6 +105,10 @@ test("review bulletins appear only in local preview builds and never in publishe
   assert.equal(resolveSiteBuild(hosted).samples, false);
   assert.throws(() => resolveSiteBuild({ ...local, VERCEL: "1" }), /limited to local previews/);
 
-  assert.ok(approved.bulletins.filter((entry) => entry.isDemo).length > 0);
-  assert.equal(publishedBulletins(approved.bulletins, "2030-01-01").length, 0);
+  assert.deepEqual(approved.bulletins.map((entry) => [entry.isDemo, entry.publication]), [
+    [false, "published"], [false, "published"], [false, "published"],
+  ]);
+  assert.equal(publishedBulletins(approved.bulletins, "2030-01-01").length, 3);
+  const reviewSample = { ...approved.bulletins[0], id: "local-review-sample", slug: "local-review-sample", isDemo: true };
+  assert.equal(publishedBulletins([reviewSample], "2030-01-01").length, 0);
 });
