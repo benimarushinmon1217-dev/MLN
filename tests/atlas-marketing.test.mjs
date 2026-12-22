@@ -121,8 +121,10 @@ test('PDF documents retain clickable destinations even when the printed URL is l
 });
 
 test('private records and sample announcements cannot generate distributable collateral', async () => {
-  const demo = content.bulletins.find((entry) => entry.isDemo);
-  await assert.rejects(marketingAsset({ root, content, kind: 'announcement', slug: demo.slug, origin }), /approved announcement/);
+  const demo = { ...content.bulletins[0], id: 'review-sample', slug: 'review-sample', isDemo: true };
+  const sampleContent = structuredClone(content);
+  sampleContent.bulletins = [demo];
+  await assert.rejects(marketingAsset({ root, content: sampleContent, kind: 'announcement', slug: demo.slug, origin }), /approved announcement/);
   const privateContent = structuredClone(content);
   privateContent.products.find((item) => item.slug === slug).publication = 'private';
   await assert.rejects(marketingAsset({ root, content: privateContent, kind: 'brochure', slug, origin }), /published product/);
