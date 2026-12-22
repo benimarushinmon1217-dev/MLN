@@ -20,7 +20,7 @@ function rangeFiles() {
   const range = read("range.mjs");
   const importLine = 'import { videoManifest } from "./video-manifest.mjs";';
   assert.equal(range.split(importLine).length, 2);
-  const adapter = "\nexport default { fetch(request, env, context) { return handleVideoRange(request, env.ASSETS, promise => context.waitUntil(promise)); } };\n";
+  const adapter = "\nexport default { fetch(request, env, context) { return handleVideoRange(request, env.ASSETS, promise => context.waitUntil(promise), undefined, env.VIDEO_R2); } };\n";
   return {
     "_worker.js": read("video-manifest.mjs") + "\n" + range.replace(importLine, "") + adapter,
     "_routes.json": JSON.stringify({ version: 1, include: Object.keys(videoManifest), exclude: ["/videos/hls/*"] }, null, 2) + "\n",

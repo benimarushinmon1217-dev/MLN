@@ -21,6 +21,14 @@ function matchesValidator(value, headers) {
   return Number.isFinite(Date.parse(value)) && value === headers.get("last-modified");
 }
 
+function fullAssetRequest(request, assets) {
+  const headers = new Headers(request.headers);
+  headers.delete("range");
+  headers.delete("if-range");
+  headers.set("accept-encoding", "identity");
+  return assets.fetch(new Request(request, { headers, redirect: "manual" }));
+}
+
 function sliceBody(body, start, length) {
   const reader = body.getReader();
   let skip = start, remaining = length;
@@ -45,19 +53,83 @@ function sliceBody(body, start, length) {
   });
 }
 
-export async function handleVideoRange(request, assets, waitUntil = () => {}, manifest = videoManifest) {
+function r2Headers(object) {
+  const headers = new Headers();
+  object.writeHttpMetadata?.(headers);
+  if (object.httpEtag) headers.set("etag", object.httpEtag);
+  else if (object.etag) headers.set("etag", `"${object.etag}"`);
+  if (!headers.has("last-modified") && object.uploaded) {
+    const uploaded = new Date(object.uploaded);
+    if (Number.isFinite(uploaded.getTime())) headers.set("last-modified", uploaded.toUTCString());
+  }
+  if (!headers.has("content-type")) headers.set("content-type", "video/mp4");
+  if (!headers.has("cache-control")) headers.set("cache-control", "public, max-age=60");
+  return headers;
+}
+
+async function r2RangeResponse(request, bucket, path, selected, size, manifestEntry) {
+  const length = selected.end - selected.start + 1;
+  let object;
+  try {
+    object = await bucket.get(path.slice(1), { range: { offset: selected.start, length } });
+  } catch {
+    return new Response("Ranged video storage unavailable.", { status: 502 });
+  }
+  if (!object) return new Response("Ranged video asset is missing.", { status: 502 });
+  if (!object.body || object.size !== size ||
+      (object.customMetadata?.sha256 && object.customMetadata.sha256 !== manifestEntry.sha256)) {
+    await object.body?.cancel().catch(() => {});
+    return new Response("Ranged video metadata does not match the release manifest.", { status: 502 });
+  }
+
+  const responseHeaders = r2Headers(object);
+  if (!matchesValidator(request.headers.get("if-range"), responseHeaders)) {
+    await object.body.cancel().catch(() => {});
+    return null;
+  }
+  const encoding = responseHeaders.get("content-encoding");
+  if (encoding && encoding.toLowerCase() !== "identity") {
+    await object.body.cancel().catch(() => {});
+    return new Response("Ranged video storage returned an unsupported encoding.", { status: 502 });
+  }
+
+  responseHeaders.delete("content-encoding");
+  responseHeaders.delete("transfer-encoding");
+  responseHeaders.set("accept-ranges", "bytes");
+  responseHeaders.set("content-range", `bytes ${selected.start}-${selected.end}/${size}`);
+  responseHeaders.set("content-length", String(length));
+  return new Response(object.body, { status: 206, headers: responseHeaders });
+}
+
+export async function handleVideoRange(request, assets, waitUntil = () => {}, manifest = videoManifest, videoBucket) {
   const path = new URL(request.url).pathname;
   const range = request.headers.get("range");
   if (request.method !== "GET" || !range || !Object.hasOwn(manifest, path)) return assets.fetch(request);
 
-  const headers = new Headers(request.headers);
-  headers.delete("range");
-  headers.delete("if-range");
-  headers.set("accept-encoding", "identity");
-  const full = await assets.fetch(new Request(request, { headers, redirect: "manual" }));
+  const size = manifest[path].bytes;
+  const selected = parseByteRange(range, size);
+  if (selected === null) return fullAssetRequest(request, assets);
+
+  if (videoBucket) {
+    if (selected === false) {
+      return new Response(null, {
+        status: 416,
+        headers: {
+          "accept-ranges": "bytes",
+          "content-range": `bytes */${size}`,
+          "content-length": "0",
+          "content-type": "video/mp4",
+        },
+      });
+    }
+    const ranged = await r2RangeResponse(request, videoBucket, path, selected, size, manifest[path]);
+    if (ranged) return ranged;
+    return fullAssetRequest(request, assets);
+  }
+
+  const full = await fullAssetRequest(request, assets);
   if (full.status !== 200 || !matchesValidator(request.headers.get("if-range"), full.headers)) return full;
   const declared = full.headers.get("content-length");
-  const size = manifest[path].bytes;
   const encoding = full.headers.get("content-encoding");
   if (!full.body || !Number.isSafeInteger(size) || size < 1 || size > maxAssetBytes ||
       (declared !== null && (!/^\d+$/.test(declared) || Number(declared) !== size)) ||
@@ -65,8 +137,6 @@ export async function handleVideoRange(request, assets, waitUntil = () => {}, ma
     await full.body?.cancel();
     return new Response("Static video metadata unavailable.", { status: 502 });
   }
-  const selected = parseByteRange(range, size);
-  if (selected === null) return full;
   const responseHeaders = new Headers(full.headers);
   responseHeaders.delete("content-encoding");
   responseHeaders.delete("transfer-encoding");

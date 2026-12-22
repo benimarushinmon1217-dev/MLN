@@ -115,6 +115,93 @@ test("Pages ranges preserve asset bytes, streaming failures and request boundari
   assert.equal(cancelled, true);
 });
 
+test("configured R2 range binding reads only the requested byte interval", async () => {
+  const calls = [];
+  const bucket = {
+    async get(key, options) {
+      calls.push({ key, options });
+      const { offset, length } = options.range;
+      const objectBody = new Response(bytes.slice(offset, offset + length)).body;
+      return {
+        size: bytes.length,
+        body: objectBody,
+        httpEtag: '"v1"',
+        uploaded: new Date("2026-12-19T00:00:00.000Z"),
+        writeHttpMetadata(headers) {
+          headers.set("content-type", "video/mp4");
+          headers.set("cache-control", "public, max-age=300");
+        },
+      };
+    },
+  };
+  const assets = { fetch: async () => { throw new Error("R2 should serve this range directly."); } };
+  const response = await handleRange(request("bytes=40-47"), assets, undefined, { "/videos/test.mp4": { bytes: 100 } }, bucket);
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-range"), "bytes 40-47/100");
+  assert.equal(response.headers.get("content-length"), "8");
+  assert.equal(response.headers.get("cache-control"), "public, max-age=300");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes.slice(40, 48));
+  assert.deepEqual(calls, [{ key: "videos/test.mp4", options: { range: { offset: 40, length: 8 } } }]);
+});
+
+test("configured R2 binding handles suffix ranges and returns 416 without reading an object", async () => {
+  const calls = [];
+  const bucket = {
+    async get(key, options) {
+      calls.push({ key, options });
+      const { offset, length } = options.range;
+      return {
+        size: bytes.length,
+        body: new Response(bytes.slice(offset, offset + length)).body,
+        httpEtag: '"v1"',
+      };
+    },
+  };
+  const assets = { fetch: async () => { throw new Error("Unexpected asset fallback."); } };
+  const suffix = await handleRange(request("bytes=-4"), assets, undefined, { "/videos/test.mp4": { bytes: 100 } }, bucket);
+  assert.equal(suffix.headers.get("content-range"), "bytes 96-99/100");
+  assert.deepEqual(new Uint8Array(await suffix.arrayBuffer()), bytes.slice(96));
+  const unsatisfiable = await handleRange(request("bytes=100-"), assets, undefined, { "/videos/test.mp4": { bytes: 100 } }, bucket);
+  assert.equal(unsatisfiable.status, 416);
+  assert.equal(unsatisfiable.headers.get("content-range"), "bytes */100");
+  assert.equal(calls.length, 1);
+});
+
+test("R2 If-Range mismatch falls back to the complete static asset response", async () => {
+  const calls = [];
+  const bucket = {
+    async get(key, options) {
+      calls.push({ key, options });
+      return { size: bytes.length, body: new Response(bytes.slice(0, 2)).body, httpEtag: '"v1"' };
+    },
+  };
+  const response = await handleRange(request("bytes=0-1", { "if-range": '"old"' }), asset(), undefined,
+    { "/videos/test.mp4": { bytes: 100 } }, bucket);
+  assert.equal(response.status, 200);
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), bytes);
+  assert.equal(calls.length, 1);
+});
+
+test("R2 range storage rejects missing, corrupt, and unavailable objects", async () => {
+  const assets = { fetch: async () => { throw new Error("Configured R2 failures must not silently fall back."); } };
+  const manifest = { "/videos/test.mp4": { bytes: 100, sha256: "expected" } };
+  const missing = await handleRange(request("bytes=0-1"), assets, undefined, manifest, { get: async () => null });
+  assert.equal(missing.status, 502);
+  const corrupt = await handleRange(request("bytes=0-1"), assets, undefined, manifest, {
+    get: async () => ({
+      size: 100,
+      body: new Response(bytes.slice(0, 2)).body,
+      httpEtag: '"v1"',
+      customMetadata: { sha256: "wrong" },
+    }),
+  });
+  assert.equal(corrupt.status, 502);
+  const failed = await handleRange(request("bytes=0-1"), assets, undefined, manifest, {
+    get: async () => { throw new Error("storage unavailable"); },
+  });
+  assert.equal(failed.status, 502);
+});
+
 test("range acceptance rejects full responses and malformed partial responses", async () => {
   const partial = await handleVideoRange(request("bytes=0-31"), asset());
   assert.equal(await checkRangeResponse(partial, { start: 0, end: 31 }), 100);
