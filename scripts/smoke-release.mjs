@@ -60,6 +60,22 @@ try {
     assert.equal(badRange.status, 416, `${video} unsatisfiable range`);
     await badRange.body?.cancel();
   }
+  const hlsFiles = files.filter((file) => /^videos\/hls\/[^/]+\/(?:index\.m3u8|init\.mp4|segment_\d+\.m4s)$/.test(file));
+  assert.ok(hlsFiles.length >= 20, "Expected generated HLS manifests, init segments and media segments");
+  for (const file of hlsFiles) {
+    const response = await fetch(site.origin + "/" + file);
+    assert.equal(response.status, 200, file);
+    const expectedType = file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp4";
+    assert.equal(response.headers.get("content-type").split(";")[0], expectedType, file);
+    if (file.endsWith("index.m3u8")) {
+      const playlist = await response.text();
+      assert.match(playlist, /^#EXTM3U/m, file);
+      assert.match(playlist, /#EXT-X-MAP:URI="init\.mp4"/, file);
+      assert.match(playlist, /segment_\d+\.m4s/, file);
+    } else {
+      await response.body?.cancel();
+    }
+  }
   const post = await fetch(site.origin + "/", { method: "POST" });
   assert.equal(post.status, 405);
   const withoutSlash = await fetch(site.origin + "/about", { redirect: "manual" });

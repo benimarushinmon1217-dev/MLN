@@ -10,12 +10,12 @@ const out = join(root, "out");
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 export const PERFORMANCE_BUDGETS = Object.freeze({
-  allowedRuntimeDependencies: ["next", "react", "react-dom"],
-  maxRuntimeDependencyCount: 3,
-  maxJsGzipBytes: 250_000,
+  allowedRuntimeDependencies: ["hls.js", "next", "react", "react-dom"],
+  maxRuntimeDependencyCount: 4,
+  maxJsGzipBytes: 450_000,
   maxCssGzipBytes: 45_000,
   maxImagePayloadBytes: 4 * 1024 * 1024,
-  maxVideoPayloadBytes: 30_000_000,
+  maxVideoPayloadBytes: 60_000_000,
   maxSingleAssetBytes: pagesAssetLimit,
   requiredStaticAssets: [
     "404.html",
@@ -24,6 +24,9 @@ export const PERFORMANCE_BUDGETS = Object.freeze({
     "videos/mln-company-promo.mp4",
     "videos/mln-video-01-web.mp4",
     "videos/mln-video-02-web.mp4",
+    "videos/hls/mln-company-promo/index.m3u8",
+    "videos/hls/mln-video-01-web/index.m3u8",
+    "videos/hls/mln-video-02-web/index.m3u8",
   ],
 });
 

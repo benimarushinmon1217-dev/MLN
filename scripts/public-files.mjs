@@ -82,6 +82,7 @@ export function planPublicFiles(root, env = process.env, content = approved) {
   };
   const downloads = new Set(content.resources.map((item) => item.file.slice(1)));
   const publish = new Set(fixedUiFiles);
+  const publicFiles = exportFiles(join(root, "public"));
   assert.ok(Array.isArray(videoCollection) && videoCollection.length > 0, "Video catalog must contain at least one clip");
   const videoIds = new Set();
   for (const clip of videoCollection) {
@@ -90,6 +91,14 @@ export function planPublicFiles(root, env = process.env, content = approved) {
     assert.ok(clip.title && ["portrait", "landscape"].includes(clip.orientation), "Invalid video metadata: " + clip.id);
     assert.ok(isPublicAssetPath(clip.src) && clip.src.startsWith("/videos/") && clip.src.endsWith(".mp4"), "Invalid video path: " + clip.src);
     publish.add(clip.src.slice(1));
+    const videoFile = /^\/videos\/([^/]+)\.mp4$/u.exec(clip.src);
+    assert.ok(videoFile, "HLS video source must use a flat MP4 path: " + clip.src);
+    const hlsPrefix = `videos/hls/${videoFile[1]}/`;
+    const hlsFiles = [...publicFiles.keys()].filter((file) => file.startsWith(hlsPrefix));
+    assert.ok(hlsFiles.includes(hlsPrefix + "index.m3u8"), "Missing HLS playlist: " + hlsPrefix);
+    assert.ok(hlsFiles.includes(hlsPrefix + "init.mp4"), "Missing HLS init segment: " + hlsPrefix);
+    assert.ok(hlsFiles.some((file) => /^segment_\d+\.m4s$/u.test(file.slice(hlsPrefix.length))), "Missing HLS media segments: " + hlsPrefix);
+    for (const file of hlsFiles) publish.add(file);
     if (clip.poster) {
       assert.ok(isPublicAssetPath(clip.poster), "Invalid video poster: " + clip.poster);
       publish.add(clip.poster.slice(1));
@@ -104,7 +113,6 @@ export function planPublicFiles(root, env = process.env, content = approved) {
   const originals = ["videos/mln-video-01.mp4", "videos/mln-video-02.mp4"];
   assert.ok(originals.every((name) => !publish.has(name)),
     "Use the web derivatives for the oversized promotional videos.");
-  const publicFiles = exportFiles(join(root, "public"));
   for (const optionalFile of optionalOwnerUiFiles) {
     if (publicFiles.has(optionalFile)) publish.add(optionalFile);
   }

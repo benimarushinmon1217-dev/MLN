@@ -31,6 +31,12 @@ export function pagesHeaders({ preview, downloads }) {
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     "  X-Frame-Options: DENY",
     ...(preview ? ["  X-Robots-Tag: noindex, nofollow"] : []),
+    "/videos/hls/*/index.m3u8",
+    "  Content-Type: application/vnd.apple.mpegurl",
+    "/videos/hls/*/init.mp4",
+    "  Content-Type: video/mp4",
+    "/videos/hls/*/segment_*.m4s",
+    "  Content-Type: video/mp4",
     ...attachmentRules.flatMap((rule) => [
       rule,
       "  X-Robots-Tag: noindex",

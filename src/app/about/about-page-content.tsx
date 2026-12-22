@@ -1,4 +1,5 @@
 import { LeadershipMessages } from "@/components/content/leadership-messages";
+import { HlsVideo } from "@/components/media/hls-video";
 import { ButtonLink } from "@/components/ui/button-link";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,10 +57,13 @@ export function AboutPageContent() {
                 <p style={{ color: "var(--color-silver-300)", lineHeight: 1.8 }}>{content.overview.description}</p>
               </div>
               {content.video ? <div className="showroom-about-video">
-                <video aria-label={content.video.label} controls preload="none" poster={content.video.poster} style={{ width: "100%", height: "100%", objectFit: "cover" }}>
-                  <source src={content.video.src} type="video/mp4" />
-                  Your browser does not support the video element.
-                </video>
+                <HlsVideo
+                  ariaLabel={content.video.label}
+                  preload="none"
+                  poster={content.video.poster}
+                  src={content.video.src}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
               </div> : null}
             </div>
           </Reveal>

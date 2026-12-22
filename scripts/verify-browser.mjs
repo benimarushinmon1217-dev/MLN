@@ -164,7 +164,7 @@ const interactions = async (browser) => {
       await videoPosition.filter({ hasText: `${index + 1} / 3` }).waitFor();
     }
     const activeItem = feedItems.nth(index);
-    const source = await activeItem.locator("video source").getAttribute("src");
+    const source = await activeItem.locator("video").getAttribute("data-mp4-fallback");
     assert.match(source ?? "", /^\/videos\/.+\.mp4$/);
     const video = activeItem.locator("video");
     assert.ok(await video.evaluate((element) => element.controls), source);
@@ -254,6 +254,9 @@ const interactions = async (browser) => {
   await page.getByRole("searchbox", { name: "Search the showroom" }).fill("foundation-impossible-result");
   await page.getByRole("status").filter({ hasText: /no results/iu }).waitFor();
   await open(page, "/bulletin/");
+  const bulletinMessages = page.locator(".leadership-messages--bulletin .leadership-message");
+  assert.equal(await bulletinMessages.count(), 2, "CEO and Vice President messages remain on the Bulletin Board");
+  assert.deepEqual(await bulletinMessages.locator("h3").allTextContents(), ["Message from the CEO", "Message from the Vice President"]);
   if (await page.getByRole("searchbox", { name: /search announcements/iu }).count()) {
     await page.getByRole("searchbox", { name: /search announcements/iu }).fill("foundation-impossible-result");
     report.interactions.push("search with matches and empty results, and bulletin filter");

@@ -23,7 +23,7 @@ function rangeFiles() {
   const adapter = "\nexport default { fetch(request, env, context) { return handleVideoRange(request, env.ASSETS, promise => context.waitUntil(promise)); } };\n";
   return {
     "_worker.js": read("video-manifest.mjs") + "\n" + range.replace(importLine, "") + adapter,
-    "_routes.json": JSON.stringify({ version: 1, include: Object.keys(videoManifest), exclude: [] }, null, 2) + "\n",
+    "_routes.json": JSON.stringify({ version: 1, include: Object.keys(videoManifest), exclude: ["/videos/hls/*"] }, null, 2) + "\n",
   };
 }
 

@@ -19,6 +19,12 @@ function asset(status = 200) {
 }
 const request = (range, extra = {}) => new Request("https://example.invalid/videos/test.mp4", { headers: { range, ...extra } });
 
+test("Pages Functions only include original MP4 Range routes and exclude static HLS assets", () => {
+  const routes = JSON.parse(readFileSync(new URL("../hosting/pages-range/_routes.json", import.meta.url), "utf8"));
+  assert.deepEqual(routes.include, Object.keys(videoManifest));
+  assert.deepEqual(routes.exclude, ["/videos/hls/*"]);
+});
+
 test("single ranges, suffixes and invalid ranges are bounded", () => {
   assert.deepEqual(parseByteRange("bytes=2-4", 100), { start: 2, end: 4 });
   assert.deepEqual(parseByteRange("bytes=90-", 100), { start: 90, end: 99 });
