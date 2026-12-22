@@ -6732,7 +6732,7 @@ body {
   justify-self: start;
   z-index: 2;
   display: flex;
-  gap: .2rem;
+  gap: .6rem;
   max-width: 100%;
   padding: .3rem;
   border: 1px solid var(--color-silver-700);
@@ -6741,9 +6741,9 @@ body {
   box-shadow: 0 .3rem 1rem #0003;
 }
 .hero-product-stage__view-controls button {
-  min-width: 2.75rem;
+  min-width: 3rem;
   min-height: 2.75rem;
-  padding: .3rem .7rem;
+  padding: .3rem .45rem;
   border: 1px solid transparent;
   border-radius: .55rem;
   background: transparent;
