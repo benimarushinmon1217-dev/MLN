@@ -15,6 +15,6 @@ const entries = Object.fromEntries(videos.map(({ src }) => {
 }));
 assert.equal(Object.keys(entries).length, videos.length);
 const output = `export const videoManifest = ${JSON.stringify(entries, null, 2)};\n`;
-const destination = path.join(root, "hosting/pages-range/video-manifest.mjs");
+const destination = path.join(root, "hosting/static-media/video-manifest.mjs");
 if (check) assert.equal(readFileSync(destination, "utf8").replaceAll("\r\n", "\n"), output, "Video manifest is stale.");
 else writeFileSync(destination, output);

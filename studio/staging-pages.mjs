@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { assertNoReviewSamples } from "../scripts/check-staging-samples.mjs";
+import { assertStaticStagingMedia } from "../scripts/check-staging-static-media.mjs";
 import { AtlasError, regularFile } from "./core.mjs";
 import { assertExport } from "./health.mjs";
 
@@ -14,6 +15,8 @@ export function assertStagingDestination(destination) {
 export async function assertStagingExport(directory, content) {
   const health = await assertExport(directory, { content, hash: true });
   assertNoReviewSamples(directory, content);
+  try { assertStaticStagingMedia(directory); }
+  catch (error) { throw new AtlasError(`Staging media must remain static and include verified HLS assets: ${error.message}`, 422); }
   const read = async (name) => readFile(await regularFile(directory, name), "utf8");
   const headers = await read("_headers");
   const robots = await read("robots.txt");

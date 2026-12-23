@@ -25,7 +25,6 @@
     "inspect:export": "node scripts/check-static-export.mjs",
     "verify:budgets": "node scripts/check-performance-budgets.mjs",
     "verify:http": "node scripts/smoke-release.mjs",
-    "verify:staging-range": "node scripts/verify-staging-range.mjs",
     "verify:search": "node scripts/verify-search-consistency.mjs",
     "verify:marketing": "node scripts/verify-studio-marketing.mjs",
     "verify:hero-video": "node scripts/verify-hero-video.mjs",

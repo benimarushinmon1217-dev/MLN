@@ -1,7 +1,8 @@
-import { videoManifest } from "../hosting/pages-range/video-manifest.mjs";
+import { videoManifest } from "../hosting/static-media/video-manifest.mjs";
+import { assertStaticStagingMedia } from "../scripts/check-staging-static-media.mjs";
 import { matchStagingDeployment } from "../studio/staging-pages.mjs";
 import assert from "node:assert/strict";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -111,11 +112,12 @@ async function createMinimalExport(dir, { origin, withVideo = false, withNotFoun
   }
 }
 
-async function addRangeVideos(outDir) {
+async function addStaticVideos(outDir) {
   await mkdir(path.join(outDir, "videos"), { recursive: true });
   for (const url of Object.keys(videoManifest)) {
     await copyFile(new URL("../public" + url, import.meta.url), path.join(outDir, url.slice(1)));
   }
+  await cp(new URL("../public/videos/hls", import.meta.url), path.join(outDir, "videos", "hls"), { recursive: true });
 }
 
 async function createBridgeFixture(t, approvedOverrides = {}) {
@@ -548,7 +550,7 @@ test("staging rehearsal validates destination, signed source, status and retaine
       (name === "404.html" ? '<meta name="robots" content="noindex, nofollow">' : ""));
   }
   await writeFile(path.join(outDir, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
-  await addRangeVideos(outDir);
+  await addStaticVideos(outDir);
   const candidate = await bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir });
   assert.equal(candidate.destination, "mln-staging");
   assert.equal(candidate.origin, "https://mln-staging.pages.dev");
@@ -577,21 +579,8 @@ test("staging rehearsal validates destination, signed source, status and retaine
   assert.equal(rollback.finalState, "ROLLED_BACK");
   await assert.rejects(bridge.rollbackStaging({ destination: "mln-staging", targetDeploymentId: "other", confirmation: "SIMULATE ROLLBACK" }), /retained|select/i);
   const artifact = path.join(state, "production", "candidates", candidate.candidateId, "artifact");
-  const workerSource = await readFile(path.join(artifact, "_worker.js"));
-  const worker = (await import("data:text/javascript;base64," + workerSource.toString("base64"))).default;
-  const routes = JSON.parse(await readFile(path.join(artifact, "_routes.json"), "utf8"));
-  assert.deepEqual(routes.include, Object.keys(videoManifest));
-  for (const [url, entry] of Object.entries(videoManifest)) {
-    const bytes = await readFile(path.join(artifact, url.slice(1)));
-    const env = { ASSETS: { fetch: async () => new Response(bytes, { headers: { "content-type": "video/mp4" } }) } };
-    const run = (range) => worker.fetch(new Request("https://example.invalid" + url, { headers: { range } }), env, { waitUntil() {} });
-    const partial = await run("bytes=-32");
-    assert.equal(partial.status, 206);
-    assert.equal(partial.headers.get("content-range"), `bytes ${entry.bytes - 32}-${entry.bytes - 1}/${entry.bytes}`);
-    assert.deepEqual(Buffer.from(await partial.arrayBuffer()), bytes.subarray(-32));
-    assert.equal((await run(`bytes=${entry.bytes}-`)).status, 416);
-  }
-  for (const name of ["_worker.js", "_routes.json"]) {
+  assert.deepEqual(assertStaticStagingMedia(artifact), { videos: 3, hlsReferences: 32 });
+  for (const name of ["videos/mln-video-01-web.mp4", "videos/hls/mln-video-01-web/index.m3u8"]) {
     const file = path.join(artifact, name);
     const original = await readFile(file);
     await writeFile(file, "modified");
@@ -608,7 +597,7 @@ test("staging rehearsal validates destination, signed source, status and retaine
 
 test("staging rejects indexing, private files and modified signed destinations", async (t) => {
   const { root, state, bridge, outDir } = await createBridgeFixture(t);
-  await addRangeVideos(outDir);
+  await addStaticVideos(outDir);
   await writeFile(path.join(root, ".gitignore"), ".atlas/\nout/\n");
   await git(root, ["init", "--quiet", "--initial-branch=main"]);
   await git(root, ["add", "--all"]);

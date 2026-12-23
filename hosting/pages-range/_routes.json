@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "include": [
-    "/videos/mln-company-promo.mp4",
-    "/videos/mln-video-01-web.mp4",
-    "/videos/mln-video-02-web.mp4"
-  ],
-  "exclude": ["/videos/hls/*"]
-}
