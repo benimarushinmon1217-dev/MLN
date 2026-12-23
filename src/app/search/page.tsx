@@ -4,6 +4,7 @@ import { SiteSearch } from "@/components/silva/site-search";
 import { getPublicContentSource, getPublicResources } from "@/lib/content-source";
 import { createPageMetadata } from "@/lib/metadata";
 import { getPublicSearchIndex } from "@/lib/public-search-index";
+import { listedPublishedProducts, publishedServices } from "@/lib/publication";
 
 const title = "Search the Showroom";
 const description = "Find products, specifications, services, company information and public resources.";
@@ -11,8 +12,8 @@ export const metadata = createPageMetadata({ title, description, pathname: "/sea
 
 export default function SearchPage() {
   const source = getPublicContentSource();
-  const products = source.getProducts();
-  const services = source.getServices();
+  const products = listedPublishedProducts(source.getProducts());
+  const services = publishedServices(source.getServices());
   const resources = getPublicResources();
   const entries = getPublicSearchIndex();
   const suggestions = [

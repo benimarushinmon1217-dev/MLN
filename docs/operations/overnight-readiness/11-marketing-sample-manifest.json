@@ -1,0 +1,150 @@
+{
+  "origin": "https://example.invalid",
+  "files": [
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-brochure.html",
+      "bytes": 371657,
+      "sha256": "047b6da97d2a27ace77ec0dbee2199101ed30e84e8b383e48f09167e7121c7b5"
+    },
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-brochure-browser-print.pdf",
+      "bytes": 328033,
+      "sha256": "f047c0e3414ed3410e47b7ea40604eaa009d00f620b587b11c6e8e2204432b39"
+    },
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-brochure.pdf",
+      "bytes": 293185,
+      "sha256": "e55533c9608dac0113fe23a1b55c6c6ebe9556e7e0bff19e2bd38a28b4ea94e2"
+    },
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-specification.html",
+      "bytes": 371668,
+      "sha256": "7e5626eb58407041aff6774bac7dd46dd7e28d7c5f015fb48a052fd9eaa443e6"
+    },
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-specification-browser-print.pdf",
+      "bytes": 328702,
+      "sha256": "4e772dcce00ff3c95b86050a464deeab46461017b97c4ace537d561d5dc7f7d9"
+    },
+    {
+      "filename": "TEST-SAMPLE-electric-current-correctors-specification.pdf",
+      "bytes": 293199,
+      "sha256": "21aa4472d2e80b92c5195818bfce7e3fd1c570cc2a9fc69eb8f3aec18ffc813a"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-brochure.html",
+      "bytes": 371166,
+      "sha256": "312eb0fe401fc89d9fbd04aa6f2c8ac57d3eef62fa57ff39e4a7724050e420c5"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-brochure-browser-print.pdf",
+      "bytes": 321617,
+      "sha256": "10cd5bab0f68a4f95abb5b9e98922f497c9cabfabe2172ed358af6a555b6b1b2"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-brochure.pdf",
+      "bytes": 291371,
+      "sha256": "b19b0589097abbf16b58accb115675ee2a3fdd10076a7d5eb7edf002a03281ee"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-specification.html",
+      "bytes": 371177,
+      "sha256": "d637e771a826cbe37c3ce5293626b164299f89c4aef8d189d54d1c4d28b2bd75"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-specification-browser-print.pdf",
+      "bytes": 322066,
+      "sha256": "3628015ebfeb21eec822006c05939ed1554919ed0a7a59c739002884d32558d7"
+    },
+    {
+      "filename": "TEST-SAMPLE-capacitor-banks-power-factor-correction-specification.pdf",
+      "bytes": 291384,
+      "sha256": "17971f9c1ce9eadff75ad9e1d454ecaf513576944126a5793bbbb51963146a27"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-brochure.html",
+      "bytes": 365774,
+      "sha256": "6450a9d5a54eb20d6d0e469598cba94db800a6919be478725c82b72951cd537a"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-brochure-browser-print.pdf",
+      "bytes": 290445,
+      "sha256": "cf2084deab5d5881ffdd1d9184828512070bcd542d9a69c3585bdc7a5f94462d"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-brochure.pdf",
+      "bytes": 280110,
+      "sha256": "520acb60fe9cdf040c34e2a63236cc080ee4968d615784a5759f7f3d194c3432"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-specification.html",
+      "bytes": 365598,
+      "sha256": "3731737b94c62cb1a3e45e863c6e299b6ef9f2e66b1017f133ffc8b0e8d788c3"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-specification-browser-print.pdf",
+      "bytes": 290971,
+      "sha256": "bdab9d8b467c2c34434da5a377ea05b97379498a18fee26f3a5f4212989d1ca9"
+    },
+    {
+      "filename": "TEST-SAMPLE-cardiovolt-food-supplement-specification.pdf",
+      "bytes": 279966,
+      "sha256": "bffb47feb5a71eb554b0f59e39ec437cd3882f56a2f35be77dc90cba311d2ba9"
+    },
+    {
+      "filename": "TEST-SAMPLE-profile.html",
+      "bytes": 52045,
+      "sha256": "366f80a915d6a7a93c251ccde46c6a8e8af62726ff460940c63256d753a2fc8b"
+    },
+    {
+      "filename": "TEST-SAMPLE-profile-browser-print.pdf",
+      "bytes": 94540,
+      "sha256": "11d424ae8f2a492d5d8a9e517d2f240269c2336592388ab268a2798ef6f711fb"
+    },
+    {
+      "filename": "TEST-SAMPLE-profile.pdf",
+      "bytes": 70202,
+      "sha256": "baba3c8ff343378c73c36a0895dc627f044c162358628d7793f593e3e08b2d40"
+    },
+    {
+      "filename": "TEST-SAMPLE-social.png",
+      "bytes": 222548,
+      "sha256": "fc8358e72f1496a7ad97afa7f9495f9a5b5f48b56e7d9d9aa424b492955e8886"
+    },
+    {
+      "filename": "TEST-SAMPLE-social-product.png",
+      "bytes": 200165,
+      "sha256": "b7a18781961e7c352a559143e66c8ef0b0bb27e2d19aa4e5f5b88143f14d46e8"
+    },
+    {
+      "filename": "TEST-SAMPLE-announcement.png",
+      "bytes": 43981,
+      "sha256": "f8f5f49aeb2c86c91f8373c00126efccc9df5d01242026ec2700e4a0fdc75f93"
+    },
+    {
+      "filename": "TEST-SAMPLE-qr.png",
+      "bytes": 18852,
+      "sha256": "b6e3b6b6e797c6274840bda7db027d0aeeeb72ed575e458765f6de6a1b94c30f"
+    },
+    {
+      "filename": "TEST-SAMPLE-peso-graphic.png",
+      "bytes": 190380,
+      "sha256": "dab508e316e3090c0941353fee6e6e44d9bd9b0a472adb611038a683ec04ffd2"
+    },
+    {
+      "filename": "TEST-SAMPLE-campaign.txt",
+      "bytes": 119,
+      "sha256": "636659e495cca4edc42cc7577b289d6ce8fc792285fbdf800810eb880e68cdfc"
+    },
+    {
+      "filename": "TEST-SAMPLE-graphics-review.png",
+      "bytes": 249366,
+      "sha256": "124cf5afee67fc31adec2bf56b55119656469b441cdc92a65ec89ee54c13064a"
+    },
+    {
+      "filename": "TEST-SAMPLE-studio-download.pdf",
+      "bytes": 293199,
+      "sha256": "c7153827cf1c07d16235b55c5c0deaeb16fe85f190fa7461e63a28aa230f2171"
+    }
+  ]
+}

@@ -23,8 +23,8 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 export function HeroProductShowcase({
   image,
-  cartonReferenceSrc = "/images/voltshield-front-face-hd.webp",
-  windowUnitSrc = "/images/voltshield-product-cutout.webp",
+  cartonReferenceSrc = "/images/voltshield-carton-reference.png",
+  windowUnitSrc = "/images/voltshield-package-window-unit.webp",
 }: {
   image?: ContentImage;
   cartonReferenceSrc?: string;

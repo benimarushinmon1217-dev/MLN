@@ -31,7 +31,7 @@ export function ProductComparison({ choices, defaultIds }: { choices: ProductCho
   const validated = useMemo(() => productSelectionIds(params, validIdSet, compareLimit), [params, validIdSet]);
   const shortlist = useShortlist(validIds);
   const ids = useMemo(
-    () => (params.get("items") === "" && params.getAll("items").length === 1 ? [] : validated.ids.length ? validated.ids : defaultIds),
+    () => params.has("items") ? validated.ids : defaultIds,
     [defaultIds, params, validated.ids],
   );
   const compared = useMemo(() => displayChoices(choices, ids), [choices, ids]);

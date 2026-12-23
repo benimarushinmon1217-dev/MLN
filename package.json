@@ -25,13 +25,16 @@
     "inspect:export": "node scripts/check-static-export.mjs",
     "verify:budgets": "node scripts/check-performance-budgets.mjs",
     "verify:http": "node scripts/smoke-release.mjs",
-    "verify:staging-range": "node scripts/verify-staging-range.mjs",
+    "verify:search": "node scripts/verify-search-consistency.mjs",
+    "verify:marketing": "node scripts/verify-studio-marketing.mjs",
     "verify:hero-video": "node scripts/verify-hero-video.mjs",
-    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs && node scripts/verify-customer-journeys.mjs",
     "verify:studio-browser": "node scripts/verify-studio-browser.mjs",
-    "verify:release": "node scripts/verify-release.mjs"
+    "verify:release": "node scripts/verify-release.mjs",
+    "media:generate-hls": "node scripts/generate-hls-video-assets.mjs"
   },
   "dependencies": {
+    "hls.js": "1.7.5",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

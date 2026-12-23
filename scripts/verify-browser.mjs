@@ -112,7 +112,7 @@ const interactions = async (browser) => {
     reducedMotion: "reduce", hasTouch: true, isMobile: true });
   observe(page, "interactions");
   await open(page, "/");
-  for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Open navigation menu"]) {
+  for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Navigation menu"]) {
     const box = await page.getByLabel(label).boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44, `${label} mobile touch target (${box?.width}x${box?.height}) must be at least 44x44px`);
   }
@@ -125,7 +125,7 @@ const interactions = async (browser) => {
   assert.equal(await frontPreset.getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "Zoom in" }).click();
   await page.getByRole("button", { name: "Reset product zoom" }).click();
-  const mobile = page.getByRole("button", { name: "Open navigation menu" });
+  const mobile = page.getByLabel("Navigation menu");
   await mobile.tap();
   await page.getByRole("navigation", { name: "Mobile primary navigation" }).waitFor();
   await page.getByRole("navigation", { name: "Mobile primary navigation" }).getByRole("link", { name: "About Us" }).focus();
@@ -164,7 +164,7 @@ const interactions = async (browser) => {
       await videoPosition.filter({ hasText: `${index + 1} / 3` }).waitFor();
     }
     const activeItem = feedItems.nth(index);
-    const source = await activeItem.locator("video source").getAttribute("src");
+    const source = await activeItem.locator("video").getAttribute("data-mp4-fallback");
     assert.match(source ?? "", /^\/videos\/.+\.mp4$/);
     const video = activeItem.locator("video");
     assert.ok(await video.evaluate((element) => element.controls), source);
@@ -233,7 +233,8 @@ const interactions = async (browser) => {
   assert.ok(diffRowsCount <= totalDesktopRows && diffRowsCount === await desktop.locator('.silva-table tbody tr[data-diff="true"]').count(), "diff mode shows only differing specification rows");
   await open(desktop, `${compareUrl}?items=nonexistent-id`);
   await desktop.getByRole("status").filter({ hasText: /unavailable|exceed/iu }).waitFor();
-  await desktop.getByRole("button", { name: "Clear all" }).click();
+  assert.equal(await desktop.getByRole("checkbox", { checked: true }).count(), 0, "unavailable links do not select default products");
+  await desktop.getByText("Choose products or variants above to compare specifications side by side.").waitFor();
   await desktop.getByRole("button", { name: "Restore default comparison" }).click();
   assert.ok(await desktop.getByRole("table").isVisible(), "restore default comparison recovers table view");
   await desktop.close();
@@ -253,6 +254,9 @@ const interactions = async (browser) => {
   await page.getByRole("searchbox", { name: "Search the showroom" }).fill("foundation-impossible-result");
   await page.getByRole("status").filter({ hasText: /no results/iu }).waitFor();
   await open(page, "/bulletin/");
+  const bulletinMessages = page.locator(".leadership-messages--bulletin .leadership-message");
+  assert.equal(await bulletinMessages.count(), 2, "CEO and Vice President messages remain on the Bulletin Board");
+  assert.deepEqual(await bulletinMessages.locator("h3").allTextContents(), ["Message from the CEO", "Message from the Vice President"]);
   if (await page.getByRole("searchbox", { name: /search announcements/iu }).count()) {
     await page.getByRole("searchbox", { name: /search announcements/iu }).fill("foundation-impossible-result");
     report.interactions.push("search with matches and empty results, and bulletin filter");

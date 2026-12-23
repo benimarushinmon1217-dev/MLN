@@ -1,18 +1,13 @@
 import type { Product, ProductSpecifications } from "../types/content";
+import { specificationFields } from "./specification-fields.mjs";
+
+export { specificationFields };
 
 export const compareLimit = 4;
 export const shortlistLimit = 20;
 export const shortlistKey = "mln-shortlist-v1";
 export const missingSpecification = "Awaiting MLN confirmation";
 
-export const specificationFields = [
-  { id: "capacitance", name: "Capacitance", unit: "µF", kind: "electrical" },
-  { id: "ratedVoltage", name: "Rated voltage", unit: "V", kind: "electrical" },
-  { id: "frequency", name: "Frequency", unit: "Hz", kind: "electrical" },
-  { id: "phase", name: "Phase", unit: "", kind: "electrical" },
-  { id: "tolerance", name: "Capacitance tolerance", unit: "%", kind: "electrical" },
-  { id: "packCount", name: "Pack size", unit: "capsules", kind: "supplement" },
-] as const;
 
 export type ProductChoice = Pick<Product, "slug" | "category" | "categoryId" | "kind" | "image"> & {
   id: string;

@@ -1,6 +1,6 @@
 # MLN Content Studio operator guide
 
-For everyday tasks and examples, start with the [everyday manual](EVERYDAY_MANUAL.md). It is also available under **More tools → Guides** in Studio.
+For everyday tasks and examples, start with the [everyday manual](EVERYDAY_MANUAL.md). It is also available under **More tools → Guides** in Studio. The [staff workflow review](../operations/overnight-readiness/04-owner-workflow.md) includes desktop and mobile examples.
 
 ## Start on an authorized workstation
 
@@ -12,7 +12,7 @@ npm run studio:setup
 npm run studio
 ```
 
-On Windows, double-click `Launch Content Studio.cmd` after setup. The launcher opens a one-use link on `127.0.0.1`. Close the terminal to end the session. Open a new launch session if the browser loses its cookie. Studio uses `.atlas` in the checkout by default. To keep state on a separate encrypted drive or OS user profile, set `MLN_ATLAS_STATE` to an absolute private directory before running setup. Keep the state directory accessible to the authorized OS account only. Never share the one-use link or expose Studio through a network interface or tunnel.
+On Windows, double-click `Launch Content Studio.cmd` after setup. The launcher opens a one-use link on `127.0.0.1`. Close the terminal to end the session. The launcher restores the original working directory when it exits. If setup reports missing Git, ask IT to install Git and make it available on PATH. Open a new launch session if the browser loses its cookie. Studio uses `.atlas` in the checkout by default. To keep state on a separate encrypted drive or OS user profile, set `MLN_ATLAS_STATE` to an absolute private directory before running setup. Use a full path such as D:\MLN-private\Studio on Windows. Relative paths and drive-root-relative paths are rejected. If Studio cannot open the directory, check the path and its permissions before restarting. Keep the state directory accessible to the authorized OS account only. Never share the one-use link or expose Studio through a network interface or tunnel.
 
 ## Edit and preview
 
@@ -29,6 +29,8 @@ Use the media library to inspect references and copy a media path into the edito
 ## Synchronize drafts
 
 Draft transfer is an optional advanced workflow. Under **More tools → Draft sync**, an authorized operator can synchronize encrypted drafts between workstations using a separate private Git repository. Keep the transfer passphrase in the approved password manager. Concurrent edits stop synchronization until both copies are reconciled. [Backup and recovery guide](RECOVERY.md)
+
+For the local staging rehearsal and separately authorized manual procedure, see [Staging publishing](STAGING_PUBLISHING.md).
 
 ## Review and approve a release
 

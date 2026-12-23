@@ -39,6 +39,8 @@ const headers = readFileSync(join(out, "_headers"), "utf8");
 assert.match(headers, /^\/\*\n  Content-Security-Policy: /);
 assert.match(headers, /frame-ancestors 'none'/);
 assert.match(headers, /X-Content-Type-Options: nosniff/);
+assert.match(headers, /\/videos\/hls\/\*\/index\.m3u8\r?\n  Content-Type: application\/vnd\.apple\.mpegurl/);
+assert.match(headers, /\/videos\/hls\/\*\/segment_\*\.m4s\r?\n  Content-Type: video\/mp4/);
 if (mode === "preview") assert.match(headers, /X-Robots-Tag: noindex, nofollow/);
 
 function attrs(tag) {

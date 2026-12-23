@@ -223,6 +223,11 @@ export async function startStudio({ port = 0, ...options } = {}) {
       if (route === "/api/jobs/cancel") return send(response, 200, jobs.cancel(input.id));
       if (route === "/api/jobs") return send(response, 202, await mutate(() => operations.invoke(input.operation, input.args ?? {}, jobs)));
       if (route === "/api/draft") return send(response, 200, await mutate(() => drafts.save(input)));
+      if (route === "/api/drafts/reconcile") return send(response, 200, await mutate(() => drafts.reconcile(input)));
+      if (route === "/api/drafts/import") {
+        if (input.confirmation !== "RESTORE DRAFT") throw new AtlasError("Enter RESTORE DRAFT to import a recovery file.");
+        return send(response, 200, await mutate(() => drafts.importDraft(input.workspace, input.revision)));
+      }
       if (route === "/api/drafts/restore") return send(response, 200, await mutate(() => drafts.restoreCheckpoint(input.slot, input.revision, input.confirmation)));
       if (route === "/api/config") return send(response, 200, await mutate(() => config.write(input)));
       if (route === "/api/schedules") return send(response, 200, await mutate(() => schedules.add(input)));
@@ -252,6 +257,15 @@ export async function startStudio({ port = 0, ...options } = {}) {
       }
       if (route === "/api/production-bridge/simulate-deploy") {
         return send(response, 200, await mutate(() => productionBridge.simulateDeploy(input)));
+      }
+      if (route === "/api/production-bridge/simulate-staging") {
+        return send(response, 200, await mutate(() => productionBridge.simulateStaging(input)));
+      }
+      if (route === "/api/production-bridge/rollback-staging") {
+        return send(response, 200, await mutate(() => productionBridge.rollbackStaging(input)));
+      }
+      if (route === "/api/production-bridge/reconcile-staging") {
+        return send(response, 200, await mutate(() => productionBridge.reconcileStaging(input)));
       }
       if (route === "/api/production-bridge/simulate-rollback") {
         return send(response, 200, await mutate(() => productionBridge.simulateRollback(input)));

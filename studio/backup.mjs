@@ -70,8 +70,16 @@ async function regularPath(name, info) {
 }
 
 async function directory(name, create = false) {
-  if (create) await mkdir(name, { recursive: true, mode: 0o700 });
-  const info = await lstat(name);
+  let info;
+  try {
+    if (create) await mkdir(name, { recursive: true, mode: 0o700 });
+    info = await lstat(name);
+  } catch (error) {
+    if (["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes(error.code)) {
+      throw new Error("Choose an existing directory and check its permissions.");
+    }
+    throw error;
+  }
   if (!info.isDirectory() || !(await regularPath(name, info))) {
     throw new Error("Choose an existing directory without symbolic links or junctions.");
   }

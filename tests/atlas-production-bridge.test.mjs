@@ -1,9 +1,12 @@
+import { videoManifest } from "../hosting/static-media/video-manifest.mjs";
+import { assertStaticStagingMedia } from "../scripts/check-staging-static-media.mjs";
+import { matchStagingDeployment } from "../studio/staging-pages.mjs";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { cleanLog, contentPath, digest, json, saveJson } from "../studio/core.mjs";
+import { cleanLog, contentPath, digest, filesUnder, git, json, saveJson } from "../studio/core.mjs";
 import { createDraftStore } from "../studio/drafts.mjs";
 import { createConfig } from "../studio/config.mjs";
 import { createBackupService } from "../studio/backup.mjs";
@@ -107,6 +110,14 @@ async function createMinimalExport(dir, { origin, withVideo = false, withNotFoun
     await mkdir(path.join(dir, "videos"), { recursive: true });
     await writeFile(path.join(dir, "videos", "sample.mp4"), Buffer.from("ftypmp42-sample"));
   }
+}
+
+async function addStaticVideos(outDir) {
+  await mkdir(path.join(outDir, "videos"), { recursive: true });
+  for (const url of Object.keys(videoManifest)) {
+    await copyFile(new URL("../public" + url, import.meta.url), path.join(outDir, url.slice(1)));
+  }
+  await cp(new URL("../public/videos/hls", import.meta.url), path.join(outDir, "videos", "hls"), { recursive: true });
 }
 
 async function createBridgeFixture(t, approvedOverrides = {}) {
@@ -415,4 +426,212 @@ test("encrypted backup preserves production bridge state without credentials and
   assert.ok(!serialized.includes(root));
   // Verify adapter rejects malformed & invalid simulation scenario via HTTP
   assert.equal(createSimulationAdapter().interpretResult(null).failureKind, "malformed_response");
+});
+test("release failure recovery preserves the last valid candidate and rejects corrupt inputs", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const valid = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const production = path.join(state, "production");
+  const candidateDir = path.join(production, "candidates", valid.candidateId);
+  const ledgerPath = path.join(production, "state.json");
+  const ledgerBefore = await readFile(ledgerPath, "utf8");
+  const manifestPath = path.join(candidateDir, "manifest.json");
+  const manifest = await readFile(manifestPath, "utf8");
+
+  await assert.rejects(() => bridge.prepareCandidate({
+    mode: "preview",
+    buildExport: async ({ outputDir }) => {
+      await writeFile(path.join(outputDir, "index.html"), "partial build");
+      throw new Error("fixture build interrupted");
+    },
+  }), /fixture build interrupted/);
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+  assert.equal((await bridge.verifyCandidate(valid.candidateId)).valid, true);
+
+  const restricted = path.join(outDir, "studio");
+  await mkdir(restricted);
+  await writeFile(path.join(restricted, "private.txt"), "fixture private data");
+  await assert.rejects(() => bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir }), /restricted path/);
+  await rm(restricted, { recursive: true });
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+
+  await writeFile(manifestPath, "{");
+  await assert.rejects(() => bridge.verifyCandidate(valid.candidateId), (error) => error.status === 409);
+  await assert.rejects(() => bridge.simulateDeploy({ candidateId: valid.candidateId, confirmation: "SIMULATE DEPLOY" }));
+  const malformed = JSON.parse(manifest);
+  malformed.files[0].name = "../private.txt";
+  await saveJson(manifestPath, malformed);
+  await assert.rejects(() => bridge.verifyCandidate(valid.candidateId), (error) => error.status === 409);
+  await writeFile(manifestPath, manifest);
+  const image = path.join(candidateDir, "artifact", "images", "fixture.webp");
+  const bytes = await readFile(image);
+  await rm(image);
+  assert.ok((await bridge.verifyCandidate(valid.candidateId)).missingFiles.includes("images/fixture.webp"));
+  await writeFile(image, "modified fixture");
+  assert.ok((await bridge.verifyCandidate(valid.candidateId)).modifiedFiles.includes("images/fixture.webp"));
+  await writeFile(image, bytes);
+  assert.equal((await bridge.verifyCandidate(valid.candidateId)).valid, true);
+  assert.equal(await readFile(ledgerPath, "utf8"), ledgerBefore);
+});
+
+test("release failure recovery rolls back to the latest successful deployment after failures", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const deploy = (candidateId, scenario = "success") => bridge.simulateDeploy({ candidateId, scenario, confirmation: "SIMULATE DEPLOY" });
+  const rollback = (scenario = "rollback_success", targetDeploymentId) => bridge.simulateRollback({
+    scenario, targetDeploymentId, confirmation: "SIMULATE ROLLBACK",
+  });
+  const first = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  await deploy(first.candidateId);
+  await writeFile(path.join(outDir, "index.html"), "<!doctype html><body><main>Second valid release</main></body>");
+  const second = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const latest = await deploy(second.candidateId);
+  const failure = await rollback("rollback_failed", latest.deploymentId);
+  assert.equal(failure.finalState, RELEASE_STATES.FAILED);
+  assert.equal(failure.failureKind, "rollback_failed");
+  const rejected = await deploy(second.candidateId, "rejected");
+  assert.equal(rejected.finalState, RELEASE_STATES.FAILED);
+
+  // Fill the bounded history with failed attempts to verify the last valid release survives eviction.
+  const ledgerPath = path.join(state, "production", "state.json");
+  const ledger = JSON.parse(await readFile(ledgerPath, "utf8"));
+  ledger.simulation.deployments.push(...Array.from({ length: 25 }, (_, i) => ({ ...rejected, id: `fixture-failure-${i}` })));
+  await saveJson(ledgerPath, ledger);
+  await deploy(second.candidateId, "rejected");
+  await assert.rejects(() => rollback("rollback_success", rejected.id), /previously completed/);
+  const restored = await rollback();
+  assert.equal(restored.finalState, RELEASE_STATES.ROLLED_BACK);
+  assert.equal(restored.deploymentId, latest.deploymentId);
+  assert.equal(restored.candidateId, second.candidateId);
+  assert.equal((await bridge.verifyCandidate(second.candidateId)).valid, true);
+  assert.equal(JSON.parse(await readFile(ledgerPath, "utf8")).production.deployments.length, 0);
+});
+test("release failure recovery never prunes a path supplied by a corrupt manifest", async (t) => {
+  const { state, outDir, bridge } = await createBridgeFixture(t);
+  const candidates = path.join(state, "production", "candidates");
+  const victim = path.join(state, "victim");
+  await mkdir(victim, { recursive: true });
+  await writeFile(path.join(victim, "keep.txt"), "last valid data");
+  for (let i = 0; i < 13; i++) {
+    const id = `rc-20200101t000000-${i.toString(16).padStart(8, "0")}`;
+    const dir = path.join(candidates, id);
+    await mkdir(dir, { recursive: true });
+    await saveJson(path.join(dir, "manifest.json"), {
+      candidateId: i === 0 ? "../../victim" : id,
+      createdAt: i === 0 ? "2000-01-01" : "2099-01-01",
+    });
+  }
+  await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  assert.equal(await readFile(path.join(victim, "keep.txt"), "utf8"), "last valid data");
+});
+test("release failure recovery retains a restored older revision as the last valid target", async (t) => {
+  const { outDir, bridge } = await createBridgeFixture(t);
+  const deploy = (candidateId, scenario = "success") => bridge.simulateDeploy({ candidateId, scenario, confirmation: "SIMULATE DEPLOY" });
+  const rollback = (targetDeploymentId) => bridge.simulateRollback({ targetDeploymentId, confirmation: "SIMULATE ROLLBACK" });
+  const first = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  const firstDeployment = await deploy(first.candidateId);
+  await writeFile(path.join(outDir, "index.html"), "<!doctype html><body><main>Second release</main></body>");
+  const second = await bridge.prepareCandidate({ mode: "preview", sourceExportDir: outDir });
+  await deploy(second.candidateId);
+  assert.equal((await rollback(firstDeployment.deploymentId)).candidateId, first.candidateId);
+  await deploy(second.candidateId, "rejected");
+  assert.equal((await rollback()).candidateId, first.candidateId);
+});
+
+test("staging rehearsal validates destination, signed source, status and retained rollback", async (t) => {
+  const { root, state, bridge, outDir } = await createBridgeFixture(t);
+  await writeFile(path.join(root, ".gitignore"), ".atlas/\nout/\n");
+  await git(root, ["init", "--quiet", "--initial-branch=main"]);
+  await git(root, ["add", "--all"]);
+  await git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@localhost", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Fixture base"]);
+  const names = await filesUnder(outDir);
+  for (const name of names.filter((name) => name.endsWith(".html"))) {
+    const file = path.join(outDir, name);
+    const html = await readFile(file, "utf8");
+    await writeFile(file, html.replace(/<head>/i, '<head><meta name="robots" content="noindex, nofollow">') +
+      (name === "404.html" ? '<meta name="robots" content="noindex, nofollow">' : ""));
+  }
+  await writeFile(path.join(outDir, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
+  await addStaticVideos(outDir);
+  const candidate = await bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir });
+  assert.equal(candidate.destination, "mln-staging");
+  assert.equal(candidate.origin, "https://mln-staging.pages.dev");
+  const status = await bridge.getStatus();
+  assert.equal(status.production.currentState, "UNCONFIGURED");
+  assert.equal(status.staging.candidate.candidateId, candidate.candidateId);
+  const deploy = (scenario = "success", destination = "mln-staging") => bridge.simulateStaging({
+    candidateId: candidate.candidateId, destination, scenario, confirmation: "SIMULATE DEPLOY",
+  });
+  await assert.rejects(deploy("success", "mln-corporate-showroom"), /destination/i);
+  await assert.rejects(bridge.simulateDeploy({ candidateId: candidate.candidateId, confirmation: "SIMULATE DEPLOY" }), /separate staging/i);
+  const success = await deploy();
+  assert.equal(success.finalState, "DEPLOYED");
+  assert.equal(success.providerStatus, "success");
+  assert.equal(success.externalCallsMade, 0);
+  assert.equal((await deploy("rejected")).finalState, "FAILED");
+  assert.equal((await deploy("remote_verification_failed")).failureKind, "remote_verification_failed");
+  assert.equal((await deploy("process_interruption")).finalState, "REMOTE_STATE_UNKNOWN");
+  await assert.rejects(deploy(), /reconcile/i);
+  await assert.rejects(bridge.rollbackStaging({ destination: "mln-staging", targetDeploymentId: success.deploymentId, confirmation: "SIMULATE ROLLBACK" }), /reconcile/i);
+  assert.equal((await bridge.reconcileStaging({ destination: "mln-staging", confirmation: "RECONCILE STAGING", outcome: "failure" })).finalState, "FAILED");
+  const failedRollback = await bridge.rollbackStaging({ destination: "mln-staging", targetDeploymentId: success.deploymentId, confirmation: "SIMULATE ROLLBACK", scenario: "rollback_failed" });
+  assert.equal(failedRollback.finalState, "FAILED");
+  assert.equal((await bridge.getStatus()).staging.activeDeploymentId, success.deploymentId);
+  const rollback = await bridge.rollbackStaging({ destination: "mln-staging", targetDeploymentId: success.deploymentId, confirmation: "SIMULATE ROLLBACK" });
+  assert.equal(rollback.finalState, "ROLLED_BACK");
+  await assert.rejects(bridge.rollbackStaging({ destination: "mln-staging", targetDeploymentId: "other", confirmation: "SIMULATE ROLLBACK" }), /retained|select/i);
+  const artifact = path.join(state, "production", "candidates", candidate.candidateId, "artifact");
+  assert.deepEqual(assertStaticStagingMedia(artifact), { videos: 3, hlsReferences: 32 });
+  for (const name of ["videos/mln-video-01-web.mp4", "videos/hls/mln-video-01-web/index.m3u8"]) {
+    const file = path.join(artifact, name);
+    const original = await readFile(file);
+    await writeFile(file, "modified");
+    assert.equal((await bridge.verifyCandidate(candidate.candidateId)).tampered, true);
+    await assert.rejects(deploy(), /damaged/i);
+    await writeFile(file, original);
+  }
+  await writeFile(path.join(root, "new-source.txt"), "Changed source");
+  await git(root, ["add", "new-source.txt"]);
+  await git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@localhost", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Change source"]);
+  await assert.rejects(deploy(), /source revision changed/i);
+  assert.equal((await bridge.getStatus()).production.currentState, "UNCONFIGURED");
+});
+
+test("staging rejects indexing, private files and modified signed destinations", async (t) => {
+  const { root, state, bridge, outDir } = await createBridgeFixture(t);
+  await addStaticVideos(outDir);
+  await writeFile(path.join(root, ".gitignore"), ".atlas/\nout/\n");
+  await git(root, ["init", "--quiet", "--initial-branch=main"]);
+  await git(root, ["add", "--all"]);
+  await git(root, ["-c", "user.name=Fixture", "-c", "user.email=fixture@localhost", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Fixture base"]);
+  await assert.rejects(bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir }), /disable indexing/i);
+  await writeFile(path.join(outDir, "_headers"), "/*\n  X-Robots-Tag: noindex, nofollow\n");
+  await assert.rejects(bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir }), /lacks noindex/i);
+  for (const name of (await filesUnder(outDir)).filter((name) => name.endsWith(".html"))) {
+    const file = path.join(outDir, name);
+    await writeFile(file, '<meta name="robots" content="noindex, nofollow">' + await readFile(file, "utf8"));
+  }
+  await mkdir(path.join(outDir, ".atlas"));
+  await writeFile(path.join(outDir, ".atlas", "draft.json"), "{}");
+  await assert.rejects(bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir }), /private|restricted path|unexpected export path/i);
+  await rm(path.join(outDir, ".atlas"), { recursive: true });
+  const candidate = await bridge.prepareCandidate({ mode: "staging", sourceExportDir: outDir });
+  const manifestFile = path.join(state, "production", "candidates", candidate.candidateId, "manifest.json");
+  const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+  manifest.sourceIdentity.gitHead = "a".repeat(40);
+  await saveJson(manifestFile, manifest);
+  assert.equal((await bridge.verifyCandidate(candidate.candidateId)).tampered, true);
+  await assert.rejects(bridge.simulateStaging({ destination: "mln-staging", candidateId: candidate.candidateId, confirmation: "SIMULATE DEPLOY" }), /damaged/i);
+});
+
+test("mock Pages status must match the exact project, deployment, branch and revision", () => {
+  const item = { id: "dep-1", project_name: "mln-staging", environment: "production",
+    deployment_trigger: { metadata: { branch: "main", commit_hash: "a".repeat(40) } },
+    latest_stage: { name: "deploy", status: "success" } };
+  const expected = { deploymentId: item.id, revision: "a".repeat(40) };
+  assert.equal(matchStagingDeployment({ result: [item] }, expected).status, "success");
+  for (const patch of [{ id: "dep-2" }, { project_name: "other" }, { environment: "preview" },
+    { deployment_trigger: { metadata: { branch: "other", commit_hash: expected.revision } } },
+    { deployment_trigger: { metadata: { branch: "main", commit_hash: "b".repeat(40) } } }]) {
+    assert.equal(matchStagingDeployment({ result: [{ ...item, ...patch }] }, expected), null);
+  }
+  assert.equal(matchStagingDeployment({ result: [{ ...item, latest_stage: { name: "deploy", status: "failure" } }] }, expected).status, "failure");
 });

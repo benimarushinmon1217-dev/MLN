@@ -12,15 +12,13 @@ Staging also requires the content file and every exported source asset to match 
 
 The three review entries concern the VoltShield product line, the SEC certificate and the corporate office. Their detail routes and text are excluded from the staging export. The VoltShield bulletin image and certificate image are excluded as well. The office image remains because the homepage and fixed asset inventory use it. Owner content stays intact.
 
-## Video range acceptance
+## Free-plan video hosting decision
 
-Cloudflare documents that Pages returns HTTP 200 for range requests. The current public staging response matched that behavior. Run `npm run verify:staging-range -- https://<authorized-staging-host>/videos/<file>.mp4` to check the required 206 and 416 responses. The command does not follow authentication redirects. A failure on the current static Pages deployment is expected.
+The hosted Range Function path was tested on the Workers Free plan and removed from staging packaging. Its observed MP4 206 request reported 106 ms of CPU time, above the plan's 10 ms per-request limit. The standard staging export and signed Studio candidate now reject `_worker.js`, `_routes.json`, and `functions/` artifacts.
 
-An optional Pages Function is prepared in `hosting/pages-range/`. It handles single byte ranges for `/videos/*.mp4` using the Pages asset binding, streams the selected bytes, supports validators and returns 416 for unsatisfiable ranges. Unsupported range syntax falls back to the full response. It is excluded from the normal static build.
+Video playback uses the committed static HLS CMAF playlists and segments. MP4 files remain static fallback assets for browsers where HLS cannot run; static Pages may return the full file with HTTP 200 for Range requests, so seeking on that fallback can download more data. Normal HLS playback and seeking were verified in the authenticated preview. HLS paths do not invoke a Pages Function.
 
-To evaluate it, assemble a separate disposable candidate with `functions/` and `range.mjs` from `hosting/pages-range/` at the candidate root, the verified static export in a `site/` directory, and `_routes.json` inside `site/`. The route rule limits Function invocation to MP4 paths. The standard export and deployment configuration remain unchanged.
-
-Function requests count against Workers usage quotas and may incur costs. Each range reads from the full static asset stream. Cloudflare runtime behavior, access enforcement, resource usage and browser seeking require owner-authorized staging verification. Local tests use a synthetic asset binding. No hosted Function or deployment has been tested or enabled.
+The former Range Function prototype, route, package builder, and hosted 206/416 verifier have been removed from the release path. Do not reintroduce a Function unless a new implementation stays within the Free CPU limit and is verified against the hosted runtime. R2 remains inactive and is not part of this fallback decision.
 
 ## References
 

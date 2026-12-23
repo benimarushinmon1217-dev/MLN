@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useMemo, useState } from "react";
-import { searchEntries, searchKinds, type SearchEntry, type SearchKind } from "@/lib/showroom-search";
+import { searchEntries, searchKinds, suggestSearch, type SearchEntry, type SearchKind } from "@/lib/showroom-search";
 import { updateSelectionUrl, useHydrated, useSelectionParams } from "./browser-state";
 
 export function SiteSearch({ entries, suggestions }: { entries: SearchEntry[]; suggestions: string[] }) {
@@ -12,6 +12,7 @@ export function SiteSearch({ entries, suggestions }: { entries: SearchEntry[]; s
   const query = draftQuery ?? initialQuery;
   const [kind, setKind] = useState<SearchKind>();
   const matches = useMemo(() => searchEntries(entries, query, kind), [entries, query, kind]);
+  const suggestion = useMemo(() => matches.length || !query.trim() ? undefined : suggestSearch(entries, query, kind), [entries, query, kind, matches.length]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,6 +44,10 @@ export function SiteSearch({ entries, suggestions }: { entries: SearchEntry[]; s
       }}>{suggestion}</button>)}
     </div>}
     {query.trim() && <p className="silva-announcer" role="status">{matches.length === 0 ? "No results. Try a product name, a specification, or a broader term." : `${matches.length} ${matches.length === 1 ? "result" : "results"}`}</p>}
+    {suggestion && <p>Did you mean <button className="silva-button" type="button" onClick={() => {
+      setDraftQuery(suggestion);
+      updateSelectionUrl(new URLSearchParams({ q: suggestion }));
+    }}>{suggestion}</button>?</p>}
     {matches.length > 0 && <ul className="silva-list">
       {matches.map((entry) => <li key={`${entry.kind}-${entry.href}`}>
         <p className="silva-meta">{entry.kind}</p>

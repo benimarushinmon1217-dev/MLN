@@ -40,7 +40,7 @@ test("LEGACY launcher static safety: Launch Content Studio.cmd avoids admin esca
   assert.doesNotMatch(executableLines, /\b(?:runas|Start-Process\s+.*Verb\s+RunAs)\b/iu);
   assert.doesNotMatch(executableLines, /\bnpm\s+(?:install|i|ci)\b/iu);
   assert.doesNotMatch(launcher, /\bRamoel\b|C:\\Users\\/iu);
-  assert.match(launcher, /cd\s+\/d\s+"%~dp0"/iu);
+  assert.match(launcher, /pushd\s+"%~dp0"/iu);
   assert.match(launcher, /where\s+node/iu);
   assert.match(launcher, /NODE_MAJOR%\s+LSS\s+24/iu);
   assert.match(launcher, /node_modules\\next\\package\.json/iu);

@@ -3,12 +3,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { PDFDocument } from 'pdf-lib';
+import { decodePDFRawStream, PDFDocument, PDFName } from 'pdf-lib';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 import content from '../src/content/approved.json' with { type: 'json' };
 import { campaignUrl, marketingAsset } from '../studio/marketing.mjs';
 import { createMediaLibrary } from '../studio/media.mjs';
+import { contentPath, saveJson } from '../studio/core.mjs';
+import { createDraftStore } from '../studio/drafts.mjs';
+import { startStudio } from '../studio/server.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const origin = 'https://example.invalid';
@@ -41,6 +44,7 @@ test('brochure, specification sheet and corporate profile generate branded print
       assert.doesNotMatch(body, /Not supplied/);
     } else {
       for (const capacitance of [30, 60, 120]) assert.match(body, new RegExp(`${capacitance} µF`, 'u'));
+      assert.match(body, /30 µF · Capacitance: 30 µF/);
       assert.match(body, /30 µF · ₱6,100/);
       assert.match(body, /60 µF · ₱8,600/);
       assert.match(body, /120 µF · ₱20,600/);
@@ -56,9 +60,11 @@ test('brochure, specification sheet and corporate profile generate branded print
 });
 
 test('social and announcement images render at the social card dimensions and archived records cannot generate collateral', async () => {
-  const demo = content.bulletins.find((entry) => entry.isDemo);
-  for (const [kind, recordSlug] of [['social', undefined], ['social', slug], ['announcement', demo.slug]]) {
-    const result = await marketingAsset({ root, content, kind, slug: recordSlug, origin });
+  const fixture = structuredClone(content);
+  const announcement = { ...fixture.bulletins[0], slug: 'test-announcement', title: 'TEST SAMPLE announcement', shortDescription: 'TEST ONLY', category: 'Test sample', image: null, publicationDate: '2000-01-01', expiresOn: undefined, isDemo: false };
+  fixture.bulletins = [announcement];
+  for (const [kind, recordSlug] of [['social', undefined], ['social', slug], ['announcement', announcement.slug]]) {
+    const result = await marketingAsset({ root, content: fixture, kind, slug: recordSlug, origin });
     const actual = await sharp(result.data).metadata();
     assert.equal(actual.format, 'png');
     assert.equal(actual.width, 1200);
@@ -96,4 +102,81 @@ test('the branded QR preserves each QR module and the four-module quiet zone', a
       assert.equal(data[sample] < 100, inside && Boolean(matrix.get(y, x)), `column ${x}, row ${y}`);
     }
   }
+});
+
+test('PDF documents retain clickable destinations even when the printed URL is long', async () => {
+  const longOrigin = `https://${'a'.repeat(55)}.example.invalid`;
+  const result = await marketingAsset({ root, content, kind: 'specification', slug, origin: longOrigin, format: 'pdf' });
+  const pdf = await PDFDocument.load(result.data);
+  const expected = new URL(`/products/${slug}/`, longOrigin).href;
+  const destinations = pdf.getPages().flatMap((page) => {
+    const annotations = page.node.Annots();
+    if (!annotations) return [];
+    return Array.from({ length: annotations.size() }, (_, index) => {
+      const annotation = pdf.context.lookup(annotations.get(index));
+      return annotation.lookup(PDFName.of('A')).lookup(PDFName.of('URI')).decodeText();
+    });
+  });
+  assert.deepEqual(destinations, pdf.getPages().map(() => expected));
+});
+
+test('private records and sample announcements cannot generate distributable collateral', async () => {
+  const demo = { ...content.bulletins[0], id: 'review-sample', slug: 'review-sample', isDemo: true };
+  const sampleContent = structuredClone(content);
+  sampleContent.bulletins = [demo];
+  await assert.rejects(marketingAsset({ root, content: sampleContent, kind: 'announcement', slug: demo.slug, origin }), /approved announcement/);
+  const privateContent = structuredClone(content);
+  privateContent.products.find((item) => item.slug === slug).publication = 'private';
+  await assert.rejects(marketingAsset({ root, content: privateContent, kind: 'brochure', slug, origin }), /published product/);
+  const bulletin = { ...demo, slug: 'test-announcement', title: 'TEST SAMPLE announcement', shortDescription: 'TEST ONLY', category: 'Test sample', image: null, publicationDate: '2000-01-01', expiresOn: undefined, isDemo: false };
+  privateContent.bulletins = [{ ...bulletin, publication: 'private' }];
+  await assert.rejects(marketingAsset({ root, content: privateContent, kind: 'announcement', slug: bulletin.slug, origin }), /approved announcement/);
+  privateContent.bulletins = [bulletin];
+  const graphic = await marketingAsset({ root, content: privateContent, kind: 'announcement', slug: bulletin.slug, origin });
+  assert.equal((await sharp(graphic.data).metadata()).width, 1200);
+});
+
+test('graphics reject text that would be omitted and announcements respect publication dates', async () => {
+  const fixture = structuredClone(content);
+  const product = fixture.products.find((item) => item.slug === slug);
+  product.shortDescription = 'TEST '.repeat(100);
+  await assert.rejects(marketingAsset({ root, content: fixture, kind: 'social', slug, origin }), /could not fit/);
+  fixture.bulletins = [{ ...fixture.bulletins[0], slug: 'test-future', isDemo: false, publicationDate: '2999-01-01' }];
+  await assert.rejects(marketingAsset({ root, content: fixture, kind: 'announcement', slug: 'test-future', origin }), /approved announcement/);
+});
+
+test('Studio downloads use the approved snapshot even with a private draft and supplied content', async (t) => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'mln-marketing-draft-test-'));
+  const root = path.join(dir, 'source');
+  const state = path.join(dir, 'private');
+  let studio;
+  t.after(async () => { await studio?.close(); await rm(dir, { recursive: true, force: true }); });
+  await saveJson(path.join(root, contentPath), content);
+  const drafts = createDraftStore({ root, state });
+  const workspace = await drafts.get();
+  workspace.content.products.find((item) => item.slug === slug).shortDescription = 'PRIVATE TEST DRAFT ONLY';
+  await drafts.save({ revision: workspace.revision, content: workspace.content, decisions: {} });
+  studio = await startStudio({ root, state });
+  const login = await fetch(studio.loginUrl, { redirect: 'manual' });
+  assert.equal(login.status, 303);
+  const cookie = login.headers.get('set-cookie').split(';')[0];
+  const response = await fetch(studio.origin + '/api/marketing', {
+    method: 'POST', headers: { cookie, origin: studio.origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ kind: 'brochure', slug, format: 'html', content: workspace.content }),
+  });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes(content.products.find((item) => item.slug === slug).shortDescription));
+  assert.ok(!html.includes('PRIVATE TEST DRAFT ONLY'));
+});
+
+test('PDF text preserves peso amounts and documented variant units', async () => {
+  const result = await marketingAsset({ root, content, kind: 'specification', slug, origin, format: 'pdf' });
+  const pdf = await PDFDocument.load(result.data);
+  const text = pdf.getPages().flatMap((page) => page.node.Contents().asArray().flatMap((ref) => {
+    const stream = Buffer.from(decodePDFRawStream(pdf.context.lookup(ref)).decode()).toString('latin1');
+    return [...stream.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)].map((match) => Buffer.from(match[1], 'hex').toString('latin1'));
+  })).join('\n');
+  for (const amount of ['PHP 6,100', 'PHP 8,600', 'PHP 20,600']) assert.ok(text.includes(amount));
+  assert.ok(text.includes('30 µF · Capacitance: 30 µF'));
 });

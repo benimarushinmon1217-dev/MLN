@@ -75,13 +75,21 @@ function enableStaticCompression(request, response, eligible) {
   };
 }
 
+function matchesHeaderRule(pattern, pathname) {
+  if (!pattern.includes("*")) return pattern === pathname;
+  const expression = pattern.split("*")
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^${expression}$`).test(pathname);
+}
+
 function parseHeaders(text) {
   const rules = new Map();
   let values;
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
     if (line.startsWith("/")) {
-      if (!/^\/(?:[a-zA-Z0-9.-]+\/)*[a-zA-Z0-9.*-]*$/.test(line) || rules.has(line)) {
+      if (!/^\/(?:[a-zA-Z0-9_.*-]+\/)*[a-zA-Z0-9_.*-]*$/.test(line) || rules.has(line)) {
         throw new Error(`Unsupported local Pages header rule: ${line}`);
       }
       values = new Map();
@@ -102,7 +110,7 @@ export async function serveStatic({ directory = exportDirectory, port = 0 } = {}
   const server = createServer((request, response) => {
     const { pathname, search } = new URL(request.url, "http://127.0.0.1");
     for (const [pattern, values] of rules) {
-      if (pattern !== pathname && !(pattern.endsWith("*") && pathname.startsWith(pattern.slice(0, -1)))) continue;
+      if (!matchesHeaderRule(pattern, pathname)) continue;
       for (const [name, value] of values) {
         const previous = response.getHeader(name);
         response.setHeader(name, previous ? `${previous}, ${value}` : value);

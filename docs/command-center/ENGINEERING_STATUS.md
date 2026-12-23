@@ -1,5 +1,11 @@
 # MLN ENGINEERING STATUS
 
+## Overnight readiness — 2026-12-20
+
+The consolidated local review passed on `codex/overnight-operational-readiness`. The [morning handover](../operations/overnight-readiness/08-morning-handover.md) records the current verification, staging simulation and remaining gates. Studio staging actions remain simulations. Mission 030 stays on standby and PR #53 was untouched.
+
+## Earlier status
+
 **Updated:** 2026-12-15 (Mission `027` — LEGACY Closeout)
 **Previous Baselines:** `04601fe` (PR #8), `3a9391a` (PR #9 `014-C`), `2631295` (PR #11 `INFRA-GITHUB-001`), `1b7b2fb` (PR #13 Mission `015`), `8e93c7d` (PR #15 Mission `016`), `89fe702` (PR #17 Mission `017`), `4aa89eb` (PR #19 Mission `018`), `e55b0fe` (PR #21 Mission `019`), `d5668de` (PR #23 Mission `020`), `ff5ffb5` (PR #25 Mission `021`), `f493aa4` (PR #27 Mission `022`), `01f3b3a` (PR #29 Mission `023`), `52c41ab` (PR #31 Mission `024`), `1a48e33` (PR #33 Mission `025`), `275d83f` (PR #35 Mission `026`)
 **Local Operator Workspace (`D:\Ramoel\PORTFOLIO\MLN`):** Preserved untouched on `codex/mln-premium-cinematic` (`6fc17a3`)

@@ -81,14 +81,14 @@ try {
     .then((buf) => writeFile(path.join(repo, "public", "images", "mln-mark-transparent.webp"), buf))
     .catch(() => {});
 
-  const approvedDoc = minimalContent({ products: [{ id: "p1", image: { src: `/media/${idRef}.webp` } }] });
+  const approvedDoc = minimalContent({ products: [{ id: "p1", name: "Published fixture", image: { src: `/media/${idRef}.webp` } }] });
   const draftDoc = {
     version: 1,
     revision: 1,
     baseDigest: coreDigest(json(approvedDoc)),
     base: approvedDoc,
     content: minimalContent({
-      products: [{ id: "p1", image: { src: `/media/${idRef}.webp` } }],
+      products: [{ id: "p1", name: "Published fixture", image: { src: `/media/${idRef}.webp` } }],
       bulletins: [{ id: "b1", image: { src: `/media/${idDraft}.webp` } }],
     }),
     decisions: {},
@@ -267,6 +267,7 @@ try {
   await page.locator('#navigation a[href="#products"]').click();
   await page.waitForSelector('main[aria-busy="false"] h1:has-text("Products")');
   await page.getByRole("button", { name: "New product" }).click();
+  await page.waitForFunction(() => document.querySelector('input[name="id"]')?.value === "new-product-1");
   await page.waitForFunction(() => document.querySelector('[data-save-pill]')?.getAttribute("data-save-pill") === "saved");
   await page.locator('input[name="name"]').fill("Studio QA Capacitor");
   await page.locator('input[name="category"]').fill("Motor Run");
@@ -286,9 +287,27 @@ try {
   await page.getByRole("button", { name: "Mark ready for review" }).click();
   await page.waitForFunction(() => document.querySelector("#publication-choice")?.value === "ready");
   await page.locator('.record-list-toolbar input[type="search"]').fill("Studio QA");
+  await page.waitForFunction(() => document.querySelectorAll(".record-button").length === 1);
   assert.equal(await page.locator(".record-button").count(), 1, "Record search narrows list to matching item");
   await page.screenshot({ path: path.join(afterEvidence, "after-products-light.png") });
   checks.push("Verified Products creation, auto categoryId slugging, DEF-17 post-autosave persistence, inline validation banner, Mark ready for review, and search");
+  await page.locator('.record-list-toolbar input[type="search"]').fill("");
+  await page.locator(".record-button").filter({ hasText: "Published fixture" }).click();
+  await page.waitForFunction(() => document.querySelector('input[name="id"]')?.value === "p1");
+  if (await page.locator("#publication-choice").inputValue() !== "published") {
+    await page.locator("#publication-choice").selectOption("published");
+    await page.waitForFunction(() => document.querySelector("#publication-choice")?.value === "published");
+  }
+  await page.locator('input[name="name"]').fill("Edited published fixture");
+  assert.equal(await page.locator("#publication-choice").inputValue(), "draft");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const ready = page.getByRole("button", { name: "Mark ready for review" });
+  assert.equal(await ready.isEnabled(), true, "Editing a published item immediately enables review");
+  await assertNoOverflow(page, "Edited product mobile");
+  await ready.click();
+  await page.waitForFunction(() => document.querySelector("#publication-choice")?.value === "ready");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  checks.push("Verified editing a published product enables review immediately on mobile");
 
   // Drafts & Unfinished Work (no modulo-12 jargon, real timestamps)
   await page.locator('#navigation a[href="#drafts"]').click();
@@ -466,6 +485,12 @@ try {
   await bPage.goto(bridgeStudio.loginUrl, { waitUntil: "networkidle" });
   await bPage.waitForSelector('main[aria-busy="false"] h1');
   await bPage.locator('#navigation a[href="#publishing"]').click();
+  await bPage.getByRole("heading", { name: "MLN staging rehearsal" }).waitFor();
+  assert.equal(await bPage.getByRole("button", { name: "Simulate staging deployment" }).isDisabled(), true);
+  assert.equal(await bPage.getByRole("button", { name: "Simulate staging rollback" }).isDisabled(), true);
+  await bPage.setViewportSize({ width: 390, height: 844 });
+  await assertNoOverflow(bPage, "staging-rehearsal-mobile");
+  await bPage.setViewportSize({ width: 1440, height: 900 });
   await bPage.waitForSelector("#prepare-candidate-btn:not([disabled])");
   await bPage.locator("#prepare-candidate-btn").click();
   await bPage.waitForFunction(() => document.body.innerText.includes("Current & verified"));

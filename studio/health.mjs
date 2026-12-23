@@ -11,6 +11,8 @@ const badPath = /(?:^|\/)(?:\.[\w.-]+|admin|api|functions|keystatic|studio|node_
 const textFile = /(?:\.(?:html|txt|xml|json|js|css|rsc|map|svg)|^_headers)$/i;
 const isCredential = /-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|\b(?:sb_secret_[A-Za-z0-9_-]{25,}|gh[pousr]_[A-Za-z0-9_]{32,}|github_pat_[A-Za-z0-9_]{35,})\b/;
 const base = new URL("https://atlas.invalid");
+// Public app pages outside the approved-content route model still belong in verified exports.
+const PUBLIC_APP_ROUTES = new Set(["calculator/index.html"]);
 
 export function assertContent(content) {
   const errors = validateContent(content);
@@ -85,7 +87,7 @@ export async function inspectExport(directory, { content, origin, preview = fals
     if (name.endsWith(".css")) cssGzip += gzipSync(data).length;
     if (!paths.has(name) || ["404/index.html", "_not-found/index.html"].includes(name)) continue;
     const route = `/${name.slice(0, -"index.html".length)}`;
-    if (expected && !expected.has(name) && !legacyRoutes.has(name)) issues.add(`Unexpected HTML route ${route}.`);
+    if (expected && !expected.has(name) && !legacyRoutes.has(name) && !PUBLIC_APP_ROUTES.has(name)) issues.add(`Unexpected HTML route ${route}.`);
     if (origin) {
       const canonical = text.match(/<link\b[^>]*\brel="canonical"[^>]*\bhref="([^"]+)"/i)?.[1];
       try {

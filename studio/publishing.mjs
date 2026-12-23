@@ -228,6 +228,10 @@ export function createPublishing({ root, state, drafts, media, config }) {
     const committedText = await git(source, ["show", `${revision}:${contentPath}`], { ...hooks, onLog: undefined })
       .catch(() => { throw new AtlasError("The selected Git base needs a committed Atlas approved-content file. Commit and verify the Atlas implementation in an authorized local release base first.", 409); });
     const base = JSON.parse(committedText.stdout);
+    const workingBase = await readJson(path.join(source, contentPath));
+    if (digest(json(workingBase)) !== digest(json(base))) {
+      throw new AtlasError("The approved file has uncommitted changes. Reconcile the approved source with the selected release base before preparing a review.", 409);
+    }
     if (digest(json(base)) !== workspace.baseDigest) throw new AtlasError("Your draft is safe, but its approved source differs from the selected Git release base. Have an authorized operator review the source changes and record or select a matching committed base before preparing an update.", 409);
     let candidate = projection(workspace);
     if (restoreId) {
@@ -291,6 +295,16 @@ export function createPublishing({ root, state, drafts, media, config }) {
     const { workspace, candidate } = await readJson(path.join(directory, "private.json"));
     const last = await readJson(promotion, null);
     const current = await drafts.get();
+    if (current.revision !== workspace.revision && (review.state !== "publishing" || current.baseDigest !== digest(json(candidate)))) {
+      throw new AtlasError("The draft changed after this review. Prepare a fresh release.", 409);
+    }
+    if (review.state === "ready") {
+      const source = last ? path.join(resolveRelease(last.id), "work") : root;
+      const workingBase = await readJson(path.join(source, contentPath));
+      if (digest(json(workingBase)) !== workspace.baseDigest) {
+        throw new AtlasError("The approved file changed after this review. Reconcile the source and prepare a fresh release.", 409);
+      }
+    }
     if ((last && last.id !== id && last.revision !== review.base) ||
         (current.baseDigest !== workspace.baseDigest && current.baseDigest !== digest(json(candidate)))) {
       throw new AtlasError("A different revision was approved after this review. Prepare a fresh release.", 409);

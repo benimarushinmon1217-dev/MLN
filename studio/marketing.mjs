@@ -1,9 +1,11 @@
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
-import { PDFDocument, PageSizes, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFString, PageSizes, StandardFonts, rgb } from 'pdf-lib';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 import { isPublicAssetPath } from '../src/content/schema.mjs';
+import { publishedBulletins } from '../src/lib/publication-policy.mjs';
+import { specificationFields } from '../src/lib/specification-fields.mjs';
 
 const palette = { ink: '#102637', navy: '#142f4b', accent: '#005b91', gold: '#d8b26e', paper: '#f7f4ee', quiet: '#426071' };
 const documentKinds = new Set(['brochure', 'specification', 'profile']);
@@ -64,11 +66,11 @@ function forExport(content, kind, slug) {
   }
 
   if (kind === 'announcement') {
-    const entry = content.bulletins?.find((record) => record.slug === slug && published(record));
+    const entry = publishedBulletins(content.bulletins ?? []).find((record) => record.slug === slug && published(record));
     if (!entry) throw new Error('Select an approved announcement.');
     return {
       company, title: entry.title, tagline: entry.shortDescription, image: entry.image,
-      formatLabel: entry.isDemo ? `Sample announcement · ${entry.category}` : entry.category,
+      formatLabel: entry.category,
       filename: `mln-announcement-${entry.slug}`,
     };
   }
@@ -84,13 +86,20 @@ function forExport(content, kind, slug) {
   if (!product || product.isPlaceholder) throw new Error('Select a published product with confirmed product information.');
   const variants = (product.variants ?? []).map((variant) => [variant.name, variant.priceLabel].filter(Boolean).join(' · '));
   const guides = (product.variants ?? []).filter((variant) => variant.flyerGuidance).map((variant) => `${variant.name}: ${variant.flyerGuidance}`);
-  const specifications = Object.entries(product.specifications ?? {}).map(([key, value]) => {
-    const displayKey = key.replace(/([\p{Ll}\d])([\p{Lu}])/gu, '$1 $2').replace(/[_-]/g, ' ');
-    return `${displayKey.charAt(0).toUpperCase()}${displayKey.slice(1)}: ${String(value)}`;
-  }).concat((product.additionalSpecifications ?? []).map(({ label: name, value }) => `${name}: ${value}`));
+  function specificationRows(values) {
+    return Object.entries(values ?? {}).map(([key, value]) => {
+      const field = specificationFields.find((item) => item.id === key);
+      const name = field?.name ?? key;
+      return `${name}: ${value}${field?.unit ? ` ${field.unit}` : ''}`;
+    });
+  }
+  const specifications = specificationRows(product.specifications)
+    .concat((product.additionalSpecifications ?? []).map(({ label: name, value }) => `${name}: ${value}`));
+  const variantSpecifications = (product.variants ?? []).flatMap((variant) =>
+    specificationRows(variant.specifications).map((row) => `${variant.name} · ${row}`));
   const sections = [
     ['Product information', [product.shortDescription, ...(kind === 'brochure' ? [product.body] : [])]],
-    ['Variants', variants], ['Published specifications', specifications], ['Listed pricing', [product.priceLabel]], ['Supplied flyer guidance', guides],
+    ['Variants', variants], ['Published specifications', specifications], ['Variant specifications', variantSpecifications], ['Listed pricing', [product.priceLabel]], ['Supplied flyer guidance', guides],
   ];
   return {
     company, title: product.name, tagline: product.shortDescription, image: product.image,
@@ -241,7 +250,13 @@ async function documentPdf(services, asset, link) {
   for (const [heading, rows] of textSections(asset)) {
     const sectionGap = profile ? 7 : 9;
     const headingStep = profile ? 18 : 21;
-    if (y < bottom + sectionGap + headingStep) nextPage();
+    const rowStep = profile ? 13 : 16;
+    const countLines = (value, font, size) => wrapText(pdfText(value, font), (part) =>
+      font.widthOfTextAtSize(part, size) <= width - margin * 2).length;
+    const sectionHeight = sectionGap + countLines(heading, bold, profile ? 13 : 14) * headingStep +
+      rows.reduce((total, row) => total + countLines(row, body, profile ? 10 : 11) * rowStep + (profile ? 3 : 4), 0);
+    if (y < bottom + sectionGap + headingStep ||
+        (y - sectionHeight < bottom && height - 110 - sectionHeight >= bottom)) nextPage();
     y -= sectionGap;
     lines(heading, { font: bold, color: accent, size: profile ? 13 : 14, step: headingStep });
     for (const row of rows) {
@@ -252,9 +267,18 @@ async function documentPdf(services, asset, link) {
   const pages = pdf.getPages();
   for (const [index, item] of pages.entries()) {
     item.drawLine({ start: { x: margin, y: 47 }, end: { x: width - margin, y: 47 }, thickness: 1, color: gold });
-    const footer = pdfText(link && link.length <= 95 ? link : asset.company, body);
-    item.drawText(footer, { x: margin, y: 31, size: 8, font: body, color: accent });
     const number = `${index + 1} / ${pages.length}`;
+    const available = width - 2 * margin - body.widthOfTextAtSize(number, 8) - 16;
+    const footer = pdfText(link ?? asset.company, body);
+    const caption = body.widthOfTextAtSize(footer, 8) <= available ? footer : link ? 'View online' : 'Company information';
+    item.drawText(caption, { x: margin, y: 31, size: 8, font: body, color: accent });
+    if (link) {
+      const annotation = pdf.context.obj({
+        Type: 'Annot', Subtype: 'Link', Rect: [margin, 28, margin + body.widthOfTextAtSize(caption, 8), 41],
+        Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: PDFString.of(link) },
+      });
+      item.node.addAnnot(pdf.context.register(annotation));
+    }
     item.drawText(number, { x: width - margin - body.widthOfTextAtSize(number, 8), y: 31, size: 8, font: body, color: ink });
   }
   return Buffer.from(await pdf.save({ useObjectStreams: false }));
@@ -262,7 +286,8 @@ async function documentPdf(services, asset, link) {
 
 function approximateGraphicLines(value, columns, count) {
   const lines = wrapText(label(value, 1000), (part) => [...part].reduce((sum, char) => sum + (/[MW@%₱]/.test(char) ? 1.45 : /[il\s.,]/.test(char) ? 0.52 : 1), 0) <= columns);
-  return lines.length > count ? [...lines.slice(0, count - 1), `${lines[count - 1].trimEnd()}…`] : lines;
+  if (lines.length > count) throw new Error('Marketing text could not fit the card. Use a shorter approved label.');
+  return lines;
 }
 
 function graphicText(lines, { x, y, step, size, color, font = 'Arial,sans-serif', weight = 400 }) {
@@ -270,11 +295,11 @@ function graphicText(lines, { x, y, step, size, color, font = 'Arial,sans-serif'
 }
 
 async function textLayer(value, { font, size, color, height, width, left, top, maximum }) {
-  const full = label(value, maximum + 1);
+  const full = label(value, 40001);
   if (!full) return null;
-  const clipped = full.length > maximum ? `${full.slice(0, maximum).replace(/\s+\S*$/, '')}…` : full;
+  if (full.length > maximum) throw new Error('Marketing text could not fit the card. Use a shorter approved heading or summary.');
   const options = {
-    text: `<span foreground="${color}">${escapeMarkup(clipped)}</span>`,
+    text: `<span foreground="${color}">${escapeMarkup(full)}</span>`,
     font: `${font} ${size}`, width, rgba: true, wrap: 'word-char', spacing: 2,
   };
   let result = await sharp({ text: options }).png().toBuffer({ resolveWithObject: true });

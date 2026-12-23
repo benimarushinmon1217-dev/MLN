@@ -17,7 +17,10 @@ try {
   }
   try {
     if (action === "setup") {
-      const version = (await git(root, ["--version"])).stdout.trim();
+      const version = (await git(root, ["--version"]).catch((error) => {
+        if (error.code === "ENOENT") throw new Error("Git is required for setup. Install Git and ensure it is on PATH.");
+        throw error;
+      })).stdout.trim();
       const approval = await config.read();
       await drafts.get();
       await saveJson(path.join(state, "config.json"), approval);

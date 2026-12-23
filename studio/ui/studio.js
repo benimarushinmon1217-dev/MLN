@@ -138,6 +138,7 @@ async function api(path, data, file = false) {
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
     const error = new Error(result.error || `Studio request failed (${response.status}).`);
+    error.status = response.status;
     if (response.status === 404 && result.error === "That Studio address is unavailable.") {
       error.code = "STUDIO_SERVER_MISMATCH";
       error.message = "This Studio tab is newer than its running server. Stop the old Studio terminal, relaunch Studio from the MLN folder, and open the fresh launcher tab.";
@@ -178,6 +179,11 @@ function changed(key) {
     model.decisions[key] = "draft";
     const selector = document.getElementById("publication-choice");
     if (selector) selector.value = "draft";
+    const markReady = document.getElementById("mark-ready-record");
+    if (markReady) {
+      markReady.disabled = false;
+      document.querySelector(".next-step-bar p").textContent = "Your changes autosave here. When finished editing, mark this item Ready for review.";
+    }
     if (key.includes("/")) {
       const label = document.querySelector('.record-button[aria-current="true"] .small');
       if (label) label.textContent = "Private draft";
@@ -193,9 +199,60 @@ function changed(key) {
   saveTimer = setTimeout(() => run(save), 900);
 }
 
+const recovery = panel();
+recovery.hidden = true;
+recovery.classList.add("draft-recovery");
+recovery.setAttribute("aria-label", "Draft recovery");
+main.before(recovery);
+
+function downloadEdits() {
+  const blob = new Blob([JSON.stringify(model, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = make("a", { href: url, download: "mln-private-draft-recovery.json" });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function recoverDraft(action) {
+  if (action === "reload" && !window.confirm("Reload the saved draft? Unsaved edits in this tab will be discarded. Download them first if needed.")) return;
+  const shell = document.querySelector(".shell");
+  shell.inert = true;
+  clearTimeout(saveTimer);
+  try {
+    if (savePromise) await savePromise.catch(() => {});
+    const saved = action === "reload" ? await api("draft")
+      : await api("drafts/reconcile", { revision: model.revision, content: model.content, decisions: model.decisions });
+    model = saved;
+    generation = savedGeneration = 0;
+    recovery.hidden = true;
+    setSaveStatus("saved", "Saved locally", "All changes saved locally");
+    await show(false);
+    message(action === "reload" ? "Saved draft reloaded." : "Changes reconciled and saved locally.");
+  } finally {
+    shell.inert = false;
+  }
+}
+
+function showRecovery(error) {
+  recovery.replaceChildren(
+    make("h2", {}, "Recover your edits"),
+    make("p", {}, "Your edits are still in this tab. Download a private copy before closing or reloading it."),
+    make("p", { role: "status" }, error.message),
+    actions(
+      error.status === 409 ? button("Combine with saved draft", () => run(() => recoverDraft("combine")), "primary")
+        : button("Retry save", () => run(save), "primary"),
+      button("Download my edits", downloadEdits),
+      button("Reload saved draft", () => run(() => recoverDraft("reload"))),
+    ),
+  );
+  recovery.hidden = false;
+}
+
 async function save() {
   clearTimeout(saveTimer);
-  if (savePromise) await savePromise;
+  if (savePromise) { await savePromise; return save(); }
   if (generation === savedGeneration) return model;
   const current = generation;
   setSaveStatus("saving", "Saving draft locally…", "Saving…");
@@ -209,10 +266,18 @@ async function save() {
       baseDigest: saved.baseDigest,
     });
     savedGeneration = current;
-    setSaveStatus("saved", `Saved locally ${dateTime(saved.savedAt)}`, "All changes saved locally");
+    recovery.hidden = true;
+    if (generation === current) {
+      setSaveStatus("saved", `Saved locally ${dateTime(saved.savedAt)}`, "All changes saved locally");
+    } else {
+      setSaveStatus("unsaved", "Newer changes are waiting to save", "Unsaved changes");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => run(save), 900);
+    }
     return model;
   } catch (error) {
     setSaveStatus("error", "Draft save failed. Your edits remain open in this tab.", "Save failed — edits still open");
+    showRecovery(error);
     throw error;
   } finally {
     savePromise = undefined;
@@ -512,7 +577,7 @@ function engine(key, value, schema, title, deleteAction, media = [], validation 
 
   const saveNote = make("p", { class: "form-note", role: "status", "data-save-state": true },
     model.savedAt ? `Saved locally ${dateTime(model.savedAt)}` : "Edits save privately to this workstation.");
-  const markReadyBtn = status === "draft"
+  const markReadyBtn = status !== "ready"
     ? button("Mark ready for review", () => run(async () => {
       model.decisions[key] = "ready";
       choice.value = "ready";
@@ -521,13 +586,18 @@ function engine(key, value, schema, title, deleteAction, media = [], validation 
       await show(false);
       message("Marked Ready for review. You can now preview or review your changes.");
     }), "primary")
-    : linkButton("Go to Review & publish", "#publishing", status === "ready" ? "primary" : "");
+    : linkButton("Go to Review & publish", "#publishing", "primary");
+  if (status !== "ready") {
+    markReadyBtn.id = "mark-ready-record";
+    markReadyBtn.disabled = status !== "draft";
+  }
 
   const nextBar = make("div", { class: "next-step-bar" },
     make("div", {}, make("strong", {}, "What happens next"), make("p", { class: "small" },
       status === "ready"
         ? "This item is marked Ready for review. Preview your changes or apply them in Review & publish."
-        : "Your changes autosave here. When finished editing, mark this item Ready for review.")),
+        : status === "published" ? "This item is on the website. Editing it starts a private draft."
+          : "Your changes autosave here. When finished editing, mark this item Ready for review.")),
     actions(
       button("Save draft now", () => run(async () => { await save(); message("Draft saved locally."); })),
       markReadyBtn,
@@ -946,6 +1016,28 @@ async function drafts() {
           }),
       ),
       panel(
+        make("h2", {}, "Restore a downloaded draft"),
+        make("p", { class: "subtle" }, "Recovery files contain private content. Restoring replaces the working draft and keeps the current version in autosaves."),
+        (() => {
+          const file = make("input", { type: "file", accept: ".json,application/json" });
+          return make("div", {}, field("Private recovery file", file), button("Restore recovery file", () => run(async () => {
+            if (!file.files[0]) throw new Error("Choose a recovery file first.");
+            if (file.files[0].size > 4000000) throw new Error("The recovery file exceeds the 4 MB limit.");
+            const workspace = JSON.parse(await file.files[0].text());
+            await save();
+            const typed = await typedConfirmDialog({
+              headingId: "confirm-heading", title: "Restore this private draft?",
+              description: "This replaces the current working draft. Type RESTORE DRAFT to continue.",
+              expected: "RESTORE DRAFT", confirmLabel: "Restore draft", dangerous: true,
+            });
+            if (typed !== "RESTORE DRAFT") return;
+            model = await api("drafts/import", { workspace, revision: model.revision, confirmation: typed });
+            message("Private recovery file restored locally.");
+            await show(false);
+          })));
+        })(),
+      ),
+      panel(
         make("h2", {}, "Recent autosaves (recovery)"),
         make("p", { class: "subtle" }, "Every save keeps up to 12 automatic recovery points on this computer."),
         checkpoints.length
@@ -1097,7 +1189,7 @@ async function publishing() {
   const prepareButton = button("Prepare changes for release review", () => prepare(undefined), "primary");
   prepareButton.disabled = !readiness.canPrepare;
 
-  const latestCandidate = bridge?.candidates?.[0] || null;
+  const latestCandidate = bridge?.candidates?.find((item) => item.mode !== "staging") || null;
   const prepareCandidateBtn = button("Prepare verified local candidate", () => run(async () => {
     prepareCandidateBtn.disabled = true;
     try {
@@ -1158,8 +1250,66 @@ async function publishing() {
   runSimRollbackBtn.id = "run-sim-rollback";
   runSimRollbackBtn.disabled = !hasSimDeployTarget;
 
+  const staging = bridge?.staging;
+  const stagingCandidate = staging?.candidate;
+  const stagingScenario = make("select", { "aria-label": "Staging rehearsal scenario" },
+    (bridge?.simulation?.scenarios ?? []).map((item) => make("option", { value: item.id }, item.label)));
+  const stagingTargets = make("select", { "aria-label": "Retained staging deployment" },
+    (staging?.deployments ?? []).filter((item) => item.finalState === "DEPLOYED" && item.deploymentId)
+      .map((item) => make("option", { value: item.deploymentId }, item.deploymentId)));
+  const stagingConfirm = async (expected) => typedConfirmDialog({
+    headingId: "confirm-heading", title: "Confirm local staging rehearsal",
+    description: `Type ${expected}. No data will be sent to Cloudflare.`, expected, confirmLabel: "Confirm rehearsal",
+  });
+  const stagingButton = (label, disabled, action) => {
+    const control = button(label, () => run(action));
+    control.disabled = disabled;
+    return control;
+  };
+  const stagingPanel = panel(
+    make("h2", {}, "MLN staging rehearsal"),
+    make("p", { class: "small" }, "Target https://mln-staging.pages.dev. Builds use approved content and exclude review samples. All deployment actions here are simulated."),
+    actions(button("Prepare staging candidate", () => run(async () => {
+      const result = await api("production-bridge/candidate", { mode: "staging" });
+      message(`Prepared staging candidate ${result.candidateId}.`);
+      await show(false);
+    }))),
+    make("p", { class: "small" }, stagingCandidate
+      ? `${stagingCandidate.candidateId} · ${stagingCandidate.stale ? "Stale" : "Current"} · ${stagingCandidate.artifactDigest}`
+      : "No staging candidate prepared."),
+    field("Staging rehearsal scenario", stagingScenario, true),
+    actions(stagingButton("Simulate staging deployment", !stagingCandidate || stagingCandidate.stale || Boolean(staging?.inFlight) || staging?.currentState === "REMOTE_STATE_UNKNOWN", async () => {
+      const confirmation = await stagingConfirm("SIMULATE DEPLOY");
+      if (confirmation !== "SIMULATE DEPLOY") return;
+      const result = await api("production-bridge/simulate-staging", {
+        destination: "mln-staging", candidateId: stagingCandidate?.candidateId, scenario: stagingScenario.value, confirmation,
+      });
+      message(`Staging simulation ${result.finalState}.`);
+      await show(false);
+    })),
+    field("Retained staging deployment", stagingTargets, true),
+    actions(stagingButton("Simulate staging rollback", !stagingTargets.options.length || Boolean(staging?.inFlight) || staging?.currentState === "REMOTE_STATE_UNKNOWN", async () => {
+      const confirmation = await stagingConfirm("SIMULATE ROLLBACK");
+      if (confirmation !== "SIMULATE ROLLBACK") return;
+      const result = await api("production-bridge/rollback-staging", {
+        destination: "mln-staging", targetDeploymentId: stagingTargets.value, confirmation,
+      });
+      message(`Staging rollback ${result.finalState}.`);
+      await show(false);
+    })),
+    staging?.currentState === "REMOTE_STATE_UNKNOWN" || staging?.inFlight
+      ? actions(...["success", "failure"].map((outcome) => button(`Reconcile simulated ${outcome}`, () => run(async () => {
+        const confirmation = await stagingConfirm("RECONCILE STAGING");
+        if (confirmation !== "RECONCILE STAGING") return;
+        await api("production-bridge/reconcile-staging", { destination: "mln-staging", outcome, confirmation });
+        await show(false);
+      })))) : null,
+    make("p", { class: "small" }, `Last simulated status ${staging?.currentState ?? "LOCAL_READY"}.`),
+  );
+
   const bridgeGrid = bridge
     ? grid(
+      stagingPanel,
       panel(
         make("h2", {}, "Website publication stages"),
         make("p", { class: "subtle" }, "Tracks each local and online gate honestly. Local saving or builds never silently change the live website."),
@@ -1816,13 +1966,17 @@ mobileRailQuery.addEventListener("change", syncRailToggle);
 
 window.addEventListener("hashchange", () => run(async () => {
   if (model) {
-    try { await save(); } catch (error) { message(`${error.message} Edits stay open in your browser.`, true); }
+    try { await save(); } catch (error) {
+      history.replaceState(null, "", "#" + route);
+      message(error.message, true);
+      return;
+    }
   }
   await show(true);
 }));
 
 window.addEventListener("beforeunload", (event) => {
-  if (generation !== savedGeneration) event.preventDefault();
+  if (generation !== savedGeneration) { event.preventDefault(); event.returnValue = ""; }
 });
 
 run(async () => {

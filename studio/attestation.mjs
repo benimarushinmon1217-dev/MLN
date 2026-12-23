@@ -55,6 +55,7 @@ export function canonicalManifestPayload(manifest) {
     createdAt: String(manifest.createdAt || ""),
     mode: String(manifest.mode || ""),
     origin: String(manifest.origin || ""),
+    ...(manifest.mode === "staging" ? { destination: String(manifest.destination || ""), gitHead: String(manifest.sourceIdentity?.gitHead || "") } : {}),
     approvedContentDigest: String(manifest.approvedContentDigest || ""),
     artifactDigest: String(manifest.artifactDigest || ""),
     files,

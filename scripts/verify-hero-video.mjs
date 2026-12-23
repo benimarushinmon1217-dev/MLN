@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { serveStatic } from "./serve-static.mjs";
 
+const approved = JSON.parse(await readFile(new URL("../src/content/approved.json", import.meta.url), "utf8"));
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 export const HERO_VIEWPORT_WIDTHS = [320, 375, 390, 430, 700, 701, 768, 1023, 1024, 1280, 1440, 1920];
@@ -56,6 +57,14 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
       let searchWrap = null;
       try {
         await open(page, "/");
+        const modelArt = await page.evaluate(() => ({
+          carton: getComputedStyle(document.querySelector(".hero-product-stage")).getPropertyValue("--carton-reference-image"),
+          windowUnit: document.querySelector(".reference-carton__product")?.getAttribute("src") ?? "",
+        }));
+        assert.match(modelArt.carton, /voltshield-carton-reference\.png/u, "the 3D carton uses its multi-view reference sheet");
+        assert.match(modelArt.windowUnit, /voltshield-package-window-unit\.webp/u, "the display window uses the standalone device artwork");
+        const windowUnitLoaded = await page.locator(".reference-carton__product").evaluate((image) => image.complete && image.naturalWidth > 0);
+        assert.ok(windowUnitLoaded, "the product artwork inside the carton window loads");
         geometry = await page.evaluate(() => {
           const box = (selector) => {
             const el = document.querySelector(selector);
@@ -101,8 +110,17 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
             `hero product caption fits above fold at ${width}x${height}/${theme} (bottom=${geometry.caption.bottom})`,
           );
         }
-        if (theme === "dark" && [768, 1280].includes(width)) {
+        if (theme === "dark" && [390, 768, 1280].includes(width)) {
           await page.screenshot({ path: join(evidence, `hero-geometry-${width}.png`), animations: "disabled" });
+        }
+        if (width === 390 && theme === "dark") {
+          await open(page, "/about/");
+          const renderedLeaders = await page.locator(".showroom-leader h3").allTextContents();
+          assert.deepEqual(renderedLeaders, approved.aboutPage.leadership.map(({ name }) => name), "all approved leadership profiles remain visible");
+          const aboutMessages = page.locator(".leadership-messages--about .leadership-message");
+          assert.equal(await aboutMessages.count(), 2, "CEO and Vice President messages remain on About Us");
+          assert.deepEqual(await aboutMessages.locator("h3").allTextContents(), ["Message from the CEO", "Message from the Vice President"]);
+          assert.equal(await page.locator(".showroom-about-video video").getAttribute("data-hls-src"), "/videos/hls/mln-company-promo/index.m3u8");
         }
 
         await open(page, "/products/electric-current-correctors/");
@@ -150,12 +168,12 @@ export async function verifyVideoFeed(browser, { open, observe, evidence, report
     observe(page, `video feed ${motion}`);
     const initialMediaRequests = [];
     const onInitialRequest = (request) => {
-      if (/\.mp4(?:\?|$)/iu.test(request.url())) initialMediaRequests.push(request.url());
+      if (/\.(?:mp4|m3u8|m4s)(?:\?|$)/iu.test(request.url())) initialMediaRequests.push(request.url());
     };
     page.on("request", onInitialRequest);
     try {
       await open(page, "/");
-      assert.equal(initialMediaRequests.length, 0, `No MP4 media requests should fire before opening the video modal (${motion}): ${initialMediaRequests.join(", ")}`);
+      assert.equal(initialMediaRequests.length, 0, `No video media requests should fire before opening the video modal (${motion}): ${initialMediaRequests.join(", ")}`);
       page.off("request", onInitialRequest);
       const trigger = page.getByRole("button", { name: /open the modern life network video/iu });
       const dialog = page.getByRole("dialog");
@@ -185,22 +203,36 @@ export async function verifyVideoFeed(browser, { open, observe, evidence, report
       assert.ok(await prevBtn.isDisabled(), `first clip disables previous navigation (${motion})`);
       assert.ok(!(await nextBtn.isDisabled()), `first clip enables next navigation (${motion})`);
 
+      const mediaRequests = [];
+      page.on("request", (request) => {
+        const pathname = new URL(request.url()).pathname;
+        if (/\.(?:mp4|m3u8|m4s)$/iu.test(pathname)) mediaRequests.push(pathname);
+      });
       for (const index of [0, 1, 2]) {
         if (index > 0) {
           await nextBtn.click();
           await waitForClipSettled(page, pos, index);
         }
         const activeItem = items.nth(index);
-        const source = await activeItem.locator("video source").getAttribute("src");
-        assert.match(source ?? "", /^\/videos\/.+\.mp4$/u, `clip ${index + 1} source is an MP4`);
         const video = activeItem.locator("video");
+        const hlsSource = await video.getAttribute("data-hls-src");
+        const mp4Fallback = await video.getAttribute("data-mp4-fallback");
+        assert.match(hlsSource ?? "", /^\/videos\/hls\/.+\/index\.m3u8$/u, `clip ${index + 1} exposes a static HLS playlist`);
+        assert.match(mp4Fallback ?? "", /^\/videos\/.+\.mp4$/u, `clip ${index + 1} retains its MP4 fallback`);
         assert.ok(await video.evaluate((el) => el.controls), `clip ${index + 1} exposes native controls`);
         await video.evaluate((el) => {
           el.muted = true;
           return el.play();
         });
+        await page.waitForFunction((clipIndex) => {
+          const current = document.querySelector(`[data-clip-index="${clipIndex}"] video`);
+          return current instanceof HTMLVideoElement && current.currentTime > 0.25;
+        }, index, { timeout: 15_000 });
         await video.evaluate((el) => el.pause());
       }
+      assert.ok(mediaRequests.some((path) => path.endsWith(".m3u8")), "the feed requests static HLS playlists");
+      assert.ok(mediaRequests.some((path) => path.endsWith(".m4s")), "the feed requests static media segments");
+      assert.ok(!mediaRequests.some((path) => /^\/videos\/[^/]+\.mp4$/u.test(path)), "normal feed playback does not request Worker-routed MP4s");
       assert.ok(await nextBtn.isDisabled(), `last clip disables next navigation (${motion})`);
 
       await prevBtn.click();
