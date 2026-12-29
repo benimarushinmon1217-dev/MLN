@@ -149,7 +149,7 @@ try {
       const viewer = page.getByRole("group", { name: /Interactive VoltShield package model/ });
       const viewControls = page.getByRole("group", { name: "Product view presets" });
       const zoomControls = page.getByRole("group", { name: "Product zoom" });
-      for (const width of viewports) {
+      for (const width of [...viewports, 540, 1100]) {
         await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
         const [views, zoom] = await Promise.all([viewControls.boundingBox(), zoomControls.boundingBox()]);
         assert.ok(views && zoom, `view controls remain visible at ${width}px`);
