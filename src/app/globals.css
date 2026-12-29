@@ -1354,9 +1354,17 @@
     color: var(--color-electric);
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1199px) {
     .site-header__cta {
       display: none !important;
+    }
+
+    .site-header__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .site-navigation {
+      display: none;
     }
 
     .desktop-navigation__links {
@@ -1685,7 +1693,7 @@
     display: none;
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1199px) {
     .desktop-navigation__links {
       display: none;
     }

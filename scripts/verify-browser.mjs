@@ -112,6 +112,52 @@ const interactions = async (browser) => {
     reducedMotion: "reduce", hasTouch: true, isMobile: true });
   observe(page, "interactions");
   await open(page, "/");
+  const headerPage = await browser.newPage({ viewport: { width: 1092, height: 900 } });
+  observe(headerPage, "responsive header");
+  for (const width of [1024, 1092, 1199, 1200, 1280]) {
+    await headerPage.setViewportSize({ width, height: 900 });
+    await open(headerPage, "/");
+    const header = await headerPage.evaluate(() => {
+      const bounds = (selector) => {
+        const element = document.querySelector(selector);
+        const rect = element.getBoundingClientRect();
+        return { display: getComputedStyle(element).display, left: rect.left, right: rect.right };
+      };
+      return {
+        documentWidth: document.documentElement.scrollWidth,
+        brand: bounds(".site-brand"),
+        navigation: bounds(".site-navigation"),
+        actions: bounds(".site-header__actions"),
+        mobileNavigation: bounds(".mobile-navigation"),
+      };
+    });
+    assert.ok(header.documentWidth <= width, `header has no horizontal overflow at ${width}px`);
+    if (width <= 1199) {
+      assert.equal(header.navigation.display, "none", `desktop navigation yields to the menu at ${width}px`);
+      assert.notEqual(header.mobileNavigation.display, "none", `mobile menu appears at ${width}px`);
+      assert.ok(header.brand.right <= header.actions.left, `brand clears the header controls at ${width}px`);
+      for (const selector of [".silva-search-link", ".theme-toggle", ".motion-toggle", ".mobile-navigation__toggle"]) {
+        assert.ok(await headerPage.locator(selector).isVisible(), `${selector} stays visible at ${width}px`);
+      }
+      if (width === 1092) {
+        const toggle = headerPage.locator(".mobile-navigation__toggle");
+        await toggle.click();
+        const menu = headerPage.getByRole("navigation", { name: "Mobile primary navigation" });
+        await menu.waitFor({ state: "visible" });
+        assert.ok(await menu.getByRole("link", { name: "About Us" }).isVisible());
+        await toggle.click();
+        await menu.waitFor({ state: "hidden" });
+        if (evidence) await headerPage.screenshot({ path: join(evidence, "header-1092-after.png"), animations: "disabled" });
+      }
+    } else {
+      assert.notEqual(header.navigation.display, "none", `desktop navigation remains at ${width}px`);
+      assert.equal(header.mobileNavigation.display, "none", `mobile menu stays hidden at ${width}px`);
+      assert.ok(header.brand.right <= header.navigation.left, `brand clears desktop navigation at ${width}px`);
+      assert.ok(header.navigation.right <= header.actions.left, `desktop navigation clears header controls at ${width}px`);
+    }
+  }
+  await headerPage.close();
+  report.interactions.push("responsive header switches to a working mobile menu before desktop branding, navigation, and controls crowd at custom widths");
   for (const label of ["Search the showroom", "Toggle color theme", "Pause decorative motion", "Navigation menu"]) {
     const box = await page.getByLabel(label).boundingBox();
     assert.ok(box && box.width >= 44 && box.height >= 44, `${label} mobile touch target (${box?.width}x${box?.height}) must be at least 44x44px`);
