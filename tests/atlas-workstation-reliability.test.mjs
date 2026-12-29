@@ -78,6 +78,16 @@ test("private state requires an absolute path and reports unusable destinations"
   assert.equal(await readFile(file, "utf8"), "unchanged");
 });
 
+test("private state accepts the local .atlas path with Windows casing", async (t) => {
+  const { root } = await fixture(t);
+  const canonicalRoot = await realpath(root);
+  const local = path.join(canonicalRoot, ".atlas");
+  const configured = process.platform === "win32" ? path.join(canonicalRoot.toUpperCase(), ".ATLAS") : local;
+  const actual = await privateState(canonicalRoot, configured);
+  const expected = await realpath(local);
+  assert.equal(process.platform === "win32" ? actual.toLowerCase() : actual, process.platform === "win32" ? expected.toLowerCase() : expected);
+});
+
 test("an unavailable backup destination leaves the last verified archive intact", async (t) => {
   const { temp, root, state } = await fixture(t);
   await mkdir(state);

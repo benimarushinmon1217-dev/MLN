@@ -51,7 +51,8 @@ export async function privateState(root, configured) {
   }
   const local = path.join(root, ".atlas");
   const state = path.resolve(configured || local);
-  if (state !== local && (within(root, state) || within(state, root))) {
+  const isLocal = process.platform === "win32" ? state.toLowerCase() === local.toLowerCase() : state === local;
+  if (!isLocal && (within(root, state) || within(state, root))) {
     throw new AtlasError("Place Studio state in .atlas or an independent private directory.");
   }
   let actual;
