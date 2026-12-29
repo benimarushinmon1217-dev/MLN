@@ -4,7 +4,9 @@
 
 **Branch:** `codex/overnight-prelaunch-readiness`
 
-**Implementation revision:** `f7b2569e1584c6c39340d8138439bd6c05012e63` (local source and browser regression checkpoint)
+**UI source revision:** `f7b2569e1584c6c39340d8138439bd6c05012e63` (latest source revision in this readiness branch)
+
+**Final regression revision:** `178dff87056ca4655a8c57175fc9f29813377a02` (adds and verifies the homepage product-stage interaction check across standard and custom widths)
 
 **Base:** `origin/main` at `39ab5e2cc9cf41decf4b2a5676162198fceaaefa`
 
@@ -14,7 +16,7 @@
 
 ## Changes in this readiness branch
 
-- Kept the homepage carton view controls usable at narrow custom widths. The Angled, Front and Back choices occupy their own full-width row, with zoom controls below; they no longer collapse together. The layout also remains side by side at wider desktop widths.
+- Fixed custom-window carton control crowding. The earlier layout relied on viewport breakpoints, so a wide-but-resized browser could keep a narrow hero stage beside the copy while the view and zoom controls still tried to share one row. Stage-width-aware CSS now stacks the view presets and zoom controls into separate full-width rows when the stage itself is narrow, while retaining the side-by-side arrangement when there is room.
 - Fixed Product Finder's default and category results. It now includes product-family choices when no variant-specific filter is active, so VoltShield appears without first selecting a capacitance. A capacitance filter still returns the exact matching variant.
 - Tightened Bulletin Board vertical spacing after route screenshots showed dead air between the hero, leadership note and announcement feed. A targeted browser regression now checks these gaps at 390px and 1440px; measured hero-to-leadership spacing fell from 152px to 56px on mobile and 261px to 101px on desktop, while leadership-to-feed spacing fell from 96px to 24px and 160px to 40px.
 - Removed the repeated Services-page hero description from the service-offerings intro. The hero description, all service details, pricing note and contact action remain; the new section intro now guides visitors into the list. Added mobile and desktop regression coverage.
@@ -29,9 +31,9 @@
 | `npm run verify:release -- --preview` | Passed on `f7b2569e1584c6c39340d8138439bd6c05012e63`: 34 public tests + 122 ATLAS tests, 156 total, 0 failures, 0 skips. Lint, typecheck, preview build, static export, HTTP checks and budgets passed. FFmpeg 9.1 was available at the configured WinGet path; the media test did not skip. |
 | Preview build | 17 pages, 242 files, 61,835,235 bytes. Preview sitemap has 0 URLs as configured. |
 | Budgets | Runtime dependencies 4; JS gzip 414,327/450,000 bytes; CSS gzip 40,449/45,000; images 3,516,063/4,194,304; videos 53,856,330/60,000,000. |
-| `npm run verify:browser` | Chromium 159.0.8154.113: 306 layouts, 70 Axe scans, 0 violations, 0 browser errors or assertion failures. |
+| `npm run verify:browser` | Chromium 159.0.8154.113 on the current export: 306 layouts, 70 Axe scans, 0 violations, 0 browser errors or assertion failures; 28 hero-geometry cases; video-feed checks passed with both no-preference and reduced-motion settings; 9 standard interaction groups; 0 problems. |
 | Customer-journey browser pass | 4 journey groups passed; no-JavaScript mobile navigation, keyboard focus, visitor discovery/details/compare/Finder/search, desktop navigation and 200% text reflow checked; 0 errors. |
-| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 17 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths, Bulletin spacing and the Services intro regression at 390px and 1440px. |
+| Updated `scripts/check-silva-browser.mjs` | Fresh run passed: 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 standard widths and 2 themes; 34 Axe scans; zero overflow, accessibility violations or browser issues; 18 interaction groups passed. The stage-control regression also checked 11 widths (320, 375, 390, 430, 540, 768, 1024, 1100, 1280, 1440 and 1920px): view and zoom groups stayed in bounds without overlap; Front/Back/Angled state, 80%–250% zoom limits/reset, arrow rotation, Home reset and pointer drag worked. Each published bulletin detail also rendered with JavaScript disabled. Existing checks cover search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths, Bulletin spacing and Services content. |
 | Settled homepage media and custom-width stage | After normal viewport scrolling at 390px, 540px and 1100px, all 17 homepage images completed with nonzero natural width; zero page/request/non-document HTTP errors. Carton stayed fully framed and controls stayed separated with no horizontal overflow. The blank areas in full-page captures were lazy-load/`content-visibility:auto` screenshot artifacts; the images appeared when scrolled into view. |
 | Product-stage measurements | At 390×844: carton 133×250px, view buttons 110px each, zoom controls below. At 540×900: carton 170×324px, view buttons 159px each. At 1100×900: carton 143×271px, view buttons 138px each. All boxes remained inside the stage. |
 | `npm run verify:search -- --preview` | Passed: 17 pages, 19 search entries, 2 products, 3 variants. |
@@ -54,7 +56,7 @@ The first Studio browser attempt reproduced the Windows casing rejection before 
 - Calculator mobile interaction: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\calculator-390-light.png`
 - Full 17-route responsive/accessibility matrix: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes\browser-report.json`
 - Bulletin spacing before/after captures at matched 390×844 and 1440×900 viewports: before, `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\apex-dark-bulletin-390.png` and `apex-dark-bulletin-1440.png`; after, `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes\bulletin-390-dark.png` and `bulletin-1440-dark.png` (light-theme captures are alongside the after screenshots).
-- Custom-width stage captures: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\followup-stage-540.png` and `followup-stage-1100.png`. Scrolled mobile sections with settled images: `followup-visible-audience-390.png`, `followup-visible-products-390.png`, `followup-visible-services-390.png`, and `followup-visible-bulletin-390.png` in the same `browser` directory.
+- Custom-width stage captures: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes-servicesfix\hero-stage-540.png` and `hero-stage-1100.png`; both show the carton and separated controls at manually set widths. Earlier settled mobile-section screenshots remain in `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser`.
 - SILVA journey results: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\browser-report.json`
 - Studio browser screenshots and reports: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\studio-final`
 
