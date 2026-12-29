@@ -16,6 +16,7 @@ import { filterResources, printableSections, resourceFormat, resourceHref, resou
 import { buildSearchIndex, searchEntries, suggestSearch } from "../src/lib/showroom-search";
 import { socialCardFile } from "../src/lib/social-card";
 import type { AboutPageContent, BulletinEntry, Product, Service } from "../src/types/content";
+import { products as approvedProducts } from "../src/content/products";
 
 const product: Product = {
   id: "test-hardware", slug: "example-hardware", name: "Example hardware", shortDescription: "Sample fixture",
@@ -98,6 +99,27 @@ test("product details avoid pending placeholders duplicated by documented values
   });
   assert.equal(structured.fields.some((field) => field.id === "ratedVoltage"), true);
   assert.deepEqual(structured.additionalSpecifications, []);
+});
+
+test("VoltShield records shared frequency once and keeps it available to variant discovery", () => {
+  const voltShield = approvedProducts.find(({ slug }) => slug === "electric-current-correctors");
+  assert.ok(voltShield);
+  assert.equal(voltShield.specifications?.frequency, 60);
+  assert.equal(voltShield.additionalSpecifications?.some(({ label }) => /frequency/i.test(label)), false);
+  assert.deepEqual(voltShield.variants?.map(({ specifications }) => specifications.frequency), [undefined, undefined, undefined]);
+
+  const detail = productDetailSpecifications(voltShield);
+  const frequencyFields = detail.fields.filter((field) => field.id === "frequency");
+  assert.equal(frequencyFields.length, 1);
+  assert.equal(formatSpecification({
+    kind: voltShield.kind,
+    specifications: voltShield.specifications ?? {},
+  }, frequencyFields[0]), "60 Hz");
+
+  const variants = productChoices([voltShield]);
+  assert.equal(variants.length, 3);
+  assert.deepEqual(variants.map(({ specifications }) => specifications.frequency), [60, 60, 60]);
+  assert.deepEqual(variants.map(({ specifications }) => specifications.capacitance), [30, 60, 120]);
 });
 
 test("finder only matches documented attributes and validates approved guidance references", () => {

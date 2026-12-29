@@ -411,10 +411,6 @@
           "value": "220–240 V AC"
         },
         {
-          "label": "Rated frequency",
-          "value": "60 Hz"
-        },
-        {
           "label": "Primary protection",
           "value": "10 A fuse"
         },
@@ -435,6 +431,9 @@
       "category": "Capacitor-based products",
       "categoryId": "capacitor-based-products",
       "kind": "electrical",
+      "specifications": {
+        "frequency": 60
+      },
       "image": {
         "src": "/images/voltshield-product-cutout.webp",
         "alt": "Illustrative VoltShield package and device cutout based on supplied MLN artwork; confirm current packaging and model with MLN."
@@ -471,8 +470,7 @@
           "id": "30-uf",
           "name": "SilverVolt · 30 µF",
           "specifications": {
-            "capacitance": 30,
-            "frequency": 60
+            "capacitance": 30
           },
           "priceLabel": "₱6,100",
           "flyerGuidance": "₱3,500 and below · up to 300 kWh"
@@ -481,8 +479,7 @@
           "id": "60-uf",
           "name": "GoldVolt · 60 µF",
           "specifications": {
-            "capacitance": 60,
-            "frequency": 60
+            "capacitance": 60
           },
           "priceLabel": "₱8,600",
           "flyerGuidance": "₱3,600–₱8,000 · 300–900 kWh"
@@ -491,8 +488,7 @@
           "id": "120-uf",
           "name": "DiamondVolt · 120 µF",
           "specifications": {
-            "capacitance": 120,
-            "frequency": 60
+            "capacitance": 120
           },
           "priceLabel": "₱20,600",
           "flyerGuidance": "₱8,100–₱20,000 · 900–1,600 kWh"
