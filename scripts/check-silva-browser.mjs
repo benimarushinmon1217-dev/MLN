@@ -54,8 +54,8 @@ try {
             return { width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, headerEnd };
           });
           if (dimensions.scroll > dimensions.width + 1 || dimensions.headerEnd > dimensions.width + 1) overflows.push({ path, width, colorScheme, ...dimensions });
-          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/", "/calculator/", "/bulletin/"].includes(path)) ||
-            (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/", "/bulletin/"].includes(path)))) {
+          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/", "/calculator/", "/services/", "/bulletin/"].includes(path)) ||
+            (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/", "/services/", "/bulletin/"].includes(path)))) {
             await page.waitForFunction(() => [...document.images].filter((image) => {
               const rect = image.getBoundingClientRect();
               return rect.top < innerHeight && rect.bottom > 0;
@@ -330,6 +330,18 @@ try {
           `Bulletin leadership begins within ${maxHeroGap}px of the hero at ${width}px: ${gaps.heroToLeadership}px`);
         assert.ok(gaps.leadershipToFeed >= 0 && gaps.leadershipToFeed <= 48,
           `Bulletin controls follow leadership with at most 48px of space at ${width}px: ${gaps.leadershipToFeed}px`);
+      }
+    });
+    await record("services page avoids repeated summary copy and retains service details", async () => {
+      for (const [width, height] of [[390, 844], [1440, 900]]) {
+        await page.setViewportSize({ width, height });
+        await open(page, "/services/");
+        const heroSummary = (await page.locator(".page-hero__description").innerText()).trim();
+        const offerings = page.locator(".services-section-heading").last();
+        assert.equal(await offerings.locator("h2").innerText(), "Explore Service Options");
+        assert.notEqual((await offerings.locator(".section-heading__description").innerText()).trim(), heroSummary);
+        assert.ok(await page.locator(".services-offering-row").count() > 0, "approved service details remain visible");
+        assert.ok(await page.locator(".services-page-cta a").count() > 0, "the contact action remains available");
       }
     });
     await record("essential pages remain readable without JavaScript", async () => {

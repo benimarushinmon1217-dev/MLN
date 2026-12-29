@@ -54,8 +54,8 @@ export function ServicesPageContent() {
             <div style={{ marginTop: "var(--space-3xl)" }}>
               <div className="services-section-heading">
                 <p className="section-heading__eyebrow">Service Offerings</p>
-                <h2 className="section-heading__title">{toTitleCase(content.hero.title)}</h2>
-                <p className="section-heading__description">{content.hero.description}</p>
+                <h2 className="section-heading__title">Explore Service Options</h2>
+                <p className="section-heading__description">Review the service details below and contact MLN with your questions.</p>
               </div>
 
               <Reveal stagger direction="up">
