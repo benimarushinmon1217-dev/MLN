@@ -10,7 +10,7 @@ const evidence = process.env.MLN_QA_EVIDENCE;
 if (evidence) mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
 const routes = ["/", "/about/", "/products/", "/products/electric-current-correctors/", "/products/cardiovolt-food-supplement/",
-  "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/resources/", "/services/", "/bulletin/", "/contact/"];
+  "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/resources/", "/services/", "/bulletin/", "/contact/", "/calculator/"];
 const viewports = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const overflows = [];
 const axeResults = [];
@@ -52,7 +52,7 @@ try {
             return { width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, headerEnd };
           });
           if (dimensions.scroll > dimensions.width + 1 || dimensions.headerEnd > dimensions.width + 1) overflows.push({ path, width, colorScheme, ...dimensions });
-          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/"].includes(path)) ||
+          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/", "/calculator/"].includes(path)) ||
             (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/"].includes(path)))) {
             await page.waitForFunction(() => [...document.images].filter((image) => {
               const rect = image.getBoundingClientRect();
@@ -130,9 +130,8 @@ try {
     await record("theme switch persists and the homepage uses the responsive product asset", async () => {
       await open(page, "/");
       await page.waitForFunction(() => {
-        const current = document.querySelector(".hero-product-stage__image")?.currentSrc ?? "";
-        return current.endsWith("/images/voltshield-front-face-mobile.avif") ||
-          current.endsWith("/images/voltshield-front-face-mobile.webp");
+        const current = document.querySelector(".reference-carton__product")?.currentSrc ?? "";
+        return current.includes("voltshield-package-window-unit");
       });
       const theme = page.getByRole("button", { name: "Toggle color theme" });
       await theme.click();
@@ -156,11 +155,11 @@ try {
     });
     await record("touch navigation opens and Escape restores focus", async () => {
       await open(page, "/products/");
-      const menu = page.locator("button[aria-controls='mobile-primary-navigation']");
+      const menu = page.locator("summary[aria-controls='mobile-primary-navigation']");
       await menu.click();
       await page.getByRole("navigation", { name: "Mobile primary navigation" }).waitFor();
       await page.keyboard.press("Escape");
-      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      assert.equal(await menu.evaluate((target) => target.parentElement.open), false);
       assert.equal(await menu.evaluate((target) => document.activeElement === target), true);
     });
     await record("finder filters and malformed inputs", async () => {
@@ -171,7 +170,35 @@ try {
       await page.getByLabel("Category", { exact: true }).selectOption("food-supplement");
       await checkText(page.getByRole("status"), "No products match");
       await page.getByRole("button", { name: "Reset filters" }).click();
-      await checkText(page.getByRole("status"), "3 matches");
+      await checkText(page.getByRole("status"), "2 matches");
+    });
+    await record("homepage calculator entry, appliance estimate, bill mode and capacitance guidance", async () => {
+      await open(page, "/");
+      await page.locator('a[href="/calculator/"]').first().click();
+      await page.waitForURL(`${origin}/calculator/`);
+      await page.getByLabel("Hours per day").fill("5");
+      await page.getByRole("button", { name: "Calculate usage" }).click();
+      await checkText(page.locator(".load-result"), "2.25 kWh");
+      await page.getByLabel("Add an appliance").selectOption({ label: "LED TV" });
+      await page.getByRole("button", { name: "Add appliance" }).click();
+      await page.getByLabel("Hours per day").nth(1).fill("2");
+      await page.getByRole("button", { name: "Calculate usage" }).click();
+      await checkText(page.locator(".load-result"), "8.25 kWh");
+      await page.getByRole("button", { name: "Remove LED TV" }).click();
+      await page.getByRole("radio", { name: "Monthly bill" }).check();
+      await page.getByLabel("Monthly consumption (kWh)").fill("123.45");
+      await page.getByRole("button", { name: "Calculate usage" }).click();
+      await checkText(page.locator(".load-result"), "123.45 kWh");
+      const capacitance = page.getByLabel("Electrician-specified capacitance (µF)");
+      await capacitance.fill("60");
+      const match = page.locator(".load-selection a[href*='variant-60-uf']");
+      await match.waitFor({ state: "visible" });
+      await capacitance.fill("999");
+      await checkText(page.locator(".load-selection"), "No exact documented match");
+      await checkText(page.locator(".load-selection"), "No energy savings are guaranteed");
+      assert.equal(await page.getByRole("link", { name: "Contact MLN" }).getAttribute("href"), "/contact/");
+      assert.equal(await page.getByRole("link", { name: "Compare products" }).getAttribute("href"), "/products/compare/");
+      if (evidence) await page.screenshot({ path: join(evidence, "calculator-390-light.png"), animations: "disabled" });
     });
     await record("comparison selection, mobile missing data and copied URL", async () => {
       await open(page, "/products/compare/");
@@ -187,7 +214,7 @@ try {
     });
     await record("browser-local shortlist add, persist, remove, clear and shared selection", async () => {
       await open(page, "/products/electric-current-correctors/");
-      await page.getByRole("button", { name: "Save to shortlist: VoltShield capacitor-based products", exact: true }).click();
+      await page.getByRole("button", { name: /^Save to shortlist:/ }).first().click();
       await page.getByRole("button", { name: /Save to shortlist:.*60 µF/ }).click();
       await open(page, "/products/shortlist/");
       await checkText(page.getByRole("status"), "2 items");
@@ -213,7 +240,7 @@ try {
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
       await page.keyboard.press("ArrowRight");
-      await checkText(dialog, "Image 2 of 2");
+      await checkText(dialog, /Image 2 of \d+/);
       await dialog.getByRole("button", { name: "Zoom in" }).click();
       assert.equal(await dialog.getByRole("button", { name: "Fit image" }).getAttribute("aria-pressed"), "true");
       if (evidence) await page.screenshot({ path: join(evidence, "gallery-390-light.png") });
@@ -227,7 +254,8 @@ try {
       await page.getByRole("button", { name: "Copy product summary" }).click();
       await checkText(page.getByRole("status"), "Copied.");
       assert.match(await page.evaluate(() => navigator.clipboard.readText()), /variant-60-uf/);
-      assert.equal(await page.locator("main a[href*='facebook.com'], main a[href^='mailto:'], main a[href^='tel:']").count(), 0);
+      assert.ok(await page.locator("main a[href^='https://www.facebook.com/']").count(), "the approved Facebook contact channel remains available");
+      assert.equal(await page.locator("main a[href^='mailto:'], main a[href^='tel:']").count(), 0, "unconfirmed direct email and phone channels remain absent");
     });
     await record("share API payload and manual clipboard fallback", async () => {
       await context.addInitScript(() => {
@@ -252,7 +280,7 @@ try {
             target.dispatchEvent(new TouchEvent(type, { bubbles: true, changedTouches: [new Touch({ identifier: 1, target, clientX: x, clientY: 270 })] }));
           }
         });
-        await checkText(touchPage.getByRole("dialog"), "Image 2 of 2");
+        await checkText(touchPage.getByRole("dialog"), /Image 2 of \d+/);
       } finally { await touch.close(); }
     });
     for (const reducedMotion of ["reduce", "no-preference"]) await record(`logo rewind with ${reducedMotion}`, async () => {
@@ -273,8 +301,11 @@ try {
       assert.ok(!((await page.locator("link[rel='canonical']").getAttribute("href", { timeout: 500 }).catch(() => "")) ?? "").includes("utm_"));
       const index = await (await page.request.get(`${origin}/search-index.json`)).json();
       assert.equal(index.entries.filter(({ kind }) => kind === "Variant").length, 3);
-      assert.equal(index.entries.some(({ kind }) => kind === "Announcement" || kind === "Resource"), false);
-      for (const path of ["/missing/", "/bulletin/mln-announces-voltshield-product-line/", "/resources/_unpublished/", "/images/sec-certificate.jpg", "/admin/"]) {
+      assert.ok(index.entries.some(({ kind }) => kind === "Announcement"), "published bulletins remain searchable");
+      assert.equal(index.entries.some(({ kind }) => kind === "Resource"), false, "no unapproved resource is indexed");
+      assert.equal((await page.request.get(origin + "/bulletin/mln-announces-voltshield-product-line/")).status(), 200, "published VoltShield bulletin remains available");
+      assert.equal((await page.request.get(origin + "/images/sec-certificate.jpg")).status(), 200, "approved certificate artwork remains available");
+      for (const path of ["/missing/", "/resources/_unpublished/", "/admin/"]) {
         assert.equal((await page.request.get(origin + path)).status(), 404, path);
       }
       const card = await page.request.get(`${origin}/social/products--electric-current-correctors.png`);
@@ -290,7 +321,7 @@ try {
           ["/search/", "Browse site sections"], ["/contact/", "Corporate office"]]) {
           await open(noJsPage, path);
           const html = await noJsPage.locator("main").innerHTML();
-          assert.ok(html.includes(copy), `${path} missing ${copy}`);
+          assert.ok(html.toLowerCase().includes(copy.toLowerCase()), `${path} missing ${copy}`);
         }
       } finally { await withoutJs.close(); }
     });

@@ -103,6 +103,9 @@ test("product details avoid pending placeholders duplicated by documented values
 test("finder only matches documented attributes and validates approved guidance references", () => {
   const choices = productChoices([product]);
   assert.deepEqual(finderChoices(choices, new URLSearchParams("category=hardware&capacitance=120"), []).results.map(({ id }) => id), ["test-hardware~120-uf"]);
+  const families = productChoices([product], [], { includeFamilies: true });
+  assert.deepEqual(finderChoices(families, new URLSearchParams(), []).results.map(({ id }) => id), ["test-hardware"]);
+  assert.deepEqual(finderChoices(families, new URLSearchParams("capacitance=60"), []).results.map(({ id }) => id), ["test-hardware~60-uf"]);
   assert.equal(finderChoices(choices, new URLSearchParams("capacitance=6e1&guide=old"), []).adjusted, true);
   const valid = new Set(choices.map(({ id }) => id));
   const rule = { id: "approved-fixture", label: "Fixture rule", explanation: "Fixture criteria", publication: "published" as const, selectionIds: [choices[1].id] };
