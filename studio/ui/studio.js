@@ -1203,7 +1203,7 @@ async function publishing() {
   prepareCandidateBtn.id = "prepare-candidate-btn";
   prepareCandidateBtn.disabled = !bridge?.currentApprovedValid || Boolean(currentJob);
 
-  const livePublishBtn = button("Publish online (Not activated)", () => {}, "");
+  const livePublishBtn = button("Direct Cloudflare upload (inactive)", () => {}, "");
   livePublishBtn.id = "live-publish-btn";
   livePublishBtn.disabled = true;
 
@@ -1322,7 +1322,8 @@ async function publishing() {
             })))),
       ),
       panel(
-        make("h2", {}, "Immutable release candidate & hosting"),
+        make("h2", {}, "Separate Cloudflare API publisher"),
+        make("p", { class: "small" }, "This direct-upload path is not used by the Git-connected staging site. No Cloudflare API token or paid service is needed for the staging release workflow."),
         latestCandidate
           ? make("div", { class: "card-list section-space" },
             make("p", {},
@@ -1335,10 +1336,7 @@ async function publishing() {
               : null)
           : make("p", { class: "small" }, "No immutable release candidate prepared yet. Build a verified snapshot anytime while working offline."),
         actions(prepareCandidateBtn, livePublishBtn),
-        bridge.cloudflare?.missingPrerequisites?.length
-          ? make("p", { class: "small section-space", id: "live-publish-prerequisites" },
-            `Online publishing unavailable until setup is authorized: ${bridge.cloudflare.missingPrerequisites.join(" · ")}`)
-          : null,
+
         make("details", {
           class: "disclosure",
           open: simPanelOpen,
@@ -1360,14 +1358,16 @@ async function publishing() {
     pageHeader({
       breadcrumb: "Workspace / Review & publish",
       title: "Review & publish",
-      description: "Check which edits are still private drafts vs Ready for review, apply approved updates locally, or prepare a release.",
+      description: "Save and privately preview your edits, mark approved changes Ready for review, then prepare and deploy an exact release.",
       controls: [linkButton("Release readiness check", "#releaseReadiness"), linkButton("Scheduled updates", "#schedules")],
     }),
     bridge?.holdingMode
       ? make("div", { id: "holding-mode-banner" }, alertBanner({
         tone: "info",
-        title: "Pre-launch holding mode active",
-        items: [bridge.holdingNotice],
+        title: "Online publishing has not been activated for direct Cloudflare uploads",
+        items: [settings.deploymentMode === "git"
+          ? "The staging Git publisher is available in Release history below. Approving a release does not deploy it; use Deploy approved release to send that exact revision to the connected main branch."
+          : bridge.holdingNotice],
       }))
       : null,
     workflowStepper(3),
@@ -1404,7 +1404,7 @@ async function publishing() {
     })) : null,
     panel(
       make("h2", {}, "3. Prepare a release snapshot"),
-      make("p", { class: "subtle" }, "Runs automated checks and creates a release package for owner approval. Does not publish to the live web automatically."),
+      make("p", { class: "subtle" }, "Runs automated checks and creates a release package for owner approval. Preparation and approval do not publish the website."),
       detail("Workstation release configuration", make("p", { class: "small" }, `Base ${settings.releaseRef} · ${settings.siteOrigin} · mode ${settings.deploymentMode}`)),
       make("label", { class: "toggle" }, make("input", { type: "checkbox", id: "slug-consent" }), " Confirm if any product or news page URLs changed"),
       actions(prepareButton),
@@ -1412,14 +1412,28 @@ async function publishing() {
     ),
     panel(
       make("h2", {}, "Release history"),
+      make("p", { class: "subtle" }, settings.deploymentMode === "git"
+        ? "For this Git-connected staging site: prepare, approve, then deploy. Deploy pushes the exact approved revision to main; Cloudflare Pages builds the staging site. Check status verifies the public page content. A separate read-only Cloudflare connection can also show the build ID."
+        : "Prepare and approve a release, then deploy it through the configured destination. Approval alone does not publish the website."),
       releases.length ? releases.map((release) => {
         const ready = release.state === "ready" || release.state === "publishing";
         const deployable = release.revision && settings.deploymentMode !== "disabled";
         const plannedTime = make("input", { type: "datetime-local", required: true });
+        const liveTotal = release.live?.checks?.length ?? 0;
+        const livePassed = release.live?.checks?.filter((item) => item.okay).length ?? 0;
         return make("article", { class: "list-row" },
           make("div", {}, make("strong", {}, release.id, " "), badge(release.state),
             make("span", { class: "small" }, `${dateTime(release.createdAt)} · ${release.revision || release.base}`),
             release.error ? output(release.error) : null,
+            release.provider ? make("span", { class: "small" }, "Cloudflare build: " + release.provider.status +
+              (release.provider.id ? " · " + release.provider.id : "")) : null,
+            release.live ? detail("Latest public-page check",
+              make("p", { class: "small" }, (release.live.verified ? "Passed " : "Not verified: ") +
+                livePassed + "/" + liveTotal + " expected page(s) matched."),
+              make("p", { class: "small" }, release.live.verificationMethod === "public-content"
+                ? "This checks page content and canonical links only. It does not confirm Cloudflare's build ID."
+                : "Cloudflare matched the deployment revision and branch before checking page content."),
+              release.live.unavailable ? output(release.live.unavailable) : null) : null,
             release.files ? detail("Changed files & diff", output(`${release.files.join("\n")}\n\n${release.diff || ""}`), release.health ? output(release.health) : null) : null),
           actions(
             ready ? confirmJob("Approve release", "PUBLISH", release.id) : null,

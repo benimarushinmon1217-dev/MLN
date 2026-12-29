@@ -384,13 +384,23 @@ export function createPublishing({ root, state, drafts, media, config }) {
     if (!review.deployment) throw new AtlasError("Record Git acceptance before checking deployment.");
     const settings = await config.read();
     if (review.deployment.mode === "simulated" && !provider) return { ...review, unavailable: "The local bare repository has no hosted build provider." };
+    if (!provider && !process.env.ATLAS_CF_READ_TOKEN) {
+      const outcome = review.liveTargets?.length
+        ? live ? await live(review.origin, review.changes) : await verifyLive(review.origin, review.changes, fetch, review.liveTargets)
+        : { verified: false, checks: [], unavailable: "This release has no recorded public-route fingerprints." };
+      review.live = { ...outcome, verificationMethod: "public-content", checkedAt: time() };
+      if (outcome.verified) review.state = "live-verified";
+      else if (review.state === "live-verified") review.state = "git-accepted";
+      await writeReview(review);
+      return review;
+    }
     const result = await (provider ?? pagesDeployment)(settings, review.revision, review.deployment.branch);
     if (!result) return { ...review, unavailable: "The provider has no matching production build yet." };
     review.provider = { id: result.id, status: result.status, checkedAt: time() };
     review.state = result.status === "success" ? "deployed" : result.status === "failure" ? "remote-failed" : "remote-building";
     if (result.status === "success") {
       const outcome = live ? await live(review.origin, review.changes) : await verifyLive(review.origin, review.changes, fetch, review.liveTargets);
-      review.live = { ...outcome, checkedAt: time() };
+      review.live = { ...outcome, verificationMethod: "cloudflare-api", checkedAt: time() };
       if (outcome.verified) review.state = "live-verified";
     }
     await writeReview(review);

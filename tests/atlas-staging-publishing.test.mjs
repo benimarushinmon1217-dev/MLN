@@ -45,6 +45,36 @@ test("staging Git simulation accepts only reviewed revisions and restores by fas
   assert.equal((await deploy(firstId)).state, "git-accepted");
   assert.equal(await remoteHead(), revision);
   assert.equal((await deploy(firstId)).revision, revision);
+
+  const reviewPath = path.join(releases, firstId, "review.json");
+  const gitAccepted = await publishing.readReview(firstId);
+  gitAccepted.deployment = { mode: "git", branch: "main" };
+  gitAccepted.liveTargets = [{ route: "/", status: 200, digest: "expected" }];
+  await saveJson(reviewPath, gitAccepted);
+  const savedReadToken = process.env.ATLAS_CF_READ_TOKEN;
+  delete process.env.ATLAS_CF_READ_TOKEN;
+  try {
+    const publicCheck = await publishing.observe({ id: firstId }, {
+      live: async () => ({ verified: true, checks: [{ route: "/", status: 200, okay: true }] }),
+    });
+    assert.equal(publicCheck.state, "live-verified");
+    assert.equal(publicCheck.live.verificationMethod, "public-content");
+    assert.equal(publicCheck.provider, undefined);
+
+    const withoutTargets = await publishing.readReview(firstId);
+    withoutTargets.liveTargets = [];
+    await saveJson(reviewPath, withoutTargets);
+    const notVerified = await publishing.observe({ id: firstId }, {
+      live: async () => { throw new Error("A release with no fingerprints must not be checked."); },
+    });
+    assert.equal(notVerified.state, "git-accepted");
+    assert.equal(notVerified.live.verified, false);
+    assert.match(notVerified.live.unavailable, /no recorded public-route fingerprints/);
+  } finally {
+    if (savedReadToken === undefined) delete process.env.ATLAS_CF_READ_TOKEN;
+    else process.env.ATLAS_CF_READ_TOKEN = savedReadToken;
+  }
+
   const failed = await publishing.observe({ id: firstId }, { provider: async () => ({ id: "fixture", status: "failure" }) });
   assert.equal(failed.state, "remote-failed");
   assert.equal(await remoteHead(), revision);
@@ -57,7 +87,13 @@ test("staging Git simulation accepts only reviewed revisions and restores by fas
   const restored = await commit("previous");
   const restoreWork = path.join(releases, restoreId, "work");
   await mkdir(path.dirname(restoreWork), { recursive: true });
-  await git(releases, ["clone", "--quiet", "--branch", "atlas-approved", "--no-hardlinks", work, restoreWork]);
+  const restoreBundle = path.join(dir, "restore.bundle");
+  await git(work, ["bundle", "create", restoreBundle, "refs/heads/atlas-approved"]);
+  await mkdir(restoreWork, { recursive: true });
+  await git(restoreWork, ["init", "--quiet"]);
+  await git(restoreWork, ["bundle", "unbundle", restoreBundle]);
+  await git(restoreWork, ["update-ref", "refs/heads/atlas-approved", restored]);
+  await git(restoreWork, ["checkout", "--quiet", "--detach", restored]);
   await saveJson(path.join(releases, restoreId, "review.json"), {
     id: restoreId, state: "local", base: revision, revision: restored, origin: settings().siteOrigin,
   });
