@@ -8,7 +8,7 @@ import { serveStatic } from "./serve-static.mjs";
 const approved = JSON.parse(await readFile(new URL("../src/content/approved.json", import.meta.url), "utf8"));
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-export const HERO_VIEWPORT_WIDTHS = [320, 375, 390, 430, 700, 701, 768, 1023, 1024, 1280, 1440, 1920];
+export const HERO_VIEWPORT_WIDTHS = [320, 375, 390, 430, 700, 701, 768, 1023, 1024, 1100, 1280, 1366, 1440, 1920];
 export const HERO_THEMES = ["light", "dark"];
 
 async function waitForClipSettled(page, pos, targetIndex) {
@@ -75,9 +75,14 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
           return {
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
+            stage: box(".hero-product-stage"),
             dock: box(".hero-video-dock__trigger"),
             viewer: box(".hero-product-stage__viewer"),
             viewControls: box(".hero-product-stage__view-controls"),
+            viewButtons: [...document.querySelectorAll(".hero-product-stage__view-controls button")].map((button) => {
+              const r = button.getBoundingClientRect();
+              return { label: button.textContent.trim(), left: r.left, right: r.right, width: r.width, clientWidth: button.clientWidth, scrollWidth: button.scrollWidth };
+            }),
             zoomControls: box(".hero-product-stage__zoom-controls"),
             caption: box(".hero-product-stage__caption"),
             signature: box(".hero-section__signature"),
@@ -102,7 +107,19 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
         assert.ok(geometry.viewControls.top >= geometry.viewer.bottom - 1, `view controls sit below 3D viewer at ${width}/${theme}`);
         assert.ok(geometry.zoomControls.top >= geometry.viewer.bottom - 1, `zoom controls sit below 3D viewer at ${width}/${theme}`);
         assert.ok(!overlaps(geometry.viewControls, geometry.zoomControls), `view and zoom controls do not overlap at ${width}/${theme}`);
+        assert.equal(geometry.viewButtons.length, 3, `all three view presets render at ${width}/${theme}`);
+        for (const button of geometry.viewButtons) {
+          assert.ok(button.width >= 44, `${button.label} view has a usable target at ${width}/${theme}: ${button.width}px`);
+          assert.ok(button.scrollWidth <= button.clientWidth + 1, `${button.label} label fits its control at ${width}/${theme}`);
+        }
+        for (let index = 1; index < geometry.viewButtons.length; index += 1) {
+          assert.ok(geometry.viewButtons[index].left - geometry.viewButtons[index - 1].right >= 3, `view controls have visible spacing at ${width}/${theme}`);
+        }
         assert.ok(geometry.viewControls.right <= width && geometry.zoomControls.right <= width, `hero controls stay within viewport at ${width}/${theme}`);
+        if (width === 1100) {
+          assert.ok(geometry.stage.width <= 512, `1100px custom viewport exercises the narrow-stage layout: ${geometry.stage.width}px`);
+          assert.ok(geometry.zoomControls.top >= geometry.viewControls.bottom - 1, `narrow stage stacks view and zoom rows at ${width}/${theme}`);
+        }
         assert.ok(geometry.footerInner.left >= 16 && geometry.innerWidth - geometry.footerInner.right >= 16, `footer gutter missing at ${width}/${theme}`);
         if (width >= 1280) {
           assert.ok(
@@ -110,7 +127,7 @@ export async function verifyHeroGeometry(browser, { open, observe, evidence, rep
             `hero product caption fits above fold at ${width}x${height}/${theme} (bottom=${geometry.caption.bottom})`,
           );
         }
-        if (theme === "dark" && [390, 768, 1280].includes(width)) {
+        if (theme === "dark" && [390, 768, 1280, 1366].includes(width)) {
           await page.screenshot({ path: join(evidence, `hero-geometry-${width}.png`), animations: "disabled" });
         }
         if (width === 390 && theme === "dark") {

@@ -440,16 +440,16 @@ const themeParityAcceptance = async (browser) => {
     await page.screenshot({ path: join(evidence, "apex-" + theme + "-services-1440.png"), fullPage: true, animations: "disabled" });
 
     await open(page, "/bulletin/");
-    const sampleCount = await page.locator(".bulletin-page__grid .bulletin-card").count();
+    const sampleCount = await page.locator(".bulletin-page__grid .bulletin-card__demo-badge").count();
+    const sampleCtaCount = await page.locator(".bulletin-page__grid .bulletin-card__cta").filter({ hasText: "View Sample" }).count();
+    assert.equal(sampleCount, sampleCtaCount, "every sample bulletin has a visible sample label and action");
     if (process.env.MLN_EXPECT_REVIEW_SAMPLES === "1") {
       assert.equal(sampleCount, 3, "local review mode renders the three existing marked demo bulletins");
       assert.ok(await page.locator(".bulletin-notice").isVisible());
-      assert.equal(await page.locator(".bulletin-card__demo-badge").count(), 3);
+      assert.equal(sampleCtaCount, 3);
     } else if (process.env.MLN_EXPECT_REVIEW_SAMPLES === "0") {
       assert.equal(sampleCount, 0, "sample-disabled preview renders no demo bulletins");
       assert.ok(await page.getByRole("heading", { name: "No public updates yet" }).isVisible());
-    } else if (sampleCount > 0) {
-      assert.equal(await page.locator(".bulletin-card__demo-badge").count(), sampleCount, "any local demo bulletins are visibly marked");
     }
     await activateDeferredSections(page);
     await page.screenshot({ path: join(evidence, "apex-" + theme + "-bulletin-1440.png"), fullPage: true, animations: "disabled" });

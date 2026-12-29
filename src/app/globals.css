@@ -3271,6 +3271,7 @@ body {
 .site-footer__tagline,
 .site-footer__address,
 .site-footer__bottom { color: #aebdca; }
+.site-footer__tagline { background-color: var(--apex-night); }
 .site-footer__nav-link { color: #d5e0e8; }
 .site-footer__nav-link:hover { color: var(--apex-ice); }
 
@@ -6497,6 +6498,7 @@ body {
   align-content: start;
   aspect-ratio: auto;
   min-height: 0;
+  container-type: inline-size;
 }
 .hero-product-stage__viewer {
   grid-row: 1;
@@ -7275,6 +7277,7 @@ body {
 }
 
 .leadership-messages { margin-block: var(--space-3xl); }
+.leadership-messages--bulletin { margin-block: 0 var(--space-lg); }
 .leadership-messages h2, .leadership-message h3 {
   color: var(--color-white);
   font-family: var(--font-display);
@@ -7330,5 +7333,24 @@ body {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
+  }
+}
+
+/* Keep view and zoom labels readable when the stage is narrower than the viewport. */
+@container (max-width: 32rem) {
+  .hero-product-stage__zoom-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-product-stage__view-controls,
+  .hero-product-stage__zoom-controls {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .hero-product-stage__view-controls button,
+  .hero-product-stage__zoom-controls button {
+    flex: 1;
+    min-width: 3.75rem;
   }
 }

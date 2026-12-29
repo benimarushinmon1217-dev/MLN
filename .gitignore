@@ -23,6 +23,7 @@
 /build
 
 # misc
+/.wrangler/
 .DS_Store
 *.pem
 
