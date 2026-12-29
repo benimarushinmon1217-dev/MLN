@@ -147,4 +147,12 @@ The latest main Preview still requires staff sign-in and rejected unauthenticate
 
 The available Sprint 3 browser session was the temporary Content Editor. No authenticated staff session was available on the main Preview. Use separate browser profiles for the existing permanent Super Administrator, temporary Administrator, temporary Moderator and temporary Editor to preserve sessions. Both QA bulletins and all three temporary identities are retained until the outstanding checks finish.
 
-The application tree is unchanged from the preceding verification. The previous lint, TypeScript, 23 tests, production build and dependency audit remain applicable. Management guest-link testing awaits the owner-managed link. The internal walkthrough can use protected Preview access and recorded staff workflow evidence.
+## Final acceptance checkpoint on December 8
+
+PRs #5 and #6 merged. Main and its Ready Vercel Preview are at `a5d7adfe61aef53b8ec8e543e552745021ded1de`. The post-merge Verify run passed. The production tracking ref remains `4234408505b13b161b87b924c87cabc1c6248c32` on `release/production`.
+
+The current main Preview served the authenticated temporary Administrator workspace. Staff and inquiry reads returned Forbidden. Both QA bulletin detail routes showed a 404 page. The earlier Editor, Moderator and Super Administrator results remain historical evidence for those sessions. The shared browser has only the Administrator active, so the remaining role-specific HTTP denials and unchanged-state assertions are still open. Both QA bulletins and all three temporary identities remain available. See the hosted acceptance plan for the measured schedule results.
+
+Technical acceptance remains partial. The disposable database rehearsal is blocked by the unavailable local Docker engine. The CEO walkthrough can use protected Preview access and recorded workflow evidence. Management guest access awaits the owner-controlled shareable link. Company ownership, content, privacy, recovery and launch approvals remain separate gates.
+
+The follow-up confirmed Film's Moderator session on the final main Preview. Both staff and inquiry read endpoints returned Forbidden. The remaining role mutation checks and exact-ID cleanup are still open. Vercel's Share panel showed link access enabled. Guest access still needs verification in a private browser.
