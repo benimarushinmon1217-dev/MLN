@@ -10,7 +10,9 @@ const evidence = process.env.MLN_QA_EVIDENCE;
 if (evidence) mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
 const routes = ["/", "/about/", "/products/", "/products/electric-current-correctors/", "/products/cardiovolt-food-supplement/",
-  "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/resources/", "/services/", "/bulletin/", "/contact/", "/calculator/"];
+  "/products/compare/", "/products/finder/", "/products/shortlist/", "/search/", "/resources/", "/services/", "/bulletin/",
+  "/bulletin/mln-announces-voltshield-product-line/", "/bulletin/sec-certificate-received/", "/bulletin/corporate-office-established/",
+  "/contact/", "/calculator/"];
 const viewports = [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const overflows = [];
 const axeResults = [];
@@ -318,7 +320,10 @@ try {
         const noJsPage = await withoutJs.newPage();
         for (const [path, copy] of [["/products/", "Product Finder"], ["/products/electric-current-correctors/", "120 µF"],
           ["/products/compare/", "Awaiting MLN confirmation"], ["/products/finder/", "VoltShield"], ["/resources/", "resources are pending"],
-          ["/search/", "Browse site sections"], ["/contact/", "Corporate office"]]) {
+          ["/search/", "Browse site sections"], ["/contact/", "Corporate office"],
+          ["/bulletin/mln-announces-voltshield-product-line/", "Modern Life Network Incorporated Announces VoltShield Product Line"],
+          ["/bulletin/sec-certificate-received/", "SEC Certificate of Incorporation Received"],
+          ["/bulletin/corporate-office-established/", "Corporate Office Established in Lipa City, Batangas"]]) {
           await open(noJsPage, path);
           const html = await noJsPage.locator("main").innerHTML();
           assert.ok(html.toLowerCase().includes(copy.toLowerCase()), `${path} missing ${copy}`);
@@ -328,7 +333,7 @@ try {
 
     for (const theme of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-      for (const path of ["/search/", "/products/compare/", "/products/finder/", "/products/shortlist/", "/resources/", "/contact/", "/bulletin/", "/products/electric-current-correctors/"]) {
+      for (const path of routes) {
         await open(page, path);
         await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme);
         await page.evaluate(axeSource);

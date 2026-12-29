@@ -29,7 +29,7 @@
 | Budgets | Runtime dependencies 4; JS gzip 414,327/450,000 bytes; CSS gzip 40,442/45,000; images 3,516,063/4,194,304; videos 53,856,330/60,000,000. |
 | `npm run verify:browser` | Chromium 159.0.8154.113: 306 layouts, 70 Axe scans, 0 violations, 0 browser errors or assertion failures. |
 | Customer-journey browser pass | 4 journey groups passed; no-JavaScript mobile navigation, keyboard focus, visitor discovery/details/compare/Finder/search, desktop navigation and 200% text reflow checked; 0 errors. |
-| Updated `scripts/check-silva-browser.mjs` | 252 responsive checks across 14 routes, 9 widths and 2 themes; no overflow; 14 interaction groups passed; no issues. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths and JavaScript-disabled content. |
+| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 15 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion and static paths. |
 | `npm run verify:search -- --preview` | Passed: 17 pages, 19 search entries, 2 products, 3 variants. |
 | `npm run verify:studio-browser` | Fresh run passed after the Windows state-path fix: 22 scenarios, 11 accessibility scans, 0 violations, overflow or browser errors. Evidence was written outside the repository. |
 | `node --test tests/atlas-workstation-reliability.test.mjs` | Passed: 7 tests, 0 failures, 0 skips, including the new Windows casing regression and loopback/recovery checks. |
@@ -44,6 +44,7 @@ The first Studio browser attempt reproduced the Windows casing rejection before 
 - Mobile 390×844 product stage and separated controls: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\targeted\hero-controls-mobile.png`
 - Custom-width 1100 desktop layout: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\hero-custom-1100-after.png`
 - Calculator mobile interaction: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\calculator-390-light.png`
+- Full 17-route responsive/accessibility matrix: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes\browser-report.json`
 - SILVA journey results: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\browser-report.json`
 - Studio browser screenshots and reports: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\studio-final`
 
