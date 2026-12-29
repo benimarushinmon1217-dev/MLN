@@ -4,7 +4,7 @@
 
 **Branch:** `codex/overnight-prelaunch-readiness`
 
-**Implementation revision:** `0ae03f7ba801f3657a61ef99f3efff3b8603cd53`
+**Implementation revision:** `1c84838` (local source and browser regression checkpoint)
 
 **Base:** `origin/main` at `39ab5e2cc9cf41decf4b2a5676162198fceaaefa`
 
@@ -16,6 +16,7 @@
 
 - Kept the homepage carton view controls usable at narrow custom widths. The Angled, Front and Back choices occupy their own full-width row, with zoom controls below; they no longer collapse together. The layout also remains side by side at wider desktop widths.
 - Fixed Product Finder's default and category results. It now includes product-family choices when no variant-specific filter is active, so VoltShield appears without first selecting a capacitance. A capacitance filter still returns the exact matching variant.
+- Tightened Bulletin Board vertical spacing after route screenshots showed dead air between the hero, leadership note and announcement feed. A targeted browser regression now checks these gaps at 390px and 1440px; measured hero-to-leadership spacing fell from 152px to 56px on mobile and 261px to 101px on desktop, while leadership-to-feed spacing fell from 96px to 24px and 160px to 40px.
 - Fixed a Windows Studio state-path edge case. Case-insensitive local `.atlas` paths now remain valid after `realpath` normalizes directory casing; arbitrary state paths inside the workspace remain rejected. Added a Windows casing regression.
 - Added unit and browser regressions for Finder, the home calculator, current published bulletin and certificate behavior, and current navigation/gallery selectors.
 - Left approved content, artwork, product specifications, `.atlas` state, Cloudflare, DNS and production unchanged. PR #53 was not changed by this readiness work; its current external status is recorded below.
@@ -24,12 +25,12 @@
 
 | Check | Result |
 | --- | --- |
-| `npm run verify:release -- --preview` | Passed after all code fixes: 34 public tests + 122 ATLAS tests, 156 total, 0 failures, 0 skips. Lint, typecheck, preview build, static export, HTTP checks and budgets passed. FFmpeg 9.1 was available at the configured WinGet path; the media test did not skip. |
-| Preview build | 17 pages, 242 files, 61,835,508 bytes. Preview sitemap has 0 URLs as configured. |
-| Budgets | Runtime dependencies 4; JS gzip 414,327/450,000 bytes; CSS gzip 40,442/45,000; images 3,516,063/4,194,304; videos 53,856,330/60,000,000. |
+| `npm run verify:release -- --preview` | Passed on the final code checkpoint: 34 public tests + 122 ATLAS tests, 156 total, 0 failures, 0 skips. Lint, typecheck, preview build, static export, HTTP checks and budgets passed. FFmpeg 9.1 was available at the configured WinGet path; the media test did not skip. |
+| Preview build | 17 pages, 242 files, 61,835,570 bytes. Preview sitemap has 0 URLs as configured. |
+| Budgets | Runtime dependencies 4; JS gzip 414,327/450,000 bytes; CSS gzip 40,449/45,000; images 3,516,063/4,194,304; videos 53,856,330/60,000,000. |
 | `npm run verify:browser` | Chromium 159.0.8154.113: 306 layouts, 70 Axe scans, 0 violations, 0 browser errors or assertion failures. |
 | Customer-journey browser pass | 4 journey groups passed; no-JavaScript mobile navigation, keyboard focus, visitor discovery/details/compare/Finder/search, desktop navigation and 200% text reflow checked; 0 errors. |
-| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 15 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion and static paths. |
+| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 16 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths and Bulletin section spacing. |
 | `npm run verify:search -- --preview` | Passed: 17 pages, 19 search entries, 2 products, 3 variants. |
 | `npm run verify:studio-browser` | Fresh run passed after the Windows state-path fix: 22 scenarios, 11 accessibility scans, 0 violations, overflow or browser errors. Evidence was written outside the repository. |
 | `node --test tests/atlas-workstation-reliability.test.mjs` | Passed: 7 tests, 0 failures, 0 skips, including the new Windows casing regression and loopback/recovery checks. |
@@ -45,6 +46,7 @@ The first Studio browser attempt reproduced the Windows casing rejection before 
 - Custom-width 1100 desktop layout: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\hero-custom-1100-after.png`
 - Calculator mobile interaction: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\calculator-390-light.png`
 - Full 17-route responsive/accessibility matrix: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes\browser-report.json`
+- Bulletin spacing before/after captures at matched 390×844 and 1440×900 viewports: before, `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\apex-dark-bulletin-390.png` and `apex-dark-bulletin-1440.png`; after, `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes\bulletin-390-dark.png` and `bulletin-1440-dark.png` (light-theme captures are alongside the after screenshots).
 - SILVA journey results: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\browser-report.json`
 - Studio browser screenshots and reports: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\studio-final`
 
