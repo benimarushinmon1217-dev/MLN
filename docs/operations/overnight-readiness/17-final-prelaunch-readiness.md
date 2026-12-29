@@ -18,7 +18,7 @@
 - Fixed Product Finder's default and category results. It now includes product-family choices when no variant-specific filter is active, so VoltShield appears without first selecting a capacitance. A capacitance filter still returns the exact matching variant.
 - Fixed a Windows Studio state-path edge case. Case-insensitive local `.atlas` paths now remain valid after `realpath` normalizes directory casing; arbitrary state paths inside the workspace remain rejected. Added a Windows casing regression.
 - Added unit and browser regressions for Finder, the home calculator, current published bulletin and certificate behavior, and current navigation/gallery selectors.
-- Left approved content, artwork, product specifications, `.atlas` state, Cloudflare, DNS, production and PR #53 unchanged.
+- Left approved content, artwork, product specifications, `.atlas` state, Cloudflare, DNS and production unchanged. PR #53 was not changed by this readiness work; its current external status is recorded below.
 
 ## Verification evidence
 
@@ -49,15 +49,26 @@ The first Studio browser attempt reproduced the Windows casing rejection before 
 
 The current main checkout remains at `39ab5e2cc9cf41decf4b2a5676162198fceaaefa`; its pre-existing untracked `.wrangler/` directory was preserved. The readiness branch has not been pushed or merged.
 
+## Read-only Cloudflare snapshot
+
+Queried the connected MLN account with GET-only Cloudflare API calls at 2026-12-29 11:07 UTC. No account setting, Access policy, deployment, DNS record, or billing setting was changed.
+
+- `mln-staging` is a Git-connected Pages project for `benimarushinmon1217-dev/MLN`; production branch is `main`. Production deployments are enabled and preview deployments include all branches (`*`). A push to `main` can update the project's production deployment; a pushed feature branch can create a preview. This readiness branch remains local.
+- Current canonical deployment is `bd7140dc-0ab0-42e4-a2b5-77653a673f5d`, successful at `https://bd7140dc.mln-staging.pages.dev`, from commit `39ab5e2cc9cf41decf4b2a5676162198fceaaefa` at 2026-12-29 07:21:08 UTC. It reports `uses_functions: false`; the current canonical deployment is static-only. The project domain list contains only `mln-staging.pages.dev`; no custom domain is attached.
+- The exact-host Access app (`mln-staging.pages.dev`) has an `MLN Staging Public Review` **bypass** policy including **everyone**, so that primary preview is publicly accessible. Its separate email allow policy does not make the primary host private while the bypass-everyone rule exists. The wildcard preview app (`*.mln-staging.pages.dev`) has an email allow policy and no bypass policy in the read result. No email addresses or account identities from policy selectors were recorded.
+- The owner previously confirmed the account's Free plan. This API check did not query billing. No paid service was enabled or used.
+
+The Pages project/configuration snapshot is not proof of current hosted browser behavior. A bounded unauthenticated HEAD attempt from this machine could not resolve `mln-staging.pages.dev` (`curl` status `000`), so no successful site request or hosted browser check occurred in this readiness run. The current canonical deployment is static-only (`uses_functions: false`). PR #53's merged release notes record authenticated hosted playback and seeking acceptance for its isolated preview; that is historical evidence for that preview, not a fresh check of the current canonical deployment. The merged release removed the Pages Range Function and treats MP4 Function Range handling and its CPU samples as no longer applicable release requirements. Do not claim current-host video behavior from this run or sustained CPU headroom from the older small sample. Confirm that the public-review bypass is intentional before treating this primary preview as private or attaching a future domain. Do not change it as part of this local readiness work.
+
 ## Remaining gates
 
 - **Owner/official action:** receive the pending official approval, then the owner can purchase and confirm the domain. The domain name and canonical host remain unset. Domain purchase, DNS, Cloudflare custom-domain configuration and production publishing are separate steps; none happened in this run.
-- **Hosted acceptance:** no new preview or hosted tests were authorized or performed here. Cloudflare Access behavior, deployment identity, hosted video/range behavior and rollback availability need a separately authorized staging acceptance.
-- **CPU compatibility:** sustained Cloudflare Free-plan headroom remains unproven. Prior samples were small and do not establish a reliable tail percentile. This remains a technical release gate.
+- **Hosted acceptance:** no successful site requests or new preview were performed here because local DNS resolution failed. The current canonical deployment identity and Access configuration were verified by read-only API, but current-host video playback and rollback availability were not tested. MP4 Range behavior through the removed Pages Function is not a gate for the merged static HLS release.
+- **CPU compatibility:** the old Pages Function CPU samples were small and do not establish sustained headroom. The current canonical deployment reports `uses_functions: false`, and PR #53's merged release notes remove the Function from the release path; therefore that Function CPU gate is not applicable to this static HLS deployment. If a Pages Function is reintroduced, measure it again before release.
 - **Human/device checks:** physical iOS/Android/tablet coverage, assistive-technology review and final owner visual/content approval are not represented by these automated browser checks.
-- **Release workflow:** Studio's approved local export path was not exercised against live Cloudflare. Local browser and export checks do not establish that a future live deployment is configured safely.
-- **Governance:** PR #53 was not modified or merged; its current GitHub status was not rechecked in this local-only pass. Mission 030 was not activated and remains on standby.
+- **Release workflow:** Studio's approved local export path was not exercised against live Cloudflare. Current project auto-deploy settings make an accidental push consequential; local browser and export checks do not establish that a future live deployment is configured safely.
+- **Governance:** read-only GitHub checks show PR #53 was merged on 2026-12-23 at `3b79d59a7d731e866f515ca890c9ab4f8f85d694`; that merge commit is an ancestor of current `origin/main` (`39ab5e2cc9cf41decf4b2a5676162198fceaaefa`). This readiness work did not modify the PR. Issue #52 remains open and its older Range/CPU description is stale relative to the merged release; an authorized maintainer should reconcile it separately. Current `main` reports no combined status entries or workflow runs through the connected GitHub read tools. The branch API reports no protection and no required-check enforcement; combined with automatic Pages deployment on `main`, any future push is consequential. No governance settings were changed. Mission 030 was not activated and remains on standby.
 
 ## Next action
 
-Review this branch locally. Once official domain approval and the domain decision arrive, confirm the intended canonical host and complete a separate staging configuration/acceptance plan. Keep production publication and Mission 030 gated on their own approvals and evidence.
+Review this branch locally. Before linking a purchased domain, the owner should confirm that the exact-host `MLN Staging Public Review` bypass for everyone is intentional; the primary preview is currently public. After official domain approval and the domain decision arrive, confirm the canonical host and complete a separate staging configuration/acceptance plan. Keep production publication and Mission 030 gated on their own approvals and evidence.
