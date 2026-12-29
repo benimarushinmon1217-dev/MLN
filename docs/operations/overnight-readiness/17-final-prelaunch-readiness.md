@@ -4,7 +4,7 @@
 
 **Branch:** `codex/overnight-prelaunch-readiness`
 
-**Implementation revision:** `1c84838` (local source and browser regression checkpoint)
+**Implementation revision:** `f7b2569e1584c6c39340d8138439bd6c05012e63` (local source and browser regression checkpoint)
 
 **Base:** `origin/main` at `39ab5e2cc9cf41decf4b2a5676162198fceaaefa`
 
@@ -17,6 +17,7 @@
 - Kept the homepage carton view controls usable at narrow custom widths. The Angled, Front and Back choices occupy their own full-width row, with zoom controls below; they no longer collapse together. The layout also remains side by side at wider desktop widths.
 - Fixed Product Finder's default and category results. It now includes product-family choices when no variant-specific filter is active, so VoltShield appears without first selecting a capacitance. A capacitance filter still returns the exact matching variant.
 - Tightened Bulletin Board vertical spacing after route screenshots showed dead air between the hero, leadership note and announcement feed. A targeted browser regression now checks these gaps at 390px and 1440px; measured hero-to-leadership spacing fell from 152px to 56px on mobile and 261px to 101px on desktop, while leadership-to-feed spacing fell from 96px to 24px and 160px to 40px.
+- Removed the repeated Services-page hero description from the service-offerings intro. The hero description, all service details, pricing note and contact action remain; the new section intro now guides visitors into the list. Added mobile and desktop regression coverage.
 - Fixed a Windows Studio state-path edge case. Case-insensitive local `.atlas` paths now remain valid after `realpath` normalizes directory casing; arbitrary state paths inside the workspace remain rejected. Added a Windows casing regression.
 - Added unit and browser regressions for Finder, the home calculator, current published bulletin and certificate behavior, and current navigation/gallery selectors.
 - Left approved content, artwork, product specifications, `.atlas` state, Cloudflare, DNS and production unchanged. PR #53 was not changed by this readiness work; its current external status is recorded below.
@@ -25,12 +26,12 @@
 
 | Check | Result |
 | --- | --- |
-| `npm run verify:release -- --preview` | Passed on the final code checkpoint: 34 public tests + 122 ATLAS tests, 156 total, 0 failures, 0 skips. Lint, typecheck, preview build, static export, HTTP checks and budgets passed. FFmpeg 9.1 was available at the configured WinGet path; the media test did not skip. |
-| Preview build | 17 pages, 242 files, 61,835,570 bytes. Preview sitemap has 0 URLs as configured. |
+| `npm run verify:release -- --preview` | Passed on `f7b2569e1584c6c39340d8138439bd6c05012e63`: 34 public tests + 122 ATLAS tests, 156 total, 0 failures, 0 skips. Lint, typecheck, preview build, static export, HTTP checks and budgets passed. FFmpeg 9.1 was available at the configured WinGet path; the media test did not skip. |
+| Preview build | 17 pages, 242 files, 61,835,235 bytes. Preview sitemap has 0 URLs as configured. |
 | Budgets | Runtime dependencies 4; JS gzip 414,327/450,000 bytes; CSS gzip 40,449/45,000; images 3,516,063/4,194,304; videos 53,856,330/60,000,000. |
 | `npm run verify:browser` | Chromium 159.0.8154.113: 306 layouts, 70 Axe scans, 0 violations, 0 browser errors or assertion failures. |
 | Customer-journey browser pass | 4 journey groups passed; no-JavaScript mobile navigation, keyboard focus, visitor discovery/details/compare/Finder/search, desktop navigation and 200% text reflow checked; 0 errors. |
-| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 16 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths and Bulletin section spacing. |
+| Updated `scripts/check-silva-browser.mjs` | 306 responsive checks across all 17 exported routes (including all three bulletin detail pages), 9 widths and 2 themes; 34 Axe scans across all routes in both themes; zero overflow, accessibility violations or browser issues; 17 interaction groups passed. Each published bulletin detail also rendered with JavaScript disabled. Covered search, menu keyboard behavior, Finder including invalid/reset inputs, calculator modes, compare, shortlist, gallery, contact, sharing, reduced motion, static paths, Bulletin spacing and the Services intro regression at 390px and 1440px. |
 | Settled homepage media and custom-width stage | After normal viewport scrolling at 390px, 540px and 1100px, all 17 homepage images completed with nonzero natural width; zero page/request/non-document HTTP errors. Carton stayed fully framed and controls stayed separated with no horizontal overflow. The blank areas in full-page captures were lazy-load/`content-visibility:auto` screenshot artifacts; the images appeared when scrolled into view. |
 | Product-stage measurements | At 390×844: carton 133×250px, view buttons 110px each, zoom controls below. At 540×900: carton 170×324px, view buttons 159px each. At 1100×900: carton 143×271px, view buttons 138px each. All boxes remained inside the stage. |
 | `npm run verify:search -- --preview` | Passed: 17 pages, 19 search entries, 2 products, 3 variants. |
@@ -40,12 +41,14 @@
 | Focused mobile route check | 14 public routes returned 200 at 390×844, no horizontal overflow or browser errors, and 36/36 route images decoded. Video play and seek passed. |
 | Focused calculator browser check | On `/calculator/`, the default LED load at 4 hours/day returned 1.8 kWh/month, monthly-bill input returned 300 kWh, and invalid empty, over-24-hour and negative-bill values were rejected without a result. A 60 µF lookup returned GoldVolt 60 µF; 45 µF showed the documented no-exact-match guidance. No page errors. |
 | Public resource downloads | `/resources/` returned 200 and shows the existing “Approved Resources Are Pending” empty state with Browse Products and Contact MLN actions. There are no approved downloadable items or `public/downloads/` directory, so file status, media type and downloaded bytes are **NOT VERIFIED**. Fixture-based export checks pass but do not prove a currently published download exists. |
-| `git diff --check` and targeted lint of updated SILVA browser script | Passed. |
+| `git diff --check` and lint | Passed on the committed source and browser regression. |
 
-The first Studio browser attempt reproduced the Windows casing rejection before UI scenarios began. After the focused correction, the same suite completed successfully. A default-boundary workstation test attempt was denied while creating its disposable node_modules junction; the authorized local rerun passed. No test was weakened to obtain these results.
+The first Studio browser attempt reproduced the Windows casing rejection before UI scenarios began. After the focused correction, the same suite completed successfully. An initial restricted-shell test run hit Windows temporary symlink/Git-fixture restrictions and skipped two environment-dependent checks. The local rerun with FFmpeg configured and normal fixture access passed all 156 tests with zero failures and zero skips. No test was weakened to obtain these results.
 
 ### Visual evidence
 
+- Services offerings section after removing the duplicate intro, captured at 390px and 1440px: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes-servicesfix\services-offerings-390.png` and `services-offerings-1440.png`.
+- Latest responsive matrix and interaction results: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-all-routes-servicesfix\browser-report.json`.
 - Mobile 390×844 product stage and separated controls: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\targeted\hero-controls-mobile.png`
 - Custom-width 1100 desktop layout: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\browser\hero-custom-1100-after.png`
 - Calculator mobile interaction: `C:\Users\Ramoel\.codex\visualizations\2026\12\18\01a289a4-06c7-7861-9cb6-59a598f61ff7\mln-readiness-evidence-20261229\silva-final\calculator-390-light.png`
