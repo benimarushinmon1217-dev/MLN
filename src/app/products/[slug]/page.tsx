@@ -16,7 +16,7 @@ import { ShortlistButton } from "@/components/silva/shortlist-button";
 import { ShareActions } from "@/components/silva/share-actions";
 import { detailParams } from "@/lib/publication";
 import { breadcrumbs } from "@/lib/structured-data";
-import { formatSpecification, missingSpecification, productHref, selectionHref, specificationFields } from "@/lib/product-discovery";
+import { formatSpecification, missingSpecification, productDetailSpecifications, productHref, selectionHref, specificationFields } from "@/lib/product-discovery";
 import { toTitleCase } from "@/lib/typography";
 
 type ProductDetailPageProps = {
@@ -69,8 +69,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const variants = product.variants ?? [];
   const resources = getPublicResources().filter((resource) => resource.productIds?.includes(slug));
   const gallery = [product.image, ...(product.gallery ?? [])].flatMap((image) => image ? [image] : []);
-  const mainFields = specificationFields.filter((field) => field.kind === product.kind &&
-    (!variants.length || product.specifications?.[field.id] !== undefined || field.id !== "capacitance"));
+  const { fields: mainFields, additionalSpecifications } = productDetailSpecifications(product);
   const siteUrl = getPublicSiteUrl();
 
   return (
@@ -164,7 +163,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               <dl>{mainFields.map((field) => <div key={field.id}>
                 <dt>{field.name}</dt><dd>{formatSpecification({ kind: product.kind, specifications: product.specifications ?? {} }, field)}</dd>
               </div>)}
-              {product.additionalSpecifications?.map((specification) => <div key={specification.label}><dt>{specification.label}</dt><dd>{specification.value}</dd></div>)}
+              {additionalSpecifications.map((specification) => <div key={specification.label}><dt>{specification.label}</dt><dd>{specification.value}</dd></div>)}
               <div><dt>Approved applications</dt><dd>{product.applications?.join(", ") || missingSpecification}</dd></div></dl>
               {variants.length > 0 && <ul className="silva-list">{variants.map((variant) => {
                 const id = `${productId}~${variant.id}`;

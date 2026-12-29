@@ -77,6 +77,28 @@ export function formatSpecification(choice: Pick<ProductChoice, "kind" | "specif
   return value === undefined ? missingSpecification : `${value}${field.unit ? ` ${field.unit}` : ""}`;
 }
 
+function normalizedSpecificationLabel(label: string) {
+  return label.trim().toLowerCase().replace(/^rated\s+/, "");
+}
+
+export function productDetailSpecifications(
+  product: Pick<Product, "kind" | "specifications" | "additionalSpecifications" | "variants">,
+) {
+  const variants = product.variants ?? [];
+  const additionalSpecifications = product.additionalSpecifications ?? [];
+  const fields = specificationFields.filter((field) => field.kind === product.kind &&
+    (!variants.length || product.specifications?.[field.id] !== undefined || field.id !== "capacitance"));
+
+  return {
+    fields: fields.filter((field) => product.specifications?.[field.id] !== undefined ||
+      !additionalSpecifications.some((specification) =>
+        normalizedSpecificationLabel(specification.label) === normalizedSpecificationLabel(field.name))),
+    additionalSpecifications: additionalSpecifications.filter((specification) =>
+      !fields.some((field) => product.specifications?.[field.id] !== undefined &&
+        normalizedSpecificationLabel(specification.label) === normalizedSpecificationLabel(field.name))),
+  };
+}
+
 export function validateSelection(values: unknown, validIds: ReadonlySet<string>, limit: number) {
   if (!Array.isArray(values)) return [];
   const unique = new Set<string>();

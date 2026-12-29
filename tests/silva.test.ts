@@ -6,7 +6,7 @@ import { inquiryDetails } from "../src/lib/inquiry";
 import {
   compareLimit, compareRows, comparisonHref, comparisonSummary, finderChoices, formatSpecification,
   mergeSelectionIds, missingSpecification, moveSelectionItem, parseShortlist, productChoices,
-  productSelectionIds, selectionHref, specificationFields, summaryFact,
+  productDetailSpecifications, productSelectionIds, selectionHref, specificationFields, summaryFact,
 } from "../src/lib/product-discovery";
 import {
   approvedResources, approvedRules, channelHref, detailParams, orderBulletins, publishedBulletins, publishedProducts, publishedServices,
@@ -77,6 +77,27 @@ test("comparison keeps stable IDs, explicit missing readings and units", () => {
   assert.equal(formatSpecification(choices[1], specificationFields[1]), missingSpecification);
   assert.equal(formatSpecification(choices[1], specificationFields[5]), "Not applicable");
   assert.equal(productChoices([{ ...product, slug: "renamed-hardware" }])[1].id, choices[1].id);
+});
+
+test("product details avoid pending placeholders duplicated by documented values", () => {
+  const additionalSpecifications = [
+    { label: "Rated voltage", value: "220–240 V AC" },
+    { label: "Rated frequency", value: "60 Hz" },
+    { label: "Primary protection", value: "10 A fuse" },
+  ];
+  const detail = productDetailSpecifications({ ...product, additionalSpecifications });
+  assert.equal(detail.fields.some((field) => field.id === "ratedVoltage"), false);
+  assert.equal(detail.fields.some((field) => field.id === "frequency"), false);
+  assert.equal(detail.fields.some((field) => field.id === "phase"), true);
+  assert.deepEqual(detail.additionalSpecifications, additionalSpecifications);
+
+  const structured = productDetailSpecifications({
+    ...product,
+    specifications: { ratedVoltage: 220 },
+    additionalSpecifications: [{ label: "Rated voltage", value: "220–240 V AC" }],
+  });
+  assert.equal(structured.fields.some((field) => field.id === "ratedVoltage"), true);
+  assert.deepEqual(structured.additionalSpecifications, []);
 });
 
 test("finder only matches documented attributes and validates approved guidance references", () => {
