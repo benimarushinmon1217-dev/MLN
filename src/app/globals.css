@@ -7277,6 +7277,7 @@ body {
 }
 
 .leadership-messages { margin-block: var(--space-3xl); }
+.leadership-messages--bulletin { margin-block: 0 var(--space-lg); }
 .leadership-messages h2, .leadership-message h3 {
   color: var(--color-white);
   font-family: var(--font-display);

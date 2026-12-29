@@ -54,8 +54,8 @@ try {
             return { width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, headerEnd };
           });
           if (dimensions.scroll > dimensions.width + 1 || dimensions.headerEnd > dimensions.width + 1) overflows.push({ path, width, colorScheme, ...dimensions });
-          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/", "/calculator/"].includes(path)) ||
-            (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/"].includes(path)))) {
+          if (evidence && ((width === 390 && ["/", "/products/compare/", "/search/", "/resources/", "/calculator/", "/bulletin/"].includes(path)) ||
+            (width === 1440 && ["/", "/products/electric-current-correctors/", "/products/finder/", "/bulletin/"].includes(path)))) {
             await page.waitForFunction(() => [...document.images].filter((image) => {
               const rect = image.getBoundingClientRect();
               return rect.top < innerHeight && rect.bottom > 0;
@@ -313,6 +313,24 @@ try {
       const card = await page.request.get(`${origin}/social/products--electric-current-correctors.png`);
       assert.equal(card.status(), 200);
       assert.equal((await card.body()).subarray(1, 4).toString(), "PNG");
+    });
+    await record("bulletin leadership and announcement sections stay connected", async () => {
+      for (const [width, maxHeroGap] of [[390, 80], [1440, 120]]) {
+        await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+        await open(page, "/bulletin/");
+        await page.locator(".silva-filters").waitFor();
+        const gaps = await page.evaluate(() => {
+          const bounds = (selector) => document.querySelector(selector).getBoundingClientRect();
+          return {
+            heroToLeadership: bounds(".leadership-messages h2").top - bounds(".page-hero").bottom,
+            leadershipToFeed: bounds(".silva-filters").top - bounds(".leadership-messages").bottom,
+          };
+        });
+        assert.ok(gaps.heroToLeadership >= 0 && gaps.heroToLeadership <= maxHeroGap,
+          `Bulletin leadership begins within ${maxHeroGap}px of the hero at ${width}px: ${gaps.heroToLeadership}px`);
+        assert.ok(gaps.leadershipToFeed >= 0 && gaps.leadershipToFeed <= 48,
+          `Bulletin controls follow leadership with at most 48px of space at ${width}px: ${gaps.leadershipToFeed}px`);
+      }
     });
     await record("essential pages remain readable without JavaScript", async () => {
       const withoutJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
