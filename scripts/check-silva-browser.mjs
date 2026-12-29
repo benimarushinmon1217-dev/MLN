@@ -144,6 +144,59 @@ try {
       await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
       await page.evaluate(() => localStorage.removeItem("mln-theme"));
     });
+    await record("homepage product view and zoom controls work without overlap at custom widths", async () => {
+      await open(page, "/");
+      const viewer = page.getByRole("group", { name: /Interactive VoltShield package model/ });
+      const viewControls = page.getByRole("group", { name: "Product view presets" });
+      const zoomControls = page.getByRole("group", { name: "Product zoom" });
+      for (const width of viewports) {
+        await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+        const [views, zoom] = await Promise.all([viewControls.boundingBox(), zoomControls.boundingBox()]);
+        assert.ok(views && zoom, `view controls remain visible at ${width}px`);
+        assert.ok(views.x >= 0 && views.x + views.width <= width + 1, `view controls stay within ${width}px viewport`);
+        assert.ok(zoom.x >= 0 && zoom.x + zoom.width <= width + 1, `zoom controls stay within ${width}px viewport`);
+        assert.ok(!(views.x < zoom.x + zoom.width && zoom.x < views.x + views.width && views.y < zoom.y + zoom.height && zoom.y < views.y + views.height), `view and zoom controls do not overlap at ${width}px`);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      const object = page.locator(".hero-product-stage__object");
+      for (const [name, transform] of [["Front view", "rotateX(0deg) rotateY(0deg)"], ["Back view", "rotateX(0deg) rotateY(180deg)"], ["Angled view", "rotateX(5.5deg) rotateY(-29.2deg)"]]) {
+        await page.getByRole("button", { name }).click();
+        assert.equal(await object.getAttribute("style"), `transform: ${transform};`);
+        assert.equal(await page.getByRole("button", { name }).getAttribute("aria-pressed"), "true");
+      }
+
+      const zoomIn = page.getByRole("button", { name: "Zoom in" });
+      const zoomOut = page.getByRole("button", { name: "Zoom out" });
+      const resetZoom = page.getByRole("button", { name: "Reset product zoom" });
+      await zoomIn.click();
+      assert.equal(await resetZoom.innerText(), "125%");
+      await zoomOut.click();
+      assert.equal(await resetZoom.innerText(), "100%");
+      for (let step = 0; step < 6; step++) await zoomIn.click();
+      assert.equal(await resetZoom.innerText(), "250%");
+      assert.equal(await zoomIn.isDisabled(), true);
+      for (let step = 0; step < 7; step++) await zoomOut.click();
+      assert.equal(await resetZoom.innerText(), "80%");
+      assert.equal(await zoomOut.isDisabled(), true);
+      await resetZoom.click();
+      assert.equal(await resetZoom.innerText(), "100%");
+
+      const initialTransform = await object.getAttribute("style");
+      await viewer.focus();
+      await page.keyboard.press("ArrowRight");
+      assert.notEqual(await object.getAttribute("style"), initialTransform, "arrow keys rotate the focused viewer");
+      await page.keyboard.press("Home");
+      assert.equal(await object.getAttribute("style"), initialTransform, "Home restores the initial view");
+      assert.equal(await resetZoom.innerText(), "100%", "Home also resets zoom");
+      const bounds = await viewer.boundingBox();
+      assert.ok(bounds);
+      await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(bounds.x + bounds.width / 2 + 36, bounds.y + bounds.height / 2 + 12, { steps: 4 });
+      await page.mouse.up();
+      await page.waitForFunction((style) => document.querySelector(".hero-product-stage__object")?.getAttribute("style") !== style, initialTransform);
+    });
     await record("search keyboard, ranking and empty state", async () => {
       await open(page, "/search/");
       const input = page.getByRole("searchbox", { name: "Search the showroom" });
